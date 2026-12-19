@@ -1,0 +1,12 @@
+class: DisputeAuditEvent
+table: dispute_audit_event
+fields:
+  disputeId: int, relation(parent=ride_dispute, onDelete=Cascade)
+  actorUserId: int
+  action: String
+  detail: String
+  createdAt: DateTime, default=now
+
+indexes:
+  dispute_audit_dispute_idx:
+    fields: disputeId

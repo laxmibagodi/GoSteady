@@ -1,0 +1,17 @@
+class: PredictionRecord
+table: prediction_record
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  rideId: int?
+  predictorName: String
+  riskLevel: RiskLevel
+  riskScore: double
+  evidenceLevel: String
+  indicatorsJson: String
+  explanation: String
+  recommendedAction: String
+  createdAt: DateTime, default=now
+
+indexes:
+  prediction_record_user_idx:
+    fields: userId

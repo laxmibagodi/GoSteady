@@ -1,0 +1,19 @@
+class: ImpactRecord
+table: impact_record
+fields:
+  rideId: int?, relation(parent=ride, onDelete=SetNull)
+  userId: int?
+  passengersTransported: int
+  sharedDistanceKm: double
+  driverDetourKm: double
+  estimatedVktAvoidedKm: double
+  estimatedNetVktAvoidedKm: double
+  estimatedCo2AvoidedKg: double
+  emissionFactorKgPerKm: double, default=0.171
+  assumptionNote: String
+  isEstimate: bool, default=true
+  recordedAt: DateTime, default=now
+
+indexes:
+  impact_record_ride_idx:
+    fields: rideId

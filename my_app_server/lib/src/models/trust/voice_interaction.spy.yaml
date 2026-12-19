@@ -1,0 +1,16 @@
+class: VoiceInteraction
+table: voice_interaction
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  providerName: String
+  isMockProvider: bool, default=true
+  transcript: String
+  detectedIntent: VoiceIntent
+  responseText: String
+  requiresConfirmation: bool, default=false
+  wasConfirmed: bool, default=false
+  createdAt: DateTime, default=now
+
+indexes:
+  voice_interaction_user_idx:
+    fields: userId

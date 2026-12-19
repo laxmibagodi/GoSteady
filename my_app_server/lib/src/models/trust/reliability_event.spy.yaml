@@ -1,0 +1,15 @@
+class: ReliabilityEvent
+table: reliability_event
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  rideId: int?
+  eventType: String
+  impactWeight: double
+  verified: bool, default=true
+  excludedAsEmergency: bool, default=false
+  note: String
+  occurredAt: DateTime, default=now
+
+indexes:
+  reliability_event_user_idx:
+    fields: userId
