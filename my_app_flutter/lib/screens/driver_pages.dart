@@ -623,8 +623,85 @@ class _DriverTrustPassPageState extends State<DriverTrustPassPage> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
         ],
+
+        // Per-ride FastAPI ML No-Show Predictions
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: RideSureColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'ML Ride No-Show Risk (Advisory)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: RideSureColors.navy,
+                      ),
+                    ),
+                  ),
+                  if (c.myDriverRides.isNotEmpty &&
+                      c.myDriverRides.first.id != null)
+                    TextButton.icon(
+                      onPressed: c.isBusy
+                          ? null
+                          : () => c.refreshRideNoShowPrediction(
+                              c.myDriverRides.first.id!,
+                              forceRefresh: true,
+                            ),
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      label: const Text('Run ML Check'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (c.driverNoShowPredictions.isEmpty)
+                const Text(
+                  'No ride-level ML predictions generated yet. Tap "Run ML Check" on an upcoming ride.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: RideSureColors.textSecondary,
+                  ),
+                )
+              else
+                ...c.driverNoShowPredictions.take(3).map(
+                  (mp) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ride #${mp.rideId} • ${mp.riskCategory} (${(mp.riskProbability * 100).toStringAsFixed(1)}%) • ${mp.modelVersion} [${mp.predictionSource}]',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                            color: RideSureColors.navy,
+                          ),
+                        ),
+                        Text(
+                          mp.explanation,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: RideSureColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
 
         const SectionHeader(title: 'How Points, Penalties & Rewards Work'),
         const SizedBox(height: 8),

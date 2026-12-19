@@ -1,0 +1,14 @@
+class: RideOutcome
+table: ride_outcome
+fields:
+  rideId: int, unique
+  driverId: int
+  actualOutcome: String
+  actualCheckIn: DateTime?
+  actualCompletion: DateTime?
+  cancellationStatus: String?
+  verifiedAt: DateTime, default=now
+
+indexes:
+  ride_outcome_driver_idx:
+    fields: driverId, verifiedAt

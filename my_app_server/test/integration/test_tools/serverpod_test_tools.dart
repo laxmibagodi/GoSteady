@@ -79,6 +79,8 @@ import 'package:my_app_server/src/generated/trust/app_notification.dart'
     as _ifoicphr;
 import 'package:my_app_server/src/generated/trust/dispute_audit_event.dart'
     as _i3tz6tue;
+import 'package:my_app_server/src/generated/trust/no_show_prediction.dart'
+    as _idyf81az;
 import 'package:my_app_server/src/generated/trust/prediction_record.dart'
     as _i3og0pae;
 import 'package:my_app_server/src/generated/trust/reliability_point_ledger.dart'
@@ -1103,6 +1105,36 @@ class _AdminEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_iov81f1b.RideEvent>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<Map<String, String>> getMlOverview(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'getMlOverview',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'getMlOverview',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<Map<String, String>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3515,6 +3547,71 @@ class _TrustEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_iziq1hb9.ReliabilityPointLedger>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_idyf81az.NoShowPrediction> predictRideNoShow(
+    _ist.TestSessionBuilder sessionBuilder,
+    int rideId, {
+    required bool forceRefresh,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'trust',
+            method: 'predictRideNoShow',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'trust',
+          methodName: 'predictRideNoShow',
+          parameters: _ist.testObjectToJson({
+            'rideId': rideId,
+            'forceRefresh': forceRefresh,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_idyf81az.NoShowPrediction>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_idyf81az.NoShowPrediction>> listDriverNoShowPredictions(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'trust',
+            method: 'listDriverNoShowPredictions',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'trust',
+          methodName: 'listDriverNoShowPredictions',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_idyf81az.NoShowPrediction>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

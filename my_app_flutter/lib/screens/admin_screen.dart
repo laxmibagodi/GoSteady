@@ -514,13 +514,46 @@ class _IntelligenceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ml = controller.adminMlOverview;
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
+        _AdminPanel(
+          title: 'ML No-Show Service Monitoring (FastAPI + scikit-learn)',
+          child: ml.isEmpty
+              ? const Text(
+                  'Refresh to query FastAPI ML service health & model metrics.',
+                  style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
+                )
+              : Column(
+                  children: [
+                    _DarkMetricRow(
+                      'Service Status',
+                      ml['mlServiceStatus'] ?? 'Unknown',
+                    ),
+                    _DarkMetricRow('Model Name', ml['modelName'] ?? '-'),
+                    _DarkMetricRow('Model Version', ml['modelVersion'] ?? '-'),
+                    _DarkMetricRow('Measured Accuracy', ml['accuracy'] ?? '-'),
+                    _DarkMetricRow('Measured ROC-AUC', ml['rocAuc'] ?? '-'),
+                    _DarkMetricRow(
+                      'Persisted Predictions',
+                      ml['totalPredictions'] ?? '0',
+                    ),
+                    _DarkMetricRow(
+                      'Risk Distribution',
+                      ml['riskDistribution'] ?? '-',
+                    ),
+                    _DarkMetricRow(
+                      'Verified Ride Outcomes',
+                      ml['verifiedOutcomes'] ?? '0',
+                    ),
+                  ],
+                ),
+        ),
         const _AdminPanel(
           title: 'Predictive Intelligence Policy',
           child: Text(
-            'Rule-based reliability predictor (IRiskPredictor) evaluates historical cancellations, punctuality, and delay patterns. Predictions remain strictly advisory and never auto-penalize TrustScore.',
+            'ExtraTreesClassifier (no_show_model) + RuleBasedRiskPredictor fallback evaluate historical cancellations, punctuality, and delay patterns. Predictions remain strictly advisory and never auto-penalize TrustScore.',
             style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
           ),
         ),

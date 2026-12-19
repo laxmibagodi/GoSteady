@@ -36,6 +36,8 @@ import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
     as _idub65m3;
+import 'package:my_app_client/src/protocol/trust/no_show_prediction.dart'
+    as _i2ibgn7n;
 import 'package:my_app_client/src/protocol/trust/reliability_point_ledger.dart'
     as _il00ybk4;
 import 'package:my_app_client/src/protocol/trust/ride_dispute.dart'
@@ -96,11 +98,14 @@ import 'recovery/ride_event.dart' as _ih9970r9;
 import 'trust/app_notification.dart' as _i1dfulij;
 import 'trust/dispute_audit_event.dart' as _if01wpp0;
 import 'trust/impact_record.dart' as _itxm97em;
+import 'trust/no_show_model_metadata.dart' as _i5rqst7y;
+import 'trust/no_show_prediction.dart' as _idu03dh4;
 import 'trust/prediction_record.dart' as _ihh484pf;
 import 'trust/reliability_event.dart' as _igneosf7;
 import 'trust/reliability_point_ledger.dart' as _ipud9ny5;
 import 'trust/reward_achievement.dart' as _ixk2yzgv;
 import 'trust/ride_dispute.dart' as _imbyn4wd;
+import 'trust/ride_outcome.dart' as _i2a1my6j;
 import 'trust/trust_score_history.dart' as _i07r0hzh;
 import 'trust/voice_interaction.dart' as _i4z6uyih;
 export 'core/commute_route.dart';
@@ -152,11 +157,14 @@ export 'recovery/ride_event.dart';
 export 'trust/app_notification.dart';
 export 'trust/dispute_audit_event.dart';
 export 'trust/impact_record.dart';
+export 'trust/no_show_model_metadata.dart';
+export 'trust/no_show_prediction.dart';
 export 'trust/prediction_record.dart';
 export 'trust/reliability_event.dart';
 export 'trust/reliability_point_ledger.dart';
 export 'trust/reward_achievement.dart';
 export 'trust/ride_dispute.dart';
+export 'trust/ride_outcome.dart';
 export 'trust/trust_score_history.dart';
 export 'trust/voice_interaction.dart';
 export 'client.dart';
@@ -223,11 +231,14 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i1dfulij.AppNotification>,
           _isc.getType<_if01wpp0.DisputeAuditEvent>,
           _isc.getType<_itxm97em.ImpactRecord>,
+          _isc.getType<_i5rqst7y.NoShowModelMetadata>,
+          _isc.getType<_idu03dh4.NoShowPrediction>,
           _isc.getType<_ihh484pf.PredictionRecord>,
           _isc.getType<_igneosf7.ReliabilityEvent>,
           _isc.getType<_ipud9ny5.ReliabilityPointLedger>,
           _isc.getType<_ixk2yzgv.RewardAchievement>,
           _isc.getType<_imbyn4wd.RideDispute>,
+          _isc.getType<_i2a1my6j.RideOutcome>,
           _isc.getType<_i07r0hzh.TrustScoreHistory>,
           _isc.getType<_i4z6uyih.VoiceInteraction>,
           _isc.getType<_ie6rm2qz.CommuteRoute?>,
@@ -279,11 +290,14 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i1dfulij.AppNotification?>,
           _isc.getType<_if01wpp0.DisputeAuditEvent?>,
           _isc.getType<_itxm97em.ImpactRecord?>,
+          _isc.getType<_i5rqst7y.NoShowModelMetadata?>,
+          _isc.getType<_idu03dh4.NoShowPrediction?>,
           _isc.getType<_ihh484pf.PredictionRecord?>,
           _isc.getType<_igneosf7.ReliabilityEvent?>,
           _isc.getType<_ipud9ny5.ReliabilityPointLedger?>,
           _isc.getType<_ixk2yzgv.RewardAchievement?>,
           _isc.getType<_imbyn4wd.RideDispute?>,
+          _isc.getType<_i2a1my6j.RideOutcome?>,
           _isc.getType<_i07r0hzh.TrustScoreHistory?>,
           _isc.getType<_i4z6uyih.VoiceInteraction?>,
           _isc.getType<Map<String, int>>,
@@ -316,6 +330,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ietj0pl4.RideCheckIn>>,
           _isc.getType<List<_i4ga3i59.Vehicle>>,
           _isc.getType<List<_il00ybk4.ReliabilityPointLedger>>,
+          _isc.getType<List<_i2ibgn7n.NoShowPrediction>>,
           _isc.getType<List<_ilij71q5.VoiceInteraction>>,
         ],
         modules: const [
@@ -372,11 +387,14 @@ class Protocol extends _isc.SerializationManager
           'AppNotification',
           'DisputeAuditEvent',
           'ImpactRecord',
+          'NoShowModelMetadata',
+          'NoShowPrediction',
           'PredictionRecord',
           'ReliabilityEvent',
           'ReliabilityPointLedger',
           'RewardAchievement',
           'RideDispute',
+          'RideOutcome',
           'TrustScoreHistory',
           'VoiceInteraction',
         ],
@@ -553,6 +571,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _itxm97em.ImpactRecord) {
       return _itxm97em.ImpactRecord.fromJson(data) as T;
     }
+    if (t == _i5rqst7y.NoShowModelMetadata) {
+      return _i5rqst7y.NoShowModelMetadata.fromJson(data) as T;
+    }
+    if (t == _idu03dh4.NoShowPrediction) {
+      return _idu03dh4.NoShowPrediction.fromJson(data) as T;
+    }
     if (t == _ihh484pf.PredictionRecord) {
       return _ihh484pf.PredictionRecord.fromJson(data) as T;
     }
@@ -567,6 +591,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _imbyn4wd.RideDispute) {
       return _imbyn4wd.RideDispute.fromJson(data) as T;
+    }
+    if (t == _i2a1my6j.RideOutcome) {
+      return _i2a1my6j.RideOutcome.fromJson(data) as T;
     }
     if (t == _i07r0hzh.TrustScoreHistory) {
       return _i07r0hzh.TrustScoreHistory.fromJson(data) as T;
@@ -769,6 +796,16 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_itxm97em.ImpactRecord?>()) {
       return (data != null ? _itxm97em.ImpactRecord.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i5rqst7y.NoShowModelMetadata?>()) {
+      return (data != null
+              ? _i5rqst7y.NoShowModelMetadata.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_idu03dh4.NoShowPrediction?>()) {
+      return (data != null ? _idu03dh4.NoShowPrediction.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_ihh484pf.PredictionRecord?>()) {
       return (data != null ? _ihh484pf.PredictionRecord.fromJson(data) : null)
           as T;
@@ -789,6 +826,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_imbyn4wd.RideDispute?>()) {
       return (data != null ? _imbyn4wd.RideDispute.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i2a1my6j.RideOutcome?>()) {
+      return (data != null ? _i2a1my6j.RideOutcome.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i07r0hzh.TrustScoreHistory?>()) {
       return (data != null ? _i07r0hzh.TrustScoreHistory.fromJson(data) : null)
@@ -973,6 +1013,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_i2ibgn7n.NoShowPrediction>) {
+      return (data as List)
+              .map((e) => deserialize<_i2ibgn7n.NoShowPrediction>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ilij71q5.VoiceInteraction>) {
       return (data as List)
               .map((e) => deserialize<_ilij71q5.VoiceInteraction>(e))
@@ -1043,11 +1089,14 @@ class Protocol extends _isc.SerializationManager
       _i1dfulij.AppNotification => 'AppNotification',
       _if01wpp0.DisputeAuditEvent => 'DisputeAuditEvent',
       _itxm97em.ImpactRecord => 'ImpactRecord',
+      _i5rqst7y.NoShowModelMetadata => 'NoShowModelMetadata',
+      _idu03dh4.NoShowPrediction => 'NoShowPrediction',
       _ihh484pf.PredictionRecord => 'PredictionRecord',
       _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
       _ipud9ny5.ReliabilityPointLedger => 'ReliabilityPointLedger',
       _ixk2yzgv.RewardAchievement => 'RewardAchievement',
       _imbyn4wd.RideDispute => 'RideDispute',
+      _i2a1my6j.RideOutcome => 'RideOutcome',
       _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
       _i4z6uyih.VoiceInteraction => 'VoiceInteraction',
       _ => null,
@@ -1162,6 +1211,10 @@ class Protocol extends _isc.SerializationManager
         return 'DisputeAuditEvent';
       case _itxm97em.ImpactRecord():
         return 'ImpactRecord';
+      case _i5rqst7y.NoShowModelMetadata():
+        return 'NoShowModelMetadata';
+      case _idu03dh4.NoShowPrediction():
+        return 'NoShowPrediction';
       case _ihh484pf.PredictionRecord():
         return 'PredictionRecord';
       case _igneosf7.ReliabilityEvent():
@@ -1172,6 +1225,8 @@ class Protocol extends _isc.SerializationManager
         return 'RewardAchievement';
       case _imbyn4wd.RideDispute():
         return 'RideDispute';
+      case _i2a1my6j.RideOutcome():
+        return 'RideOutcome';
       case _i07r0hzh.TrustScoreHistory():
         return 'TrustScoreHistory';
       case _i4z6uyih.VoiceInteraction():
@@ -1345,6 +1400,12 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'ImpactRecord') {
       return deserialize<_itxm97em.ImpactRecord>(data['data']);
     }
+    if (dataClassName == 'NoShowModelMetadata') {
+      return deserialize<_i5rqst7y.NoShowModelMetadata>(data['data']);
+    }
+    if (dataClassName == 'NoShowPrediction') {
+      return deserialize<_idu03dh4.NoShowPrediction>(data['data']);
+    }
     if (dataClassName == 'PredictionRecord') {
       return deserialize<_ihh484pf.PredictionRecord>(data['data']);
     }
@@ -1359,6 +1420,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'RideDispute') {
       return deserialize<_imbyn4wd.RideDispute>(data['data']);
+    }
+    if (dataClassName == 'RideOutcome') {
+      return deserialize<_i2a1my6j.RideOutcome>(data['data']);
     }
     if (dataClassName == 'TrustScoreHistory') {
       return deserialize<_i07r0hzh.TrustScoreHistory>(data['data']);

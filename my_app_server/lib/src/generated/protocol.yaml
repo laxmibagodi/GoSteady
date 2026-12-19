@@ -24,6 +24,7 @@ admin:
   - updateSystemConfig:
   - getIntegrationStatuses:
   - listRecentAuditEvents:
+  - getMlOverview:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
@@ -99,6 +100,8 @@ trust:
   - getRewardsSummary:
   - getDriverDashboardSummary:
   - getMyReliabilityLedger:
+  - predictRideNoShow:
+  - listDriverNoShowPredictions:
 voice:
   - sendCommand:
   - transcribeAudio:

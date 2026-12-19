@@ -398,5 +398,40 @@ void main() {
         throwsA(anything),
       );
     });
+
+    test('when local dev admin logs in and ML prediction runs then persists NoShowPrediction and enforces admin access', () async {
+      final adminAuth = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: SeedService.localAdminEmail,
+        password: 'GoSteady@Admin2026!',
+      );
+      expect(adminAuth.token, isNotEmpty);
+
+      final mlOverview = await endpoints.admin.getMlOverview(adminSession);
+      expect(mlOverview['modelName'], isNotEmpty);
+
+      await expectLater(
+        () => endpoints.admin.getMlOverview(passengerSession),
+        throwsA(anything),
+      );
+
+      final rides = await endpoints.ride.listActiveRides(driverSession);
+      final pred = await endpoints.trust.predictRideNoShow(
+        driverSession,
+        rides.first.id!,
+        forceRefresh: false,
+      );
+      expect(pred.riskCategory, anyOf('LOW', 'MODERATE', 'HIGH'));
+      expect(pred.riskProbability, inInclusiveRange(0.0, 1.0));
+      expect(pred.explanation, isNotEmpty);
+
+      // Cached prediction returned within 15-minute window
+      final cached = await endpoints.trust.predictRideNoShow(
+        driverSession,
+        rides.first.id!,
+        forceRefresh: false,
+      );
+      expect(cached.id, pred.id);
+    });
   });
 }

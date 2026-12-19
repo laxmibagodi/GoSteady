@@ -28,6 +28,7 @@ class RideSureController extends ChangeNotifier {
   List<AppNotification> notifications = [];
   TrustSummary? trustSummary;
   List<ReliabilityPointLedger> reliabilityLedger = [];
+  List<NoShowPrediction> driverNoShowPredictions = [];
   DriverDashboardSummary? driverDashboardSummary;
   DriverPerformanceSummary? driverPerformance;
   RewardsSummary? rewardsSummary;
@@ -40,6 +41,7 @@ class RideSureController extends ChangeNotifier {
   List<Ride> adminAllRides = [];
   SystemConfig? systemConfig;
   Map<String, String> integrationStatuses = {};
+  Map<String, String> adminMlOverview = {};
   List<RideEvent> adminAuditEvents = [];
   MapConfigDto? mapConfig;
   CalculatedRoute? activeMapRoute;
@@ -332,6 +334,21 @@ class RideSureController extends ChangeNotifier {
     return ok;
   }
 
+  Future<NoShowPrediction?> refreshRideNoShowPrediction(
+    int rideId, {
+    bool forceRefresh = false,
+  }) async {
+    NoShowPrediction? out;
+    await _run(() async {
+      out = await client.trust.predictRideNoShow(
+        rideId,
+        forceRefresh: forceRefresh,
+      );
+      driverNoShowPredictions = await client.trust.listDriverNoShowPredictions();
+    });
+    return out;
+  }
+
   Future<bool> setDriverAvailability(bool isOnline) async {
     var ok = false;
     await _run(() async {
@@ -428,6 +445,8 @@ class RideSureController extends ChangeNotifier {
       try {
         if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {
           driverDashboardSummary = await client.trust.getDriverDashboardSummary();
+          driverNoShowPredictions =
+              await client.trust.listDriverNoShowPredictions();
         }
       } catch (_) {}
 
@@ -450,6 +469,7 @@ class RideSureController extends ChangeNotifier {
           client.admin.getSystemConfig(),
           client.admin.getIntegrationStatuses(),
           client.admin.listRecentAuditEvents(),
+          client.admin.getMlOverview(),
         ]);
         adminDashboard = adminResults[0] as AdminAnalyticsSnapshot;
         adminDisputes = adminResults[1] as List<RideDispute>;
@@ -458,6 +478,7 @@ class RideSureController extends ChangeNotifier {
         systemConfig = adminResults[4] as SystemConfig;
         integrationStatuses = adminResults[5] as Map<String, String>;
         adminAuditEvents = adminResults[6] as List<RideEvent>;
+        adminMlOverview = adminResults[7] as Map<String, String>;
       }
     }, showBusy: dashboard == null);
   }

@@ -348,4 +348,47 @@ class TrustEndpoint extends Endpoint {
       limit: 50,
     );
   }
+
+  /// Generates or retrieves a cached ML no-show prediction for a driver's ride.
+  Future<NoShowPrediction> predictRideNoShow(
+    Session session,
+    int rideId, {
+    bool forceRefresh = false,
+  }) async {
+    final user = await AuthGuard.requireProfile(session);
+    final ride = await Ride.db.findById(session, rideId);
+    if (ride == null) {
+      throw RideSureException(code: 'RIDE_NOT_FOUND', message: 'Ride not found.');
+    }
+    if (ride.driverId != user.id && user.role != UserRole.admin) {
+      throw RideSureException(
+        code: 'FORBIDDEN',
+        message: 'Only the ride driver or admin can request ride ML predictions.',
+      );
+    }
+    return _intelligence.predictRideNoShow(
+      session,
+      rideId: rideId,
+      forceRefresh: forceRefresh,
+    );
+  }
+
+  /// Lists persisted ML no-show predictions for the signed-in driver's rides.
+  Future<List<NoShowPrediction>> listDriverNoShowPredictions(
+    Session session,
+  ) async {
+    final user = await AuthGuard.requireProfile(session);
+    if (user.role != UserRole.driver && user.role != UserRole.admin) {
+      throw RideSureException(
+        code: 'DRIVER_ROLE_REQUIRED',
+        message: 'Driver role required.',
+      );
+    }
+    return NoShowPrediction.db.find(
+      session,
+      where: (t) => t.driverId.equals(user.id!),
+      orderBy: (t) => t.predictionTimestamp.desc(),
+      limit: 25,
+    );
+  }
 }
