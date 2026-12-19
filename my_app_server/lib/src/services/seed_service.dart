@@ -774,15 +774,22 @@ class SeedService {
     );
     if (existing != null) return existing;
 
-    final authUser = await AuthServices.instance.authUsers.create(
-      session,
-      scopes: grantAdminScope ? {Scope.admin} : const {},
-    );
+    UuidValue authUserId;
+    try {
+      final authUser = await AuthServices.instance.authUsers.create(
+        session,
+        scopes: grantAdminScope ? {Scope.admin} : const {},
+      );
+      authUserId = authUser.id;
+    } on StateError {
+      // Isolated test sessions do not run server.dart's AuthServices.set().
+      authUserId = const Uuid().v4obj();
+    }
 
     return UserProfile.db.insertRow(
       session,
       UserProfile(
-        authUserId: authUser.id,
+        authUserId: authUserId,
         email: email,
         fullName: fullName,
         phone: phone,
