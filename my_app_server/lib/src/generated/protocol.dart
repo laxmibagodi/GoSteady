@@ -56,6 +56,7 @@ import 'dto/backup_group_detail.dart' as _iyx4d063;
 import 'dto/calculated_route.dart' as _i0nflcpb;
 import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
 import 'dto/driver_performance_summary.dart' as _ilt53vg8;
+import 'dto/driver_simulation_state.dart' as _iqv872az;
 import 'dto/geo_point_dto.dart' as _ikhaaj3a;
 import 'dto/map_config_dto.dart' as _ic3nn7qu;
 import 'dto/place_suggestion.dart' as _ifu60vml;
@@ -94,6 +95,7 @@ import 'trust/dispute_audit_event.dart' as _if01wpp0;
 import 'trust/impact_record.dart' as _itxm97em;
 import 'trust/prediction_record.dart' as _ihh484pf;
 import 'trust/reliability_event.dart' as _igneosf7;
+import 'trust/reliability_point_ledger.dart' as _ipud9ny5;
 import 'trust/reward_achievement.dart' as _ixk2yzgv;
 import 'trust/ride_dispute.dart' as _imbyn4wd;
 import 'trust/trust_score_history.dart' as _i07r0hzh;
@@ -109,6 +111,7 @@ export 'dto/backup_group_detail.dart';
 export 'dto/calculated_route.dart';
 export 'dto/commute_dashboard_snapshot.dart';
 export 'dto/driver_performance_summary.dart';
+export 'dto/driver_simulation_state.dart';
 export 'dto/geo_point_dto.dart';
 export 'dto/map_config_dto.dart';
 export 'dto/place_suggestion.dart';
@@ -147,6 +150,7 @@ export 'trust/dispute_audit_event.dart';
 export 'trust/impact_record.dart';
 export 'trust/prediction_record.dart';
 export 'trust/reliability_event.dart';
+export 'trust/reliability_point_ledger.dart';
 export 'trust/reward_achievement.dart';
 export 'trust/ride_dispute.dart';
 export 'trust/trust_score_history.dart';
@@ -176,6 +180,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i0nflcpb.CalculatedRoute>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot>,
           _is.getType<_ilt53vg8.DriverPerformanceSummary>,
+          _is.getType<_iqv872az.DriverSimulationState>,
           _is.getType<_ikhaaj3a.GeoPointDto>,
           _is.getType<_ic3nn7qu.MapConfigDto>,
           _is.getType<_ifu60vml.PlaceSuggestion>,
@@ -214,6 +219,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_itxm97em.ImpactRecord>,
           _is.getType<_ihh484pf.PredictionRecord>,
           _is.getType<_igneosf7.ReliabilityEvent>,
+          _is.getType<_ipud9ny5.ReliabilityPointLedger>,
           _is.getType<_ixk2yzgv.RewardAchievement>,
           _is.getType<_imbyn4wd.RideDispute>,
           _is.getType<_i07r0hzh.TrustScoreHistory>,
@@ -229,6 +235,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i0nflcpb.CalculatedRoute?>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
           _is.getType<_ilt53vg8.DriverPerformanceSummary?>,
+          _is.getType<_iqv872az.DriverSimulationState?>,
           _is.getType<_ikhaaj3a.GeoPointDto?>,
           _is.getType<_ic3nn7qu.MapConfigDto?>,
           _is.getType<_ifu60vml.PlaceSuggestion?>,
@@ -267,6 +274,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_itxm97em.ImpactRecord?>,
           _is.getType<_ihh484pf.PredictionRecord?>,
           _is.getType<_igneosf7.ReliabilityEvent?>,
+          _is.getType<_ipud9ny5.ReliabilityPointLedger?>,
           _is.getType<_ixk2yzgv.RewardAchievement?>,
           _is.getType<_imbyn4wd.RideDispute?>,
           _is.getType<_i07r0hzh.TrustScoreHistory?>,
@@ -318,6 +326,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'CalculatedRoute',
           'CommuteDashboardSnapshot',
           'DriverPerformanceSummary',
+          'DriverSimulationState',
           'GeoPointDto',
           'MapConfigDto',
           'PlaceSuggestion',
@@ -356,6 +365,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'ImpactRecord',
           'PredictionRecord',
           'ReliabilityEvent',
+          'ReliabilityPointLedger',
           'RewardAchievement',
           'RideDispute',
           'TrustScoreHistory',
@@ -1545,6 +1555,147 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'reliability_point_ledger',
+      dartName: 'ReliabilityPointLedger',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'rideId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventType',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pointsDelta',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'balanceAfter',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'policyVersion',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'v1\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'noticeMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'penaltyRate',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'calculationBreakdown',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'idempotencyKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isReversed',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reversedLedgerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'reliability_point_ledger_fk_0',
+          columns: ['userId'],
+          referenceTable: 'user_profile',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'reliability_point_ledger__idempotencyKey__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'idempotencyKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'ledger_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
             ),
           ],
           type: 'btree',
@@ -2860,6 +3011,20 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '100',
         ),
         _isp.ColumnDefinition(
+          name: 'currentOnTimeStreak',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'bestOnTimeStreak',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
           name: 'tierBadge',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -3245,6 +3410,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ilt53vg8.DriverPerformanceSummary) {
       return _ilt53vg8.DriverPerformanceSummary.fromJson(data) as T;
     }
+    if (t == _iqv872az.DriverSimulationState) {
+      return _iqv872az.DriverSimulationState.fromJson(data) as T;
+    }
     if (t == _ikhaaj3a.GeoPointDto) {
       return _ikhaaj3a.GeoPointDto.fromJson(data) as T;
     }
@@ -3359,6 +3527,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _igneosf7.ReliabilityEvent) {
       return _igneosf7.ReliabilityEvent.fromJson(data) as T;
     }
+    if (t == _ipud9ny5.ReliabilityPointLedger) {
+      return _ipud9ny5.ReliabilityPointLedger.fromJson(data) as T;
+    }
     if (t == _ixk2yzgv.RewardAchievement) {
       return _ixk2yzgv.RewardAchievement.fromJson(data) as T;
     }
@@ -3413,6 +3584,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ilt53vg8.DriverPerformanceSummary?>()) {
       return (data != null
               ? _ilt53vg8.DriverPerformanceSummary.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iqv872az.DriverSimulationState?>()) {
+      return (data != null
+              ? _iqv872az.DriverSimulationState.fromJson(data)
               : null)
           as T;
     }
@@ -3560,6 +3737,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_igneosf7.ReliabilityEvent?>()) {
       return (data != null ? _igneosf7.ReliabilityEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ipud9ny5.ReliabilityPointLedger?>()) {
+      return (data != null
+              ? _ipud9ny5.ReliabilityPointLedger.fromJson(data)
+              : null)
           as T;
     }
     if (t == _is.getType<_ixk2yzgv.RewardAchievement?>()) {
@@ -3772,6 +3955,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i0nflcpb.CalculatedRoute => 'CalculatedRoute',
       _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
       _ilt53vg8.DriverPerformanceSummary => 'DriverPerformanceSummary',
+      _iqv872az.DriverSimulationState => 'DriverSimulationState',
       _ikhaaj3a.GeoPointDto => 'GeoPointDto',
       _ic3nn7qu.MapConfigDto => 'MapConfigDto',
       _ifu60vml.PlaceSuggestion => 'PlaceSuggestion',
@@ -3810,6 +3994,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _itxm97em.ImpactRecord => 'ImpactRecord',
       _ihh484pf.PredictionRecord => 'PredictionRecord',
       _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
+      _ipud9ny5.ReliabilityPointLedger => 'ReliabilityPointLedger',
       _ixk2yzgv.RewardAchievement => 'RewardAchievement',
       _imbyn4wd.RideDispute => 'RideDispute',
       _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
@@ -3850,6 +4035,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CommuteDashboardSnapshot';
       case _ilt53vg8.DriverPerformanceSummary():
         return 'DriverPerformanceSummary';
+      case _iqv872az.DriverSimulationState():
+        return 'DriverSimulationState';
       case _ikhaaj3a.GeoPointDto():
         return 'GeoPointDto';
       case _ic3nn7qu.MapConfigDto():
@@ -3926,6 +4113,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PredictionRecord';
       case _igneosf7.ReliabilityEvent():
         return 'ReliabilityEvent';
+      case _ipud9ny5.ReliabilityPointLedger():
+        return 'ReliabilityPointLedger';
       case _ixk2yzgv.RewardAchievement():
         return 'RewardAchievement';
       case _imbyn4wd.RideDispute():
@@ -3992,6 +4181,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'DriverPerformanceSummary') {
       return deserialize<_ilt53vg8.DriverPerformanceSummary>(data['data']);
+    }
+    if (dataClassName == 'DriverSimulationState') {
+      return deserialize<_iqv872az.DriverSimulationState>(data['data']);
     }
     if (dataClassName == 'GeoPointDto') {
       return deserialize<_ikhaaj3a.GeoPointDto>(data['data']);
@@ -4107,6 +4299,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'ReliabilityEvent') {
       return deserialize<_igneosf7.ReliabilityEvent>(data['data']);
     }
+    if (dataClassName == 'ReliabilityPointLedger') {
+      return deserialize<_ipud9ny5.ReliabilityPointLedger>(data['data']);
+    }
     if (dataClassName == 'RewardAchievement') {
       return deserialize<_ixk2yzgv.RewardAchievement>(data['data']);
     }
@@ -4202,6 +4397,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ihh484pf.PredictionRecord.t;
       case _igneosf7.ReliabilityEvent:
         return _igneosf7.ReliabilityEvent.t;
+      case _ipud9ny5.ReliabilityPointLedger:
+        return _ipud9ny5.ReliabilityPointLedger.t;
       case _ixk2yzgv.RewardAchievement:
         return _ixk2yzgv.RewardAchievement.t;
       case _imbyn4wd.RideDispute:

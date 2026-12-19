@@ -42,6 +42,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     this.returnTime,
     String? operatingDays,
@@ -60,6 +62,8 @@ abstract class UserProfile
        isVerified = isVerified ?? true,
        reliabilityPoints = reliabilityPoints ?? 120,
        rewardPoints = rewardPoints ?? 100,
+       currentOnTimeStreak = currentOnTimeStreak ?? 0,
+       bestOnTimeStreak = bestOnTimeStreak ?? 0,
        tierBadge = tierBadge ?? 'Reliable',
        operatingDays = operatingDays ?? 'MON,TUE,WED,THU,FRI',
        locationSharingConsent = locationSharingConsent ?? true,
@@ -93,6 +97,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -147,6 +153,8 @@ abstract class UserProfile
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isVerified']),
       reliabilityPoints: jsonSerialization['reliabilityPoints'] as int?,
       rewardPoints: jsonSerialization['rewardPoints'] as int?,
+      currentOnTimeStreak: jsonSerialization['currentOnTimeStreak'] as int?,
+      bestOnTimeStreak: jsonSerialization['bestOnTimeStreak'] as int?,
       tierBadge: jsonSerialization['tierBadge'] as String?,
       returnTime: jsonSerialization['returnTime'] as String?,
       operatingDays: jsonSerialization['operatingDays'] as String?,
@@ -223,6 +231,10 @@ abstract class UserProfile
 
   int rewardPoints;
 
+  int currentOnTimeStreak;
+
+  int bestOnTimeStreak;
+
   String tierBadge;
 
   String? returnTime;
@@ -272,6 +284,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -313,6 +327,8 @@ abstract class UserProfile
       'isVerified': isVerified,
       'reliabilityPoints': reliabilityPoints,
       'rewardPoints': rewardPoints,
+      'currentOnTimeStreak': currentOnTimeStreak,
+      'bestOnTimeStreak': bestOnTimeStreak,
       'tierBadge': tierBadge,
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
@@ -356,6 +372,8 @@ abstract class UserProfile
       'isVerified': isVerified,
       'reliabilityPoints': reliabilityPoints,
       'rewardPoints': rewardPoints,
+      'currentOnTimeStreak': currentOnTimeStreak,
+      'bestOnTimeStreak': bestOnTimeStreak,
       'tierBadge': tierBadge,
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
@@ -424,6 +442,8 @@ class _UserProfileImpl extends UserProfile {
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -458,6 +478,8 @@ class _UserProfileImpl extends UserProfile {
          isVerified: isVerified,
          reliabilityPoints: reliabilityPoints,
          rewardPoints: rewardPoints,
+         currentOnTimeStreak: currentOnTimeStreak,
+         bestOnTimeStreak: bestOnTimeStreak,
          tierBadge: tierBadge,
          returnTime: returnTime,
          operatingDays: operatingDays,
@@ -498,6 +520,8 @@ class _UserProfileImpl extends UserProfile {
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     Object? returnTime = _Undefined,
     String? operatingDays,
@@ -545,6 +569,8 @@ class _UserProfileImpl extends UserProfile {
       isVerified: isVerified ?? this.isVerified,
       reliabilityPoints: reliabilityPoints ?? this.reliabilityPoints,
       rewardPoints: rewardPoints ?? this.rewardPoints,
+      currentOnTimeStreak: currentOnTimeStreak ?? this.currentOnTimeStreak,
+      bestOnTimeStreak: bestOnTimeStreak ?? this.bestOnTimeStreak,
       tierBadge: tierBadge ?? this.tierBadge,
       returnTime: returnTime is String? ? returnTime : this.returnTime,
       operatingDays: operatingDays ?? this.operatingDays,
@@ -690,6 +716,16 @@ class UserProfileUpdateTable extends _is.UpdateTable<UserProfileTable> {
 
   _is.ColumnValue<int, int> rewardPoints(int value) => _is.ColumnValue(
     table.rewardPoints,
+    value,
+  );
+
+  _is.ColumnValue<int, int> currentOnTimeStreak(int value) => _is.ColumnValue(
+    table.currentOnTimeStreak,
+    value,
+  );
+
+  _is.ColumnValue<int, int> bestOnTimeStreak(int value) => _is.ColumnValue(
+    table.bestOnTimeStreak,
     value,
   );
 
@@ -851,6 +887,16 @@ class UserProfileTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    currentOnTimeStreak = _is.ColumnInt(
+      'currentOnTimeStreak',
+      this,
+      hasDefault: true,
+    );
+    bestOnTimeStreak = _is.ColumnInt(
+      'bestOnTimeStreak',
+      this,
+      hasDefault: true,
+    );
     tierBadge = _is.ColumnString(
       'tierBadge',
       this,
@@ -944,6 +990,10 @@ class UserProfileTable extends _is.Table<int?> {
 
   late final _is.ColumnInt rewardPoints;
 
+  late final _is.ColumnInt currentOnTimeStreak;
+
+  late final _is.ColumnInt bestOnTimeStreak;
+
   late final _is.ColumnString tierBadge;
 
   late final _is.ColumnString returnTime;
@@ -988,6 +1038,8 @@ class UserProfileTable extends _is.Table<int?> {
     isVerified,
     reliabilityPoints,
     rewardPoints,
+    currentOnTimeStreak,
+    bestOnTimeStreak,
     tierBadge,
     returnTime,
     operatingDays,
