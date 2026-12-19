@@ -1,0 +1,9 @@
+enum: CheckInType
+values:
+  - driverConfirmed
+  - passengerConfirmed
+  - pickupArrived
+  - departed
+  - completed
+  - missed
+  - emergencyReport

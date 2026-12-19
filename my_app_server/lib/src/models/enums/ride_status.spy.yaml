@@ -1,0 +1,9 @@
+enum: RideStatus
+values:
+  - scheduled
+  - confirmed
+  - inProgress
+  - delayed
+  - completed
+  - cancelled
+  - emergencyCancelled

@@ -1,0 +1,7 @@
+enum: RecommendationStatus
+values:
+  - pending
+  - accepted
+  - rejected
+  - expired
+  - superseded

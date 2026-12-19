@@ -1,0 +1,9 @@
+enum: DisputeCategory
+values:
+  - noShow
+  - lateCancellation
+  - unsafeDriving
+  - routeDeviation
+  - fareOrCost
+  - emergencyVerification
+  - other

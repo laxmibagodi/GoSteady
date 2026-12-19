@@ -1,0 +1,7 @@
+enum: DisputeStatus
+values:
+  - open
+  - underReview
+  - resolvedValid
+  - resolvedDismissed
+  - appealed

@@ -1,0 +1,6 @@
+enum: RiskLevel
+values:
+  - low
+  - moderate
+  - elevated
+  - high

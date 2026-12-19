@@ -1,0 +1,14 @@
+enum: NotificationType
+values:
+  - rideConfirmed
+  - rideCancelled
+  - backupRecommendation
+  - passengerAccepted
+  - replacementConfirmed
+  - etaUpdate
+  - delayAlert
+  - checkInReminder
+  - emergencyAlert
+  - disputeUpdate
+  - trustScoreChange
+  - systemInfo
