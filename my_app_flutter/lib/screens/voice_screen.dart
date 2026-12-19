@@ -21,6 +21,7 @@ class VoiceScreen extends StatefulWidget {
 class _VoiceScreenState extends State<VoiceScreen> {
   final _inputCtrl = TextEditingController();
   bool _isListening = false;
+  String _selectedLocale = 'en-IN';
 
   static const _quickPrompts = [
     'Find me a ride to college tomorrow morning.',
@@ -42,7 +43,11 @@ class _VoiceScreenState extends State<VoiceScreen> {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
     _inputCtrl.clear();
-    await widget.controller.sendVoiceCommand(trimmed, confirmed: confirmed);
+    await widget.controller.sendVoiceCommand(
+      trimmed,
+      locale: _selectedLocale,
+      confirmed: confirmed,
+    );
     if (mounted) setState(() => _isListening = false);
   }
 
@@ -50,17 +55,22 @@ class _VoiceScreenState extends State<VoiceScreen> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final last = c.lastVoiceResponse;
+    final isLive = last != null && !last.isMockProvider;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('GoSteady Voice AI'),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 12),
             child: StatusPill(
-              label: 'GNANI DEV ADAPTER',
-              color: RideSureColors.aiViolet,
-              backgroundColor: RideSureColors.aiVioletSoft,
+              label: isLive ? 'GNANI VACHANA LIVE' : 'GNANI VACHANA',
+              color: isLive
+                  ? RideSureColors.emerald
+                  : RideSureColors.aiViolet,
+              backgroundColor: isLive
+                  ? RideSureColors.emeraldSoft
+                  : RideSureColors.aiVioletSoft,
             ),
           ),
         ],
@@ -71,7 +81,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // Honest adapter disclosure
+                // Adapter status & language selector (en-IN, hi-IN, kn-IN, te-IN)
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -81,13 +91,42 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       color: RideSureColors.aiViolet.withValues(alpha: 0.25),
                     ),
                   ),
-                  child: const Text(
-                    'Connected through the replaceable IGnaniVoiceProvider adapter running in clearly labelled development fallback mode (gnani-dev-fallback). Every intent calls real authenticated Serverpod services.',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: RideSureColors.navy,
-                      height: 1.35,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isLive
+                            ? 'Live Gnani AI Vachana v3 connected (Timbre v3.0 TTS + Prisma v3.0 STT). Credentials stay strictly on the Serverpod backend.'
+                            : 'Powered by IGnaniVoiceProvider (Gnani Vachana v3 configured server-side with automatic fallback to gnani-dev-fallback).',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: RideSureColors.navy,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final lang in const [
+                            ('en-IN', 'English'),
+                            ('hi-IN', 'हिन्दी'),
+                            ('kn-IN', 'ಕನ್ನಡ'),
+                            ('te-IN', 'తెలుగు'),
+                          ])
+                            ChoiceChip(
+                              label: Text(
+                                lang.$2,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              selected: _selectedLocale == lang.$1,
+                              onSelected: (_) =>
+                                  setState(() => _selectedLocale = lang.$1),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),

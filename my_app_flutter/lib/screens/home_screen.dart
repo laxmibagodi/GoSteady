@@ -2,11 +2,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/gosteady_map.dart';
 
 class HomeScreen extends StatelessWidget {
   final RideSureController controller;
@@ -223,6 +225,29 @@ class HomeScreen extends StatelessWidget {
             onAction: () => onNavigateTab(1),
           ),
           const SizedBox(height: 10),
+          GoSteadyMap(
+            mapConfig: controller.mapConfig,
+            height: 190,
+            pickup: LatLng(
+              profile.homeLat ?? 12.9784,
+              profile.homeLng ?? 77.6408,
+            ),
+            destination: LatLng(
+              profile.destinationLat ?? 13.1338,
+              profile.destinationLng ?? 77.5678,
+            ),
+            routePoints: controller.activeMapRoute?.polyline ?? const [],
+            nearbyRidePins: controller.activeRides
+                .map((r) => LatLng(r.originLat, r.originLng))
+                .toList(),
+            isDisrupted: hasActiveDisruption,
+            badgeLabel: hasActiveDisruption
+                ? 'DISRUPTED CORRIDOR'
+                : (controller.mapConfig?.isGeoapify == true
+                      ? 'GEOAPIFY • ${controller.activeRides.length} RIDES'
+                      : 'OSM • ${controller.activeRides.length} RIDES'),
+          ),
+          const SizedBox(height: 12),
           if (dash.upcomingDriverRides.isNotEmpty)
             ...dash.upcomingDriverRides.take(1).map(
                   (r) => _CommuteRideCard(

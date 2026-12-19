@@ -2,12 +2,14 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../client.dart';
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/gosteady_map.dart';
 
 /// Full Ride Detail, live Smart ETA (M4), check-in timeline, participant roster,
 /// and booking / completion / disruption actions.
@@ -29,6 +31,7 @@ class RideDetailScreen extends StatefulWidget {
 
 class _RideDetailScreenState extends State<RideDetailScreen> {
   RouteEtaInfo? _eta;
+  CalculatedRoute? _route;
   List<RideParticipant> _participants = [];
   List<RideCheckIn> _checkIns = [];
   bool _loading = true;
@@ -46,12 +49,19 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
         client.eta.getRideEta(widget.ride.id!),
         client.ride.getRideParticipants(widget.ride.id!),
         client.ride.getRideCheckIns(widget.ride.id!),
+        widget.controller.calculateRoute(
+          originLat: widget.ride.originLat,
+          originLng: widget.ride.originLng,
+          destLat: widget.ride.destinationLat,
+          destLng: widget.ride.destinationLng,
+        ),
       ]);
       if (!mounted) return;
       setState(() {
         _eta = results[0] as RouteEtaInfo;
         _participants = results[1] as List<RideParticipant>;
         _checkIns = results[2] as List<RideCheckIn>;
+        _route = results[3] as CalculatedRoute?;
         _loading = false;
       });
     } catch (_) {
@@ -79,6 +89,23 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  GoSteadyMap(
+                    mapConfig: c.mapConfig,
+                    height: 230,
+                    pickup: LatLng(ride.originLat, ride.originLng),
+                    destination: LatLng(
+                      ride.destinationLat,
+                      ride.destinationLng,
+                    ),
+                    routePoints: _route?.polyline ?? const [],
+                    isDisrupted:
+                        ride.status == RideStatus.cancelled ||
+                        ride.status == RideStatus.emergencyCancelled,
+                    badgeLabel: _route != null
+                        ? '${_route!.distanceKm.toStringAsFixed(1)} km • ${_route!.estimatedMinutes} min (${_route!.providerName})'
+                        : ride.corridorCode,
+                  ),
+                  const SizedBox(height: 12),
                   RouteCorridorVisual(
                     origin: ride.originLabel,
                     destination: ride.destinationLabel,

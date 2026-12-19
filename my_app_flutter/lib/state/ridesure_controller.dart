@@ -32,6 +32,8 @@ class RideSureController extends ChangeNotifier {
   AdminAnalyticsSnapshot? adminDashboard;
   List<RideDispute> adminDisputes = [];
   List<UserProfile> adminUsers = [];
+  MapConfigDto? mapConfig;
+  CalculatedRoute? activeMapRoute;
 
   RealtimeEvent? latestLiveEvent;
   StreamSubscription<RealtimeEvent>? _eventSub;
@@ -157,6 +159,7 @@ class RideSureController extends ChangeNotifier {
         client.trust.getMyTrustSummary(),
         client.dispute.myDisputes(),
         client.voice.recentHistory(),
+        client.eta.getMapConfig(),
       ]);
 
       dashboard = results[0] as CommuteDashboardSnapshot;
@@ -171,6 +174,7 @@ class RideSureController extends ChangeNotifier {
       trustSummary = results[9] as TrustSummary;
       myDisputes = results[10] as List<RideDispute>;
       voiceHistory = results[11] as List<VoiceInteraction>;
+      mapConfig = results[12] as MapConfigDto;
 
       if (profile?.role == UserRole.admin) {
         final adminResults = await Future.wait<dynamic>([
@@ -458,13 +462,14 @@ class RideSureController extends ChangeNotifier {
 
   Future<VoiceCommandResponse?> sendVoiceCommand(
     String transcript, {
+    String locale = 'en-IN',
     bool confirmed = false,
   }) async {
     VoiceCommandResponse? response;
     await _run(() async {
       response = await client.voice.sendCommand(
         transcript: transcript,
-        locale: 'en-IN',
+        locale: locale,
         confirmed: confirmed,
       );
       lastVoiceResponse = response;
@@ -474,6 +479,35 @@ class RideSureController extends ChangeNotifier {
       }
     });
     return response;
+  }
+
+  Future<CalculatedRoute?> calculateRoute({
+    required double originLat,
+    required double originLng,
+    required double destLat,
+    required double destLng,
+  }) async {
+    try {
+      final route = await client.eta.calculateRoute(
+        originLat: originLat,
+        originLng: originLng,
+        destinationLat: destLat,
+        destinationLng: destLng,
+      );
+      activeMapRoute = route;
+      notifyListeners();
+      return route;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<PlaceSuggestion>> searchPlaces(String query) async {
+    try {
+      return await client.eta.searchPlaces(query);
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> markAllNotificationsRead() async {
