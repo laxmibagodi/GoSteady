@@ -54,6 +54,7 @@ import 'dto/backup_group_detail.dart' as _iyx4d063;
 import 'dto/calculated_route.dart' as _i0nflcpb;
 import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
 import 'dto/driver_performance_summary.dart' as _ilt53vg8;
+import 'dto/driver_simulation_state.dart' as _iqv872az;
 import 'dto/geo_point_dto.dart' as _ikhaaj3a;
 import 'dto/map_config_dto.dart' as _ic3nn7qu;
 import 'dto/place_suggestion.dart' as _ifu60vml;
@@ -92,6 +93,7 @@ import 'trust/dispute_audit_event.dart' as _if01wpp0;
 import 'trust/impact_record.dart' as _itxm97em;
 import 'trust/prediction_record.dart' as _ihh484pf;
 import 'trust/reliability_event.dart' as _igneosf7;
+import 'trust/reliability_point_ledger.dart' as _ipud9ny5;
 import 'trust/reward_achievement.dart' as _ixk2yzgv;
 import 'trust/ride_dispute.dart' as _imbyn4wd;
 import 'trust/trust_score_history.dart' as _i07r0hzh;
@@ -107,6 +109,7 @@ export 'dto/backup_group_detail.dart';
 export 'dto/calculated_route.dart';
 export 'dto/commute_dashboard_snapshot.dart';
 export 'dto/driver_performance_summary.dart';
+export 'dto/driver_simulation_state.dart';
 export 'dto/geo_point_dto.dart';
 export 'dto/map_config_dto.dart';
 export 'dto/place_suggestion.dart';
@@ -145,6 +148,7 @@ export 'trust/dispute_audit_event.dart';
 export 'trust/impact_record.dart';
 export 'trust/prediction_record.dart';
 export 'trust/reliability_event.dart';
+export 'trust/reliability_point_ledger.dart';
 export 'trust/reward_achievement.dart';
 export 'trust/ride_dispute.dart';
 export 'trust/trust_score_history.dart';
@@ -175,6 +179,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0nflcpb.CalculatedRoute>,
           _isc.getType<_i1ag69cg.CommuteDashboardSnapshot>,
           _isc.getType<_ilt53vg8.DriverPerformanceSummary>,
+          _isc.getType<_iqv872az.DriverSimulationState>,
           _isc.getType<_ikhaaj3a.GeoPointDto>,
           _isc.getType<_ic3nn7qu.MapConfigDto>,
           _isc.getType<_ifu60vml.PlaceSuggestion>,
@@ -213,6 +218,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_itxm97em.ImpactRecord>,
           _isc.getType<_ihh484pf.PredictionRecord>,
           _isc.getType<_igneosf7.ReliabilityEvent>,
+          _isc.getType<_ipud9ny5.ReliabilityPointLedger>,
           _isc.getType<_ixk2yzgv.RewardAchievement>,
           _isc.getType<_imbyn4wd.RideDispute>,
           _isc.getType<_i07r0hzh.TrustScoreHistory>,
@@ -228,6 +234,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0nflcpb.CalculatedRoute?>,
           _isc.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
           _isc.getType<_ilt53vg8.DriverPerformanceSummary?>,
+          _isc.getType<_iqv872az.DriverSimulationState?>,
           _isc.getType<_ikhaaj3a.GeoPointDto?>,
           _isc.getType<_ic3nn7qu.MapConfigDto?>,
           _isc.getType<_ifu60vml.PlaceSuggestion?>,
@@ -266,6 +273,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_itxm97em.ImpactRecord?>,
           _isc.getType<_ihh484pf.PredictionRecord?>,
           _isc.getType<_igneosf7.ReliabilityEvent?>,
+          _isc.getType<_ipud9ny5.ReliabilityPointLedger?>,
           _isc.getType<_ixk2yzgv.RewardAchievement?>,
           _isc.getType<_imbyn4wd.RideDispute?>,
           _isc.getType<_i07r0hzh.TrustScoreHistory?>,
@@ -316,6 +324,7 @@ class Protocol extends _isc.SerializationManager
           'CalculatedRoute',
           'CommuteDashboardSnapshot',
           'DriverPerformanceSummary',
+          'DriverSimulationState',
           'GeoPointDto',
           'MapConfigDto',
           'PlaceSuggestion',
@@ -354,6 +363,7 @@ class Protocol extends _isc.SerializationManager
           'ImpactRecord',
           'PredictionRecord',
           'ReliabilityEvent',
+          'ReliabilityPointLedger',
           'RewardAchievement',
           'RideDispute',
           'TrustScoreHistory',
@@ -417,6 +427,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _ilt53vg8.DriverPerformanceSummary) {
       return _ilt53vg8.DriverPerformanceSummary.fromJson(data) as T;
+    }
+    if (t == _iqv872az.DriverSimulationState) {
+      return _iqv872az.DriverSimulationState.fromJson(data) as T;
     }
     if (t == _ikhaaj3a.GeoPointDto) {
       return _ikhaaj3a.GeoPointDto.fromJson(data) as T;
@@ -532,6 +545,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _igneosf7.ReliabilityEvent) {
       return _igneosf7.ReliabilityEvent.fromJson(data) as T;
     }
+    if (t == _ipud9ny5.ReliabilityPointLedger) {
+      return _ipud9ny5.ReliabilityPointLedger.fromJson(data) as T;
+    }
     if (t == _ixk2yzgv.RewardAchievement) {
       return _ixk2yzgv.RewardAchievement.fromJson(data) as T;
     }
@@ -586,6 +602,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_ilt53vg8.DriverPerformanceSummary?>()) {
       return (data != null
               ? _ilt53vg8.DriverPerformanceSummary.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iqv872az.DriverSimulationState?>()) {
+      return (data != null
+              ? _iqv872az.DriverSimulationState.fromJson(data)
               : null)
           as T;
     }
@@ -733,6 +755,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_igneosf7.ReliabilityEvent?>()) {
       return (data != null ? _igneosf7.ReliabilityEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ipud9ny5.ReliabilityPointLedger?>()) {
+      return (data != null
+              ? _ipud9ny5.ReliabilityPointLedger.fromJson(data)
+              : null)
           as T;
     }
     if (t == _isc.getType<_ixk2yzgv.RewardAchievement?>()) {
@@ -945,6 +973,7 @@ class Protocol extends _isc.SerializationManager
       _i0nflcpb.CalculatedRoute => 'CalculatedRoute',
       _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
       _ilt53vg8.DriverPerformanceSummary => 'DriverPerformanceSummary',
+      _iqv872az.DriverSimulationState => 'DriverSimulationState',
       _ikhaaj3a.GeoPointDto => 'GeoPointDto',
       _ic3nn7qu.MapConfigDto => 'MapConfigDto',
       _ifu60vml.PlaceSuggestion => 'PlaceSuggestion',
@@ -983,6 +1012,7 @@ class Protocol extends _isc.SerializationManager
       _itxm97em.ImpactRecord => 'ImpactRecord',
       _ihh484pf.PredictionRecord => 'PredictionRecord',
       _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
+      _ipud9ny5.ReliabilityPointLedger => 'ReliabilityPointLedger',
       _ixk2yzgv.RewardAchievement => 'RewardAchievement',
       _imbyn4wd.RideDispute => 'RideDispute',
       _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
@@ -1023,6 +1053,8 @@ class Protocol extends _isc.SerializationManager
         return 'CommuteDashboardSnapshot';
       case _ilt53vg8.DriverPerformanceSummary():
         return 'DriverPerformanceSummary';
+      case _iqv872az.DriverSimulationState():
+        return 'DriverSimulationState';
       case _ikhaaj3a.GeoPointDto():
         return 'GeoPointDto';
       case _ic3nn7qu.MapConfigDto():
@@ -1099,6 +1131,8 @@ class Protocol extends _isc.SerializationManager
         return 'PredictionRecord';
       case _igneosf7.ReliabilityEvent():
         return 'ReliabilityEvent';
+      case _ipud9ny5.ReliabilityPointLedger():
+        return 'ReliabilityPointLedger';
       case _ixk2yzgv.RewardAchievement():
         return 'RewardAchievement';
       case _imbyn4wd.RideDispute():
@@ -1161,6 +1195,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'DriverPerformanceSummary') {
       return deserialize<_ilt53vg8.DriverPerformanceSummary>(data['data']);
+    }
+    if (dataClassName == 'DriverSimulationState') {
+      return deserialize<_iqv872az.DriverSimulationState>(data['data']);
     }
     if (dataClassName == 'GeoPointDto') {
       return deserialize<_ikhaaj3a.GeoPointDto>(data['data']);
@@ -1275,6 +1312,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'ReliabilityEvent') {
       return deserialize<_igneosf7.ReliabilityEvent>(data['data']);
+    }
+    if (dataClassName == 'ReliabilityPointLedger') {
+      return deserialize<_ipud9ny5.ReliabilityPointLedger>(data['data']);
     }
     if (dataClassName == 'RewardAchievement') {
       return deserialize<_ixk2yzgv.RewardAchievement>(data['data']);

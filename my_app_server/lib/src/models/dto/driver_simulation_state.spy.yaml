@@ -1,0 +1,13 @@
+class: DriverSimulationState
+fields:
+  rideId: int
+  currentLat: double
+  currentLng: double
+  progressPct: double
+  remainingDistanceKm: double
+  estimatedMinutes: int
+  statusLabel: String
+  isSimulated: bool
+  isArrived: bool
+  disclaimer: String
+  updatedAt: DateTime

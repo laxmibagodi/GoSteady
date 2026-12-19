@@ -24,6 +24,8 @@ fields:
   isVerified: bool, default=true
   reliabilityPoints: int, default=120
   rewardPoints: int, default=100
+  currentOnTimeStreak: int, default=0
+  bestOnTimeStreak: int, default=0
   tierBadge: String, default='Reliable'
   returnTime: String?
   operatingDays: String, default='MON,TUE,WED,THU,FRI'

@@ -41,6 +41,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     this.returnTime,
     String? operatingDays,
@@ -59,6 +61,8 @@ abstract class UserProfile
        isVerified = isVerified ?? true,
        reliabilityPoints = reliabilityPoints ?? 120,
        rewardPoints = rewardPoints ?? 100,
+       currentOnTimeStreak = currentOnTimeStreak ?? 0,
+       bestOnTimeStreak = bestOnTimeStreak ?? 0,
        tierBadge = tierBadge ?? 'Reliable',
        operatingDays = operatingDays ?? 'MON,TUE,WED,THU,FRI',
        locationSharingConsent = locationSharingConsent ?? true,
@@ -92,6 +96,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -146,6 +152,8 @@ abstract class UserProfile
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isVerified']),
       reliabilityPoints: jsonSerialization['reliabilityPoints'] as int?,
       rewardPoints: jsonSerialization['rewardPoints'] as int?,
+      currentOnTimeStreak: jsonSerialization['currentOnTimeStreak'] as int?,
+      bestOnTimeStreak: jsonSerialization['bestOnTimeStreak'] as int?,
       tierBadge: jsonSerialization['tierBadge'] as String?,
       returnTime: jsonSerialization['returnTime'] as String?,
       operatingDays: jsonSerialization['operatingDays'] as String?,
@@ -220,6 +228,10 @@ abstract class UserProfile
 
   int rewardPoints;
 
+  int currentOnTimeStreak;
+
+  int bestOnTimeStreak;
+
   String tierBadge;
 
   String? returnTime;
@@ -266,6 +278,8 @@ abstract class UserProfile
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -307,6 +321,8 @@ abstract class UserProfile
       'isVerified': isVerified,
       'reliabilityPoints': reliabilityPoints,
       'rewardPoints': rewardPoints,
+      'currentOnTimeStreak': currentOnTimeStreak,
+      'bestOnTimeStreak': bestOnTimeStreak,
       'tierBadge': tierBadge,
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
@@ -350,6 +366,8 @@ abstract class UserProfile
       'isVerified': isVerified,
       'reliabilityPoints': reliabilityPoints,
       'rewardPoints': rewardPoints,
+      'currentOnTimeStreak': currentOnTimeStreak,
+      'bestOnTimeStreak': bestOnTimeStreak,
       'tierBadge': tierBadge,
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
@@ -396,6 +414,8 @@ class _UserProfileImpl extends UserProfile {
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     String? returnTime,
     String? operatingDays,
@@ -430,6 +450,8 @@ class _UserProfileImpl extends UserProfile {
          isVerified: isVerified,
          reliabilityPoints: reliabilityPoints,
          rewardPoints: rewardPoints,
+         currentOnTimeStreak: currentOnTimeStreak,
+         bestOnTimeStreak: bestOnTimeStreak,
          tierBadge: tierBadge,
          returnTime: returnTime,
          operatingDays: operatingDays,
@@ -470,6 +492,8 @@ class _UserProfileImpl extends UserProfile {
     bool? isVerified,
     int? reliabilityPoints,
     int? rewardPoints,
+    int? currentOnTimeStreak,
+    int? bestOnTimeStreak,
     String? tierBadge,
     Object? returnTime = _Undefined,
     String? operatingDays,
@@ -517,6 +541,8 @@ class _UserProfileImpl extends UserProfile {
       isVerified: isVerified ?? this.isVerified,
       reliabilityPoints: reliabilityPoints ?? this.reliabilityPoints,
       rewardPoints: rewardPoints ?? this.rewardPoints,
+      currentOnTimeStreak: currentOnTimeStreak ?? this.currentOnTimeStreak,
+      bestOnTimeStreak: bestOnTimeStreak ?? this.bestOnTimeStreak,
       tierBadge: tierBadge ?? this.tierBadge,
       returnTime: returnTime is String? ? returnTime : this.returnTime,
       operatingDays: operatingDays ?? this.operatingDays,

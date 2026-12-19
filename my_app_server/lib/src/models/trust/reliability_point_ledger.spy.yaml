@@ -1,0 +1,20 @@
+class: ReliabilityPointLedger
+table: reliability_point_ledger
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  rideId: int?
+  eventType: String
+  pointsDelta: int
+  balanceAfter: int
+  policyVersion: String, default='v1'
+  noticeMinutes: int?
+  penaltyRate: double?
+  calculationBreakdown: String
+  idempotencyKey: String, unique
+  isReversed: bool, default=false
+  reversedLedgerId: int?
+  createdAt: DateTime, default=now
+
+indexes:
+  ledger_user_idx:
+    fields: userId, createdAt

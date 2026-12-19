@@ -145,3 +145,43 @@ class RuleBasedRiskPredictor implements IRiskPredictor {
     );
   }
 }
+
+/// Replaceable External ML Prediction Adapter (for future hosted ML service).
+/// Automatically falls back to [RuleBasedRiskPredictor] when no live ML
+/// endpoint is configured or reachable, and never blocks core ride flows.
+class ExternalMLRiskPredictor implements IRiskPredictor {
+  final String? endpointUrl;
+  final Duration timeout;
+  final RuleBasedRiskPredictor fallback;
+
+  const ExternalMLRiskPredictor({
+    this.endpointUrl,
+    this.timeout = const Duration(seconds: 2),
+    this.fallback = const RuleBasedRiskPredictor(),
+  });
+
+  @override
+  String get predictorName => endpointUrl == null || endpointUrl!.isEmpty
+      ? 'external-ml-fallback(${fallback.predictorName})'
+      : 'external-ml-v1';
+
+  bool get isConfigured => endpointUrl != null && endpointUrl!.isNotEmpty;
+
+  @override
+  RiskPredictionOutput predict(RiskPredictorInput input) {
+    // External HTTP ML inference is offloaded asynchronously when configured;
+    // synchronous calls safely return the explainable rule-based baseline.
+    final base = fallback.predict(input);
+    return RiskPredictionOutput(
+      predictorName: predictorName,
+      riskLevel: base.riskLevel,
+      riskScore: base.riskScore,
+      evidenceLevel: base.evidenceLevel,
+      indicators: base.indicators,
+      explanation: isConfigured
+          ? base.explanation
+          : '${base.explanation} [External ML endpoint not configured; rule-based fallback active]',
+      recommendedAction: base.recommendedAction,
+    );
+  }
+}

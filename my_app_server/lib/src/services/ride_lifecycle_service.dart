@@ -670,6 +670,12 @@ class RideLifecycleService {
       baseDelta: 2.5,
       reason: 'Completed driving shared ride "${ride.title}"',
     );
+    await trustScores.awardPunctualityPoints(
+      session,
+      userId: ride.driverId,
+      rideId: rideId,
+      delayMinutes: ride.currentDelayMinutes,
+    );
 
     if (participants.isNotEmpty) {
       await sdgAnalytics.recordCompletedRideImpact(
