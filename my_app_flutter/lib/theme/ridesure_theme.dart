@@ -3,36 +3,50 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// RideSure Mobility Design System.
-/// Deep navy emphasis, crisp slate surfaces, mobility cyan/blue, emerald
-/// recovery confirmations, amber delay warnings, red emergencies, violet AI.
+/// GoSteady Mobility Design System.
+/// Palette harmonized with the official GoSteady logo:
+/// deep navy wordmark, emerald/teal primary actions, mobility blue navigation,
+/// and restrained coral-pink accent for urgent heart/SOS states.
 class RideSureColors {
   const RideSureColors._();
 
-  static const Color navy = Color(0xFF0B1F3A);
-  static const Color navySoft = Color(0xFF1E3A5F);
-  static const Color background = Color(0xFFF4F7FB);
+  // Core GoSteady brand tones
+  static const Color navy = Color(0xFF082447);
+  static const Color navySoft = Color(0xFF1A3B66);
+  static const Color background = Color(0xFFF4F8FB);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFEAF0F7);
-  static const Color border = Color(0xFFDDE5F0);
-  static const Color textPrimary = Color(0xFF0B1F3A);
-  static const Color textSecondary = Color(0xFF52647C);
+  static const Color surfaceMuted = Color(0xFFE7EFF7);
+  static const Color border = Color(0xFFD5E1EE);
+  static const Color textPrimary = Color(0xFF082447);
+  static const Color textSecondary = Color(0xFF51657E);
 
-  static const Color mobility = Color(0xFF0284C7);
-  static const Color mobilitySoft = Color(0xFFE0F2FE);
-  static const Color cyan = Color(0xFF0891B2);
+  // Mobility blue & cyan accents from logo pin
+  static const Color mobility = Color(0xFF1266E3);
+  static const Color mobilitySoft = Color(0xFFE6F0FF);
+  static const Color cyan = Color(0xFF0694A2);
 
-  static const Color emerald = Color(0xFF059669);
-  static const Color emeraldSoft = Color(0xFFECFDF5);
+  // Emerald/teal green from GoSteady wordmark & pin
+  static const Color emerald = Color(0xFF00997A);
+  static const Color emeraldBright = Color(0xFF00B894);
+  static const Color emeraldSoft = Color(0xFFE6F7F3);
 
+  // Semantic states
   static const Color amber = Color(0xFFD97706);
   static const Color amberSoft = Color(0xFFFFFBEB);
 
   static const Color emergency = Color(0xFFDC2626);
   static const Color emergencySoft = Color(0xFFFEF2F2);
+  static const Color heartAccent = Color(0xFFEC2667);
+  static const Color heartSoft = Color(0xFFFDE8EF);
 
-  static const Color aiViolet = Color(0xFF7C3AED);
+  static const Color aiViolet = Color(0xFF6D28D9);
   static const Color aiVioletSoft = Color(0xFFF5F3FF);
+
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1266E3), Color(0xFF00A884)],
+  );
 }
 
 class RideSureTheme {
@@ -40,10 +54,10 @@ class RideSureTheme {
 
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: RideSureColors.mobility,
+      seedColor: RideSureColors.emerald,
       brightness: Brightness.light,
     ).copyWith(
-      primary: RideSureColors.navy,
+      primary: RideSureColors.emerald,
       onPrimary: Colors.white,
       secondary: RideSureColors.mobility,
       onSecondary: Colors.white,
@@ -103,14 +117,14 @@ class RideSureTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: RideSureColors.mobility,
+            color: RideSureColors.emerald,
             width: 1.5,
           ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: RideSureColors.navy,
+          backgroundColor: RideSureColors.emerald,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           shape: RoundedRectangleBorder(

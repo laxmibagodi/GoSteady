@@ -5,6 +5,47 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/ridesure_theme.dart';
 
+/// Displays the official uploaded GoSteady logo preserving its original
+/// proportions, colors, wordmark, and tagline.
+class GoSteadyLogo extends StatelessWidget {
+  final double height;
+  final double? width;
+  final BoxFit fit;
+  final BorderRadius? borderRadius;
+
+  const GoSteadyLogo({
+    super.key,
+    this.height = 120,
+    this.width,
+    this.fit = BoxFit.contain,
+    this.borderRadius,
+  });
+
+  static const String assetPath = 'assets/images/gosteady_logo.jpg';
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      assetPath,
+      height: height,
+      width: width,
+      fit: fit,
+      errorBuilder: (_, _, _) => const Text(
+        'GoSteady',
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: RideSureColors.navy,
+        ),
+      ),
+    );
+    if (borderRadius != null) {
+      return ClipRRect(borderRadius: borderRadius!, child: image);
+    }
+    return image;
+  }
+}
+
 class StatusPill extends StatelessWidget {
   final String label;
   final Color color;
