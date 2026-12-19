@@ -1,5 +1,6 @@
 import 'package:my_app_server/src/generated/protocol.dart';
 import 'package:my_app_server/src/services/seed_service.dart';
+import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
@@ -55,12 +56,18 @@ void main() {
     });
 
     test('when driver cancels ride with 3 passengers then Zero-Stranding recovers idempotently', () async {
-      final snap1 = await endpoints.demo.runCancellationDemo(driverSession);
+      final snap1 = await endpoints.demo.runCancellationDemo(
+        driverSession,
+        emergencyBreakdown: false,
+      );
       expect(snap1.request.affectedPassengers, 3);
       expect(snap1.recommendations, isNotEmpty);
 
       // Re-running must return same recovery request (no duplicates).
-      final snap2 = await endpoints.demo.runCancellationDemo(driverSession);
+      final snap2 = await endpoints.demo.runCancellationDemo(
+        driverSession,
+        emergencyBreakdown: false,
+      );
       expect(snap2.request.id, snap1.request.id);
 
       // Passenger accepts top recommendation explicitly.
@@ -132,6 +139,8 @@ void main() {
       final trustReply = await endpoints.voice.sendCommand(
         passengerSession,
         transcript: "What's my TrustScore?",
+        locale: 'en-IN',
+        confirmed: false,
       );
       expect(trustReply.intent, VoiceIntent.checkTrustScore);
       expect(trustReply.isMockProvider, isTrue);
@@ -140,6 +149,8 @@ void main() {
       final sosReply = await endpoints.voice.sendCommand(
         driverSession,
         transcript: 'Report a vehicle breakdown',
+        locale: 'en-IN',
+        confirmed: false,
       );
       expect(sosReply.requiresConfirmation, isTrue);
       expect(sosReply.confirmationAction, 'report_breakdown');

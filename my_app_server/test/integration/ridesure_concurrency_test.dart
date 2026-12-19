@@ -58,14 +58,17 @@ void main() {
             destinationLng: 77.5678,
             departureTime: DateTime.now().toUtc().add(const Duration(hours: 3)),
             totalSeats: 1,
+            isRecurring: false,
+            maxDetourKm: 3.0,
           );
 
           int successes = 0;
           int failures = 0;
 
-          await Future.wait([
-            endpoints.ride
-                .joinRide(
+          await Future.wait<void>([
+            () async {
+              try {
+                await endpoints.ride.joinRide(
                   p1Session,
                   rideId: ride.id!,
                   pickupLabel: 'Indiranagar',
@@ -74,11 +77,16 @@ void main() {
                   dropLabel: 'BMSIT',
                   dropLat: 13.1338,
                   dropLng: 77.5678,
-                )
-                .then((_) => successes++)
-                .catchError((_) => failures++),
-            endpoints.ride
-                .joinRide(
+                  autoConfirm: true,
+                );
+                successes++;
+              } catch (_) {
+                failures++;
+              }
+            }(),
+            () async {
+              try {
+                await endpoints.ride.joinRide(
                   p2Session,
                   rideId: ride.id!,
                   pickupLabel: 'CMH Rd',
@@ -87,9 +95,13 @@ void main() {
                   dropLabel: 'BMSIT',
                   dropLat: 13.1338,
                   dropLng: 77.5678,
-                )
-                .then((_) => successes++)
-                .catchError((_) => failures++),
+                  autoConfirm: true,
+                );
+                successes++;
+              } catch (_) {
+                failures++;
+              }
+            }(),
           ]);
 
           expect(successes, 1);
