@@ -34,6 +34,7 @@ dependencies:
     path: ../my_app_client
   serverpod_auth_idp_flutter: 4.2.0
   serverpod_flutter: 4.2.0
+  video_player: ^2.14.1
 
 dev_dependencies:
   # Used for agents to drive the app through the Dart MCP
@@ -69,6 +70,8 @@ flutter:
   # https://flutter.dev/assets-and-images/#from-packages
   assets:
     - assets/config.json
+    - assets/images/gosteady_logo.jpg
+    - assets/videos/gosteady_intro.mp4
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
