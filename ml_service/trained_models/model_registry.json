@@ -1,0 +1,11 @@
+{
+  "models": [
+    "route_match_model",
+    "punctuality_model",
+    "reliability_model",
+    "no_show_model",
+    "delay_category_model",
+    "recovery_success_model"
+  ],
+  "note": "Use each model's *_metadata.json for exact feature order and target."
+}

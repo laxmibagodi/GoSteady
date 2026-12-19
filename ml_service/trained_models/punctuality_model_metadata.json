@@ -1,0 +1,72 @@
+{
+  "model_name": "punctuality_model",
+  "target": "was_on_time",
+  "feature_columns": [
+    "departure_hour",
+    "day_of_week",
+    "distance_km",
+    "estimated_duration_minutes",
+    "historical_on_time_percentage",
+    "historical_average_delay_minutes",
+    "driver_completed_rides",
+    "weather_condition",
+    "traffic_level",
+    "route_congestion_score",
+    "pickup_distance_km",
+    "previous_ride_delay_minutes",
+    "scheduled_departure_time"
+  ],
+  "metrics": {
+    "task": "classification",
+    "target": "was_on_time",
+    "rows": 2000,
+    "train_rows": 1600,
+    "test_rows": 400,
+    "accuracy": 0.575,
+    "balanced_accuracy": 0.5713765950258582,
+    "macro_f1": 0.5676940290916488,
+    "classification_report": {
+      "0": {
+        "precision": 0.6619718309859155,
+        "recall": 0.5899581589958159,
+        "f1-score": 0.6238938053097345,
+        "support": 239.0
+      },
+      "1": {
+        "precision": 0.47593582887700536,
+        "recall": 0.5527950310559007,
+        "f1-score": 0.5114942528735632,
+        "support": 161.0
+      },
+      "accuracy": 0.575,
+      "macro avg": {
+        "precision": 0.5689538299314605,
+        "recall": 0.5713765950258582,
+        "f1-score": 0.5676940290916488,
+        "support": 400.0
+      },
+      "weighted avg": {
+        "precision": 0.5870923401370791,
+        "recall": 0.575,
+        "f1-score": 0.5786529854541755,
+        "support": 400.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        141,
+        98
+      ],
+      [
+        72,
+        89
+      ]
+    ],
+    "classes": [
+      "0",
+      "1"
+    ],
+    "roc_auc": 0.6338522310870865
+  },
+  "random_state": 42
+}

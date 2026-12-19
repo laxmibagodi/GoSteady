@@ -1,0 +1,97 @@
+{
+  "model_name": "delay_category_model",
+  "target": "delay_category",
+  "feature_columns": [
+    "departure_hour",
+    "day_of_week",
+    "distance_km",
+    "scheduled_duration_minutes",
+    "traffic_level",
+    "weather_condition",
+    "route_congestion_score",
+    "historical_average_delay",
+    "previous_ride_delay_minutes"
+  ],
+  "metrics": {
+    "task": "classification",
+    "target": "delay_category",
+    "rows": 2000,
+    "train_rows": 1600,
+    "test_rows": 400,
+    "accuracy": 0.5025,
+    "balanced_accuracy": 0.43079505420269754,
+    "macro_f1": 0.4063148130742824,
+    "classification_report": {
+      "MINOR_DELAY": {
+        "precision": 0.5290322580645161,
+        "recall": 0.45054945054945056,
+        "f1-score": 0.486646884272997,
+        "support": 182.0
+      },
+      "MODERATE_DELAY": {
+        "precision": 0.567741935483871,
+        "recall": 0.5605095541401274,
+        "f1-score": 0.5641025641025641,
+        "support": 157.0
+      },
+      "ON_TIME": {
+        "precision": 0.37037037037037035,
+        "recall": 0.5454545454545454,
+        "f1-score": 0.4411764705882353,
+        "support": 55.0
+      },
+      "SEVERE_DELAY": {
+        "precision": 0.1111111111111111,
+        "recall": 0.16666666666666666,
+        "f1-score": 0.13333333333333333,
+        "support": 6.0
+      },
+      "accuracy": 0.5025,
+      "macro avg": {
+        "precision": 0.3945639187574671,
+        "recall": 0.43079505420269754,
+        "f1-score": 0.4063148130742824,
+        "support": 400.0
+      },
+      "weighted avg": {
+        "precision": 0.5161409796893668,
+        "recall": 0.5025,
+        "f1-score": 0.5054963534603525,
+        "support": 400.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        82,
+        58,
+        40,
+        2
+      ],
+      [
+        52,
+        88,
+        11,
+        6
+      ],
+      [
+        20,
+        5,
+        30,
+        0
+      ],
+      [
+        1,
+        4,
+        0,
+        1
+      ]
+    ],
+    "classes": [
+      "MINOR_DELAY",
+      "MODERATE_DELAY",
+      "ON_TIME",
+      "SEVERE_DELAY"
+    ]
+  },
+  "random_state": 42
+}

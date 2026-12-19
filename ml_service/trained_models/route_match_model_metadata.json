@@ -1,0 +1,70 @@
+{
+  "model_name": "route_match_model",
+  "target": "match_accepted",
+  "feature_columns": [
+    "pickup_distance_km",
+    "destination_distance_km",
+    "route_overlap_percentage",
+    "detour_distance_km",
+    "detour_duration_minutes",
+    "departure_time_difference_minutes",
+    "estimated_arrival_difference_minutes",
+    "available_seats",
+    "requested_seats",
+    "driver_reliability_score",
+    "route_compatibility_score"
+  ],
+  "metrics": {
+    "task": "classification",
+    "target": "match_accepted",
+    "rows": 1500,
+    "train_rows": 1200,
+    "test_rows": 300,
+    "accuracy": 0.9566666666666667,
+    "balanced_accuracy": 0.8188631730423312,
+    "macro_f1": 0.8654754923941913,
+    "classification_report": {
+      "0": {
+        "precision": 0.960431654676259,
+        "recall": 0.9925650557620818,
+        "f1-score": 0.9762340036563071,
+        "support": 269.0
+      },
+      "1": {
+        "precision": 0.9090909090909091,
+        "recall": 0.6451612903225806,
+        "f1-score": 0.7547169811320755,
+        "support": 31.0
+      },
+      "accuracy": 0.9566666666666667,
+      "macro avg": {
+        "precision": 0.934761281883584,
+        "recall": 0.8188631730423312,
+        "f1-score": 0.8654754923941913,
+        "support": 300.0
+      },
+      "weighted avg": {
+        "precision": 0.9551264442991063,
+        "recall": 0.9566666666666667,
+        "f1-score": 0.9533439113288033,
+        "support": 300.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        267,
+        2
+      ],
+      [
+        11,
+        20
+      ]
+    ],
+    "classes": [
+      "0",
+      "1"
+    ],
+    "roc_auc": 0.9106607506895311
+  },
+  "random_state": 42
+}
