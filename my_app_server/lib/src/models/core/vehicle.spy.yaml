@@ -1,0 +1,17 @@
+class: Vehicle
+table: vehicle
+fields:
+  ownerId: int, relation(parent=user_profile, onDelete=Cascade)
+  make: String
+  model: String
+  color: String
+  plateNumber: String, unique
+  seatCapacity: int
+  fuelType: String, default='petrol'
+  co2GramsPerKm: double, default=145.0
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+
+indexes:
+  vehicle_owner_idx:
+    fields: ownerId

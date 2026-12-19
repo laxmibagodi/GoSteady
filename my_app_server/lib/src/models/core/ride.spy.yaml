@@ -1,0 +1,39 @@
+class: Ride
+table: ride
+fields:
+  driverId: int, relation(parent=user_profile, onDelete=Cascade)
+  vehicleId: int?, relation(parent=vehicle, onDelete=SetNull)
+  routeId: int?, relation(parent=commute_route, onDelete=SetNull)
+  title: String
+  corridorCode: String
+  originLabel: String
+  originLat: double
+  originLng: double
+  destinationLabel: String
+  destinationLat: double
+  destinationLng: double
+  distanceKm: double
+  departureTime: DateTime
+  estimatedArrivalTime: DateTime
+  isRecurring: bool, default=false
+  recurrenceDays: String?
+  totalSeats: int
+  availableSeats: int
+  maxDetourKm: double, default=3.0
+  currentDelayMinutes: int, default=0
+  lastLat: double?
+  lastLng: double?
+  lastLocationAt: DateTime?
+  status: RideStatus, default=scheduled
+  cancellationReason: String?
+  isEmergency: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  ride_corridor_status_idx:
+    fields: corridorCode, status
+  ride_departure_idx:
+    fields: departureTime
+  ride_driver_idx:
+    fields: driverId
