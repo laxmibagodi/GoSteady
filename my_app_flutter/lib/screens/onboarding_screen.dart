@@ -271,9 +271,9 @@ class ProfileSetupScreen extends StatefulWidget {
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _nameCtrl = TextEditingController();
-  final _orgCtrl = TextEditingController(text: 'BMS Institute of Technology');
-  final _homeCtrl = TextEditingController(text: 'Indiranagar Metro');
-  final _destCtrl = TextEditingController(text: 'BMSIT Campus');
+  final _orgCtrl = TextEditingController(text: 'IIIT Hyderabad');
+  final _homeCtrl = TextEditingController(text: 'Madhapur Metro');
+  final _destCtrl = TextEditingController(text: 'IIIT Hyderabad, Gachibowli');
   final _timeCtrl = TextEditingController(text: '08:15');
   CommuterType _type = CommuterType.college;
 

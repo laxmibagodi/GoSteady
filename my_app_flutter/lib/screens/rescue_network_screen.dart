@@ -165,8 +165,8 @@ class RescueNetworkScreen extends StatelessWidget {
 
   void _openCreateGroupSheet(BuildContext context, RideSureController c) {
     final nameCtrl = TextEditingController(text: 'Evening Campus Rescue Pod');
-    final originCtrl = TextEditingController(text: 'BMSIT Campus');
-    final destCtrl = TextEditingController(text: 'Indiranagar Metro');
+    final originCtrl = TextEditingController(text: 'IIIT Hyderabad');
+    final destCtrl = TextEditingController(text: 'Madhapur Metro');
     final windowCtrl = TextEditingController(text: '17:30 – 18:00');
     CommuterType type = CommuterType.college;
     bool hasVehicle = true;
@@ -251,8 +251,8 @@ class RescueNetworkScreen extends StatelessWidget {
                     final ok = await c.createGroup(
                       name: nameCtrl.text,
                       corridorCode: type == CommuterType.office
-                          ? 'OFF-KOR-MAN'
-                          : 'UNI-IND-BMS',
+                          ? 'HYD-BAN-HITEC'
+                          : 'HYD-JUB-IIIT',
                       commuterType: type,
                       originLabel: originCtrl.text,
                       destinationLabel: destCtrl.text,

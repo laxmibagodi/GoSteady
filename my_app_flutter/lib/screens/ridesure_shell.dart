@@ -57,10 +57,25 @@ class _RideSureShellState extends State<RideSureShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
-            GoSteadyLogo(height: 36),
+            const GoSteadyLogo(height: 34),
+            const SizedBox(width: 8),
+            if (c.profile != null)
+              StatusPill(
+                label: c.profile!.role.name.toUpperCase(),
+                color: c.isAdmin
+                    ? RideSureColors.aiViolet
+                    : RideSureColors.emerald,
+                backgroundColor: c.isAdmin
+                    ? RideSureColors.aiVioletSoft
+                    : RideSureColors.emeraldSoft,
+              ),
           ],
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: RideSureColors.border),
         ),
         actions: [
           IconButton(

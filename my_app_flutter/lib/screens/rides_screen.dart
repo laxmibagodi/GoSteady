@@ -2,11 +2,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/gosteady_map.dart';
 import 'ride_detail_screen.dart';
 
 class RidesScreen extends StatefulWidget {
@@ -89,7 +91,7 @@ class _RidesScreenState extends State<RidesScreen> {
                   child: Row(
                     children: [
                       _CorridorChip(
-                        label: 'All Corridors',
+                        label: 'All Hyderabad',
                         selected: _selectedCorridor == null,
                         onTap: () {
                           setState(() => _selectedCorridor = null);
@@ -98,20 +100,20 @@ class _RidesScreenState extends State<RidesScreen> {
                       ),
                       const SizedBox(width: 8),
                       _CorridorChip(
-                        label: 'College • UNI-IND-BMS',
-                        selected: _selectedCorridor == 'UNI-IND-BMS',
+                        label: 'Jubilee → IIIT Hyd',
+                        selected: _selectedCorridor == 'HYD-JUB-IIIT',
                         onTap: () {
-                          setState(() => _selectedCorridor = 'UNI-IND-BMS');
-                          c.searchRides(corridorCode: 'UNI-IND-BMS');
+                          setState(() => _selectedCorridor = 'HYD-JUB-IIIT');
+                          c.searchRides(corridorCode: 'HYD-JUB-IIIT');
                         },
                       ),
                       const SizedBox(width: 8),
                       _CorridorChip(
-                        label: 'Office • OFF-KOR-MAN',
-                        selected: _selectedCorridor == 'OFF-KOR-MAN',
+                        label: 'Banjara → Mindspace',
+                        selected: _selectedCorridor == 'HYD-BAN-HITEC',
                         onTap: () {
-                          setState(() => _selectedCorridor = 'OFF-KOR-MAN');
-                          c.searchRides(corridorCode: 'OFF-KOR-MAN');
+                          setState(() => _selectedCorridor = 'HYD-BAN-HITEC');
+                          c.searchRides(corridorCode: 'HYD-BAN-HITEC');
                         },
                       ),
                     ],
@@ -140,7 +142,7 @@ class _RidesScreenState extends State<RidesScreen> {
             icon: Icons.directions_car_outlined,
             title: 'No matching rides available',
             message:
-                'Publish a shared ride or switch corridors to see available commuter matches.',
+                'Publish a shared Hyderabad commute or switch corridors to see available matches.',
             actionLabel: 'Create a Ride',
             onAction: () => _openCreateRideSheet(context),
           ),
@@ -151,23 +153,73 @@ class _RidesScreenState extends State<RidesScreen> {
     return RefreshIndicator(
       onRefresh: () => c.searchRides(corridorCode: _selectedCorridor),
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-        itemCount: c.matchResults.length,
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 110),
+        itemCount: c.matchResults.length + 1,
         itemBuilder: (context, index) {
-          final m = c.matchResults[index];
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GoSteadyMap(
+                mapConfig: c.mapConfig,
+                height: 165,
+                pickup: LatLng(
+                  c.profile?.homeLat ?? 17.4483,
+                  c.profile?.homeLng ?? 78.3915,
+                ),
+                destination: LatLng(
+                  c.profile?.destinationLat ?? 17.4449,
+                  c.profile?.destinationLng ?? 78.3498,
+                ),
+                routePoints: c.activeMapRoute?.polyline ?? const [],
+                nearbyRidePins: c.matchResults
+                    .map((m) => LatLng(m.ride.originLat, m.ride.originLng))
+                    .toList(),
+                badgeLabel: '${c.matchResults.length} MATCHES IN HYDERABAD',
+              ),
+            );
+          }
+
+          final m = c.matchResults[index - 1];
+          final initials = m.driverName
+              .split(' ')
+              .where((s) => s.isNotEmpty)
+              .take(2)
+              .map((s) => s[0].toUpperCase())
+              .join();
+
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: RideSureColors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: RideSureColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: RideSureColors.navy.withValues(alpha: 0.03),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: RideSureColors.navy,
+                      child: Text(
+                        initials,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +228,7 @@ class _RidesScreenState extends State<RidesScreen> {
                             m.ride.title,
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: 14.5,
                               color: RideSureColors.navy,
                             ),
                           ),
@@ -192,7 +244,7 @@ class _RidesScreenState extends State<RidesScreen> {
                       ),
                     ),
                     StatusPill(
-                      label: '${m.compatibilityScore.toStringAsFixed(0)}% Match',
+                      label: '${m.compatibilityScore.toStringAsFixed(0)}%',
                       color: RideSureColors.emerald,
                       backgroundColor: RideSureColors.emeraldSoft,
                     ),
@@ -206,26 +258,18 @@ class _RidesScreenState extends State<RidesScreen> {
                   overlapPct: m.routeOverlapPct,
                   distanceKm: m.ride.distanceKm,
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  m.explanation,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: RideSureColors.textSecondary,
-                  ),
-                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     StatusPill(
-                      label: '${m.ride.availableSeats} seat(s) free',
+                      label: '${m.ride.availableSeats} seat(s)',
                       color: RideSureColors.mobility,
                       backgroundColor: RideSureColors.mobilitySoft,
                       icon: Icons.event_seat_rounded,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     StatusPill(
-                      label: '+${m.estimatedDetourKm.toStringAsFixed(1)} km detour',
+                      label: '+${m.estimatedDetourKm.toStringAsFixed(1)} km',
                       color: RideSureColors.navySoft,
                       backgroundColor: RideSureColors.surfaceMuted,
                     ),
@@ -242,6 +286,12 @@ class _RidesScreenState extends State<RidesScreen> {
                           ),
                         );
                       },
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                      ),
                       child: const Text('Details'),
                     ),
                     const SizedBox(width: 6),
@@ -260,7 +310,13 @@ class _RidesScreenState extends State<RidesScreen> {
                                 isError: !ok,
                               );
                             },
-                      child: const Text('Join Ride'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                      ),
+                      child: const Text('Join'),
                     ),
                   ],
                 ),
@@ -291,7 +347,7 @@ class _RidesScreenState extends State<RidesScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 110),
       children: [
         if (c.myDriverRides.isNotEmpty) ...[
           const SectionHeader(title: 'Rides You Drive'),
@@ -507,12 +563,18 @@ class _RidesScreenState extends State<RidesScreen> {
   }
 
   void _openCreateRideSheet(BuildContext context) {
-    final titleCtrl = TextEditingController(text: 'Campus Morning Pool');
-    final originCtrl = TextEditingController(text: 'Indiranagar Metro');
-    final destCtrl = TextEditingController(text: 'BMSIT Campus');
-    String corridor = 'UNI-IND-BMS';
+    final titleCtrl = TextEditingController(text: 'HITEC Campus Pool');
+    final originCtrl = TextEditingController(text: 'Madhapur Metro');
+    final destCtrl = TextEditingController(text: 'IIIT Hyderabad');
+    String corridor = 'HYD-JUB-IIIT';
+    double originLat = 17.4483;
+    double originLng = 78.3915;
+    double destLat = 17.4449;
+    double destLng = 78.3498;
     int seats = 3;
     bool recurring = true;
+    List<PlaceSuggestion> suggestions = [];
+    bool searchingOrigin = true;
 
     showModalBottomSheet<void>(
       context: context,
@@ -535,14 +597,14 @@ class _RidesScreenState extends State<RidesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Offer a Shared Ride',
+                  'Offer a Hyderabad Commute',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: RideSureColors.navy,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 TextField(
                   controller: titleCtrl,
                   decoration: const InputDecoration(labelText: 'Ride Title'),
@@ -553,48 +615,111 @@ class _RidesScreenState extends State<RidesScreen> {
                   decoration: const InputDecoration(labelText: 'Corridor'),
                   items: const [
                     DropdownMenuItem(
-                      value: 'UNI-IND-BMS',
-                      child: Text('Indiranagar → BMSIT Campus (College)'),
+                      value: 'HYD-JUB-IIIT',
+                      child: Text('Jubilee Hills / Madhapur → IIIT Hyderabad'),
                     ),
                     DropdownMenuItem(
-                      value: 'OFF-KOR-MAN',
-                      child: Text('Koramangala → Manyata Tech Park (Office)'),
+                      value: 'HYD-BAN-HITEC',
+                      child: Text('Banjara Hills → HITEC City Mindspace'),
                     ),
                   ],
                   onChanged: (v) {
                     if (v == null) return;
                     setSheetState(() {
                       corridor = v;
-                      if (v == 'OFF-KOR-MAN') {
-                        originCtrl.text = 'Koramangala Sony Signal';
-                        destCtrl.text = 'Manyata Tech Park';
+                      if (v == 'HYD-BAN-HITEC') {
+                        originCtrl.text = 'Banjara Hills Rd 12';
+                        destCtrl.text = 'HITEC City Mindspace';
+                        originLat = 17.4126;
+                        originLng = 78.4400;
+                        destLat = 17.4435;
+                        destLng = 78.3772;
                       } else {
-                        originCtrl.text = 'Indiranagar Metro';
-                        destCtrl.text = 'BMSIT Campus';
+                        originCtrl.text = 'Madhapur Metro';
+                        destCtrl.text = 'IIIT Hyderabad';
+                        originLat = 17.4483;
+                        originLng = 78.3915;
+                        destLat = 17.4449;
+                        destLng = 78.3498;
                       }
                     });
                   },
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: originCtrl,
-                        decoration: const InputDecoration(labelText: 'Pickup'),
-                      ),
+                TextField(
+                  controller: originCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Pickup (Hyderabad)',
+                    suffixIcon: IconButton(
+                      tooltip: 'Search with Geoapify',
+                      icon: const Icon(Icons.search_rounded),
+                      onPressed: () async {
+                        final res = await widget.controller.searchPlaces(
+                          '${originCtrl.text}, Hyderabad',
+                        );
+                        setSheetState(() {
+                          searchingOrigin = true;
+                          suggestions = res;
+                        });
+                      },
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: destCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Destination',
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: destCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Destination (Hyderabad)',
+                    suffixIcon: IconButton(
+                      tooltip: 'Search with Geoapify',
+                      icon: const Icon(Icons.search_rounded),
+                      onPressed: () async {
+                        final res = await widget.controller.searchPlaces(
+                          '${destCtrl.text}, Hyderabad',
+                        );
+                        setSheetState(() {
+                          searchingOrigin = false;
+                          suggestions = res;
+                        });
+                      },
+                    ),
+                  ),
+                ),
+                if (suggestions.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  ...suggestions.take(3).map(
+                    (s) => ListTile(
+                      dense: true,
+                      leading: const Icon(
+                        Icons.place_rounded,
+                        color: RideSureColors.mobility,
+                        size: 18,
+                      ),
+                      title: Text(s.label, style: const TextStyle(fontSize: 12.5)),
+                      subtitle: s.subtitle == null
+                          ? null
+                          : Text(
+                              s.subtitle!,
+                              style: const TextStyle(fontSize: 11),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                      onTap: () {
+                        setSheetState(() {
+                          if (searchingOrigin) {
+                            originCtrl.text = s.label;
+                            originLat = s.lat;
+                            originLng = s.lng;
+                          } else {
+                            destCtrl.text = s.label;
+                            destLat = s.lat;
+                            destLng = s.lng;
+                          }
+                          suggestions = [];
+                        });
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -630,18 +755,17 @@ class _RidesScreenState extends State<RidesScreen> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () async {
-                    final isOffice = corridor == 'OFF-KOR-MAN';
                     final created = await widget.controller.createRide(
                       title: titleCtrl.text.trim().isEmpty
-                          ? 'Shared Commute'
+                          ? 'Hyderabad Shared Commute'
                           : titleCtrl.text.trim(),
                       corridorCode: corridor,
                       originLabel: originCtrl.text,
-                      originLat: isOffice ? 12.9369 : 12.9784,
-                      originLng: isOffice ? 77.6267 : 77.6408,
+                      originLat: originLat,
+                      originLng: originLng,
                       destinationLabel: destCtrl.text,
-                      destinationLat: isOffice ? 13.0458 : 13.1338,
-                      destinationLng: isOffice ? 77.6203 : 77.5678,
+                      destinationLat: destLat,
+                      destinationLng: destLng,
                       departureTime: DateTime.now().add(
                         const Duration(hours: 2),
                       ),

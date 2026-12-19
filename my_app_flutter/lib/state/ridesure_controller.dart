@@ -125,11 +125,11 @@ class RideSureController extends ChangeNotifier {
         commuterType: commuterType,
         organization: organization,
         homeLabel: homeLabel,
-        homeLat: 12.9784,
-        homeLng: 77.6408,
+        homeLat: 17.4483,
+        homeLng: 78.3915,
         destinationLabel: destinationLabel,
-        destinationLat: 13.1338,
-        destinationLng: 77.5678,
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
         preferredDepartureTime: preferredDepartureTime,
         maxDetourKm: maxDetourKm,
         emergencyContactName: emergencyContactName,
@@ -176,6 +176,16 @@ class RideSureController extends ChangeNotifier {
       voiceHistory = results[11] as List<VoiceInteraction>;
       mapConfig = results[12] as MapConfigDto;
 
+      // Preload live Hyderabad corridor polyline for Home map.
+      try {
+        activeMapRoute = await client.eta.calculateRoute(
+          originLat: profile?.homeLat ?? 17.4483,
+          originLng: profile?.homeLng ?? 78.3915,
+          destinationLat: profile?.destinationLat ?? 17.4449,
+          destinationLng: profile?.destinationLng ?? 78.3498,
+        );
+      } catch (_) {}
+
       if (profile?.role == UserRole.admin) {
         final adminResults = await Future.wait<dynamic>([
           client.admin.getDashboard(),
@@ -212,10 +222,10 @@ class RideSureController extends ChangeNotifier {
   Future<void> searchRides({String? corridorCode}) async {
     await _run(() async {
       matchResults = await client.ride.searchRides(
-        pickupLat: profile?.homeLat ?? 12.9784,
-        pickupLng: profile?.homeLng ?? 77.6408,
-        dropLat: profile?.destinationLat ?? 13.1338,
-        dropLng: profile?.destinationLng ?? 77.5678,
+        pickupLat: profile?.homeLat ?? 17.4483,
+        pickupLng: profile?.homeLng ?? 78.3915,
+        dropLat: profile?.destinationLat ?? 17.4449,
+        dropLng: profile?.destinationLng ?? 78.3498,
         corridorCode: corridorCode,
         maxDetourKm: 8.0,
       );

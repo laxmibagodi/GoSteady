@@ -143,7 +143,10 @@ void main() {
         confirmed: false,
       );
       expect(trustReply.intent, VoiceIntent.checkTrustScore);
-      expect(trustReply.isMockProvider, isTrue);
+      expect(
+        trustReply.providerName,
+        anyOf('gnani-vachana-v3', 'gnani-dev-fallback'),
+      );
       expect(trustReply.responseText, contains('TrustScore'));
 
       final sosReply = await endpoints.voice.sendCommand(

@@ -37,7 +37,7 @@ class GoSteadyMap extends StatelessWidget {
     this.onTapLocation,
   });
 
-  static const LatLng _bengaluruCenter = LatLng(12.9716, 77.5946);
+  static const LatLng _hyderabadCenter = LatLng(17.4415, 78.3880);
   static const String _fallbackTileUrl =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
@@ -54,7 +54,7 @@ class GoSteadyMap extends StatelessWidget {
       final mid = routePoints[routePoints.length ~/ 2];
       return LatLng(mid.lat, mid.lng);
     }
-    return _bengaluruCenter;
+    return _hyderabadCenter;
   }
 
   @override
@@ -129,7 +129,7 @@ class GoSteadyMap extends StatelessWidget {
             FlutterMap(
               options: MapOptions(
                 initialCenter: _computeCenter(),
-                initialZoom: (pickup != null && destination != null) ? 11.4 : 11.0,
+                initialZoom: (pickup != null && destination != null) ? 12.6 : 12.0,
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
                 ),

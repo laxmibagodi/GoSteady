@@ -150,6 +150,22 @@ class RideSureTheme {
           ),
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: RideSureColors.surface,
+        indicatorColor: RideSureColors.emeraldSoft,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? RideSureColors.navy
+                : RideSureColors.textSecondary,
+          );
+        }),
+      ),
     );
   }
 }
