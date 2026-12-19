@@ -532,7 +532,10 @@ class RideCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 StatusPill(
                   label: formatShortDate(ride.departureTime),
@@ -540,14 +543,12 @@ class RideCard extends StatelessWidget {
                   backgroundColor: RideSureColors.background,
                   icon: Icons.schedule_rounded,
                 ),
-                const SizedBox(width: 6),
                 StatusPill(
                   label: '${ride.availableSeats}/${ride.totalSeats} seats',
                   color: RideSureColors.emerald,
                   backgroundColor: RideSureColors.emeraldSoft,
                   icon: Icons.event_seat_rounded,
                 ),
-                const Spacer(),
                 ?trailingAction,
               ],
             ),

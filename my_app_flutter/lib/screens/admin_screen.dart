@@ -81,14 +81,17 @@ class _AdminScreenState extends State<AdminScreen> {
             foregroundColor: GoSteadyThemes.adminTextPrimary,
             title: Row(
               children: [
-                const GoSteadyLogo(height: 28),
-                const SizedBox(width: 10),
-                Text(
-                  'Command Center • ${_sections[_section].$2}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: GoSteadyThemes.adminTextPrimary,
+                const GoSteadyLogo(height: 26),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _sections[_section].$2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: GoSteadyThemes.adminTextPrimary,
+                    ),
                   ),
                 ),
               ],

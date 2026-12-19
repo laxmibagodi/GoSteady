@@ -95,6 +95,7 @@ class _GoSteadyAppState extends State<GoSteadyApp> {
           title: 'GoSteady',
           debugShowCheckedModeBanner: false,
           theme: theme,
+          themeAnimationDuration: Duration.zero,
           home: home,
         );
       },
