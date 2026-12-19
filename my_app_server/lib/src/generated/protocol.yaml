@@ -13,5 +13,71 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+admin:
+  - getDashboard:
+  - listUsers:
+  - listAllDisputes:
+analytics:
+  - getSdgSummary:
+  - getMyCarbonAvoidedKg:
+demo:
+  - ensureSeeded:
+  - runCancellationDemo:
+dispute:
+  - fileDispute:
+  - myDisputes:
+  - appealDispute:
+  - getAuditTrail:
+  - resolveDispute:
+eta:
+  - getRideEta:
+  - updateDriverLocation:
+  - reportDelay:
+notification:
+  - listMyNotifications:
+  - markAsRead:
+  - markAllAsRead:
+  - events:
+  - rideEvents:
+recovery:
+  - listActiveRecoveries:
+  - getRecoverySnapshot:
+  - myPendingRecommendations:
+  - respondToRecommendation:
+  - reportEmergency:
+rescueNetwork:
+  - listGroups:
+  - getGroupDetail:
+  - createGroup:
+  - joinGroup:
+  - leaveGroup:
+ride:
+  - listRoutes:
+  - createRide:
+  - searchRides:
+  - listActiveRides:
+  - myDriverRides:
+  - myParticipations:
+  - getRideParticipants:
+  - joinRide:
+  - respondToRequest:
+  - checkIn:
+  - getRideCheckIns:
+  - completeRide:
+  - cancelMySeat:
+  - cancelRide:
+ridesureAuth:
+  - getMyProfile:
+  - upsertMyProfile:
+  - registerVehicle:
+  - listMyVehicles:
+  - getDashboard:
+  - demoSignIn:
+trust:
+  - getMyTrustSummary:
+  - getMyRiskAssessment:
+voice:
+  - sendCommand:
+  - recentHistory:
 greeting:
   - hello:

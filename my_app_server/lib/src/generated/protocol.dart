@@ -11,6 +11,32 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_app_server/src/generated/core/commute_route.dart'
+    as _icyumlq1;
+import 'package:my_app_server/src/generated/core/ride.dart' as _iuysi6m6;
+import 'package:my_app_server/src/generated/core/ride_participant.dart'
+    as _ion6shu8;
+import 'package:my_app_server/src/generated/core/user_profile.dart'
+    as _idtxx1oo;
+import 'package:my_app_server/src/generated/core/vehicle.dart' as _i6pi6rvy;
+import 'package:my_app_server/src/generated/dto/recovery_snapshot.dart'
+    as _iar7kaen;
+import 'package:my_app_server/src/generated/dto/ride_match_result.dart'
+    as _iamdp91m;
+import 'package:my_app_server/src/generated/recovery/backup_ride_recommendation.dart'
+    as _iydy15mv;
+import 'package:my_app_server/src/generated/recovery/commute_backup_group.dart'
+    as _iaj21ihw;
+import 'package:my_app_server/src/generated/recovery/ride_check_in.dart'
+    as _i5ck7vem;
+import 'package:my_app_server/src/generated/trust/app_notification.dart'
+    as _ifoicphr;
+import 'package:my_app_server/src/generated/trust/dispute_audit_event.dart'
+    as _i3tz6tue;
+import 'package:my_app_server/src/generated/trust/ride_dispute.dart'
+    as _iley74vc;
+import 'package:my_app_server/src/generated/trust/voice_interaction.dart'
+    as _iu4hm4x9;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -220,6 +246,21 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ismw4s6u.BackupRideRecommendation>>,
           _is.getType<List<_i07r0hzh.TrustScoreHistory>>,
           _is.getType<List<String>>,
+          _is.getType<List<_idtxx1oo.UserProfile>>,
+          _is.getType<List<_iley74vc.RideDispute>>,
+          _is.getType<Map<String, String>>,
+          _is.getType<List<_i3tz6tue.DisputeAuditEvent>>,
+          _is.getType<List<_ifoicphr.AppNotification>>,
+          _is.getType<List<_iar7kaen.RecoverySnapshot>>,
+          _is.getType<List<_iydy15mv.BackupRideRecommendation>>,
+          _is.getType<List<_iaj21ihw.CommuteBackupGroup>>,
+          _is.getType<List<_icyumlq1.CommuteRoute>>,
+          _is.getType<List<_iamdp91m.RideMatchResult>>,
+          _is.getType<List<_iuysi6m6.Ride>>,
+          _is.getType<List<_ion6shu8.RideParticipant>>,
+          _is.getType<List<_i5ck7vem.RideCheckIn>>,
+          _is.getType<List<_i6pi6rvy.Vehicle>>,
+          _is.getType<List<_iu4hm4x9.VoiceInteraction>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -3282,6 +3323,94 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_idtxx1oo.UserProfile>) {
+      return (data as List)
+              .map((e) => deserialize<_idtxx1oo.UserProfile>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iley74vc.RideDispute>) {
+      return (data as List)
+              .map((e) => deserialize<_iley74vc.RideDispute>(e))
+              .toList()
+          as T;
+    }
+    if (t == Map<String, String>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+          )
+          as T;
+    }
+    if (t == List<_i3tz6tue.DisputeAuditEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_i3tz6tue.DisputeAuditEvent>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ifoicphr.AppNotification>) {
+      return (data as List)
+              .map((e) => deserialize<_ifoicphr.AppNotification>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iar7kaen.RecoverySnapshot>) {
+      return (data as List)
+              .map((e) => deserialize<_iar7kaen.RecoverySnapshot>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iydy15mv.BackupRideRecommendation>) {
+      return (data as List)
+              .map((e) => deserialize<_iydy15mv.BackupRideRecommendation>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iaj21ihw.CommuteBackupGroup>) {
+      return (data as List)
+              .map((e) => deserialize<_iaj21ihw.CommuteBackupGroup>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_icyumlq1.CommuteRoute>) {
+      return (data as List)
+              .map((e) => deserialize<_icyumlq1.CommuteRoute>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iamdp91m.RideMatchResult>) {
+      return (data as List)
+              .map((e) => deserialize<_iamdp91m.RideMatchResult>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iuysi6m6.Ride>) {
+      return (data as List).map((e) => deserialize<_iuysi6m6.Ride>(e)).toList()
+          as T;
+    }
+    if (t == List<_ion6shu8.RideParticipant>) {
+      return (data as List)
+              .map((e) => deserialize<_ion6shu8.RideParticipant>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i5ck7vem.RideCheckIn>) {
+      return (data as List)
+              .map((e) => deserialize<_i5ck7vem.RideCheckIn>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6pi6rvy.Vehicle>) {
+      return (data as List)
+              .map((e) => deserialize<_i6pi6rvy.Vehicle>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iu4hm4x9.VoiceInteraction>) {
+      return (data as List)
+              .map((e) => deserialize<_iu4hm4x9.VoiceInteraction>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
