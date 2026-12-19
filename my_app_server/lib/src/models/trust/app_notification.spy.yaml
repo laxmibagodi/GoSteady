@@ -1,0 +1,20 @@
+class: AppNotification
+table: app_notification
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  rideId: int?
+  recoveryRequestId: int?
+  type: NotificationType
+  title: String
+  body: String
+  dedupeKey: String?
+  isRead: bool, default=false
+  deliveryStatus: String, default='delivered'
+  createdAt: DateTime, default=now
+
+indexes:
+  app_notification_user_idx:
+    fields: userId, isRead
+  app_notification_dedupe_unique_idx:
+    fields: userId, dedupeKey
+    unique: true

@@ -1,0 +1,16 @@
+class: RideDisruption
+table: ride_disruption
+fields:
+  rideId: int, relation(parent=ride, onDelete=Cascade)
+  reportedByUserId: int, relation(parent=user_profile, onDelete=Cascade)
+  disruptionType: DisruptionType
+  reason: String
+  isEmergency: bool, default=false
+  affectedPassengerCount: int, default=0
+  leadTimeMinutes: int, default=0
+  createdAt: DateTime, default=now
+
+indexes:
+  ride_disruption_unique_idx:
+    fields: rideId, disruptionType
+    unique: true

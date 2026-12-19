@@ -1,0 +1,16 @@
+class: AdminAnalyticsSnapshot
+fields:
+  totalUsers: int
+  activeRides: int
+  completedRides: int
+  cancelledRides: int
+  recoveryRequests: int
+  successfulRecoveries: int
+  failedRecoveries: int
+  rescueFallbacks: int
+  avgRecoverySeconds: double
+  openDisputes: int
+  resolvedDisputes: int
+  totalNoShows: int
+  trustScoreBands: Map<String, int>
+  sdgImpact: SdgImpactSummary

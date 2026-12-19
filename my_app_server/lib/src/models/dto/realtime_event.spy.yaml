@@ -1,0 +1,10 @@
+class: RealtimeEvent
+fields:
+  eventType: String
+  rideId: int?
+  recoveryRequestId: int?
+  targetUserId: int?
+  title: String
+  message: String
+  payloadJson: String?
+  timestamp: DateTime

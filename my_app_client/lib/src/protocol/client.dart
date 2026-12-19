@@ -12,8 +12,58 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:my_app_client/src/protocol/core/commute_route.dart'
+    as _i6k536ay;
+import 'package:my_app_client/src/protocol/core/ride.dart' as _ichjgldn;
+import 'package:my_app_client/src/protocol/core/ride_participant.dart'
+    as _ibf7d6kj;
+import 'package:my_app_client/src/protocol/core/user_profile.dart' as _iv4zf48g;
+import 'package:my_app_client/src/protocol/core/vehicle.dart' as _i4ga3i59;
+import 'package:my_app_client/src/protocol/dto/admin_analytics_snapshot.dart'
+    as _ilp1yxlb;
+import 'package:my_app_client/src/protocol/dto/backup_group_detail.dart'
+    as _imfl3121;
+import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
+    as _iqydbmjh;
+import 'package:my_app_client/src/protocol/dto/realtime_event.dart'
+    as _iw0merjo;
+import 'package:my_app_client/src/protocol/dto/recovery_snapshot.dart'
+    as _i38wmk1d;
+import 'package:my_app_client/src/protocol/dto/ride_match_result.dart'
+    as _ielwg7p9;
+import 'package:my_app_client/src/protocol/dto/route_eta_info.dart'
+    as _ig9bn7it;
+import 'package:my_app_client/src/protocol/dto/sdg_impact_summary.dart'
+    as _i28b4pgm;
+import 'package:my_app_client/src/protocol/dto/trust_summary.dart' as _iz1y8v0k;
+import 'package:my_app_client/src/protocol/dto/voice_command_response.dart'
+    as _ij96yqhc;
+import 'package:my_app_client/src/protocol/enums/check_in_type.dart'
+    as _ij3s4plm;
+import 'package:my_app_client/src/protocol/enums/commuter_type.dart'
+    as _i8l0wd8t;
+import 'package:my_app_client/src/protocol/enums/dispute_category.dart'
+    as _i6l0pfhw;
+import 'package:my_app_client/src/protocol/enums/disruption_type.dart'
+    as _iwrm769v;
 import 'package:my_app_client/src/protocol/greetings/greeting.dart'
     as _i7zoypt3;
+import 'package:my_app_client/src/protocol/recovery/backup_ride_recommendation.dart'
+    as _i8n8ejq6;
+import 'package:my_app_client/src/protocol/recovery/commute_backup_group.dart'
+    as _irql5sxo;
+import 'package:my_app_client/src/protocol/recovery/ride_check_in.dart'
+    as _ietj0pl4;
+import 'package:my_app_client/src/protocol/trust/app_notification.dart'
+    as _id5x0ms6;
+import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
+    as _idub65m3;
+import 'package:my_app_client/src/protocol/trust/prediction_record.dart'
+    as _iezvbrzc;
+import 'package:my_app_client/src/protocol/trust/ride_dispute.dart'
+    as _i6sal1n5;
+import 'package:my_app_client/src/protocol/trust/voice_interaction.dart'
+    as _ilij71q5;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -352,6 +402,741 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Protected Admin Dashboard & Reliability Oversight endpoint.
+/// All analytics are computed directly from PostgreSQL records.
+/// {@category Endpoint}
+class EndpointAdmin extends _isc.EndpointRef {
+  EndpointAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'admin';
+
+  _ida.Future<_ilp1yxlb.AdminAnalyticsSnapshot> getDashboard() =>
+      caller.callServerEndpoint<_ilp1yxlb.AdminAnalyticsSnapshot>(
+        'admin',
+        'getDashboard',
+        {},
+      );
+
+  _ida.Future<List<_iv4zf48g.UserProfile>> listUsers() =>
+      caller.callServerEndpoint<List<_iv4zf48g.UserProfile>>(
+        'admin',
+        'listUsers',
+        {},
+      );
+
+  _ida.Future<List<_i6sal1n5.RideDispute>> listAllDisputes() =>
+      caller.callServerEndpoint<List<_i6sal1n5.RideDispute>>(
+        'admin',
+        'listAllDisputes',
+        {},
+      );
+}
+
+/// SDG 11 Sustainable Mobility Analytics endpoint (Targets 11.2 & 11.6).
+/// {@category Endpoint}
+class EndpointAnalytics extends _isc.EndpointRef {
+  EndpointAnalytics(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'analytics';
+
+  _ida.Future<_i28b4pgm.SdgImpactSummary> getSdgSummary() =>
+      caller.callServerEndpoint<_i28b4pgm.SdgImpactSummary>(
+        'analytics',
+        'getSdgSummary',
+        {},
+      );
+
+  _ida.Future<double> getMyCarbonAvoidedKg() =>
+      caller.callServerEndpoint<double>(
+        'analytics',
+        'getMyCarbonAvoidedKg',
+        {},
+      );
+}
+
+/// Development/Hackathon Demo endpoint for deterministic seeding and executing
+/// the Zero-Stranding cancellation and breakdown demonstrations.
+/// {@category Endpoint}
+class EndpointDemo extends _isc.EndpointRef {
+  EndpointDemo(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'demo';
+
+  /// Idempotently loads demo dataset (development/test modes only).
+  _ida.Future<Map<String, String>> ensureSeeded() =>
+      caller.callServerEndpoint<Map<String, String>>(
+        'demo',
+        'ensureSeeded',
+        {},
+      );
+
+  /// Triggers the flagship 3-passenger cancellation recovery scenario.
+  _ida.Future<_i38wmk1d.RecoverySnapshot> runCancellationDemo({
+    required bool emergencyBreakdown,
+  }) => caller.callServerEndpoint<_i38wmk1d.RecoverySnapshot>(
+    'demo',
+    'runCancellationDemo',
+    {'emergencyBreakdown': emergencyBreakdown},
+  );
+}
+
+/// Dispute submission, evidence metadata, appeal, and admin resolution (M8).
+/// {@category Endpoint}
+class EndpointDispute extends _isc.EndpointRef {
+  EndpointDispute(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'dispute';
+
+  _ida.Future<_i6sal1n5.RideDispute> fileDispute({
+    required int rideId,
+    required _i6l0pfhw.DisputeCategory category,
+    required String description,
+    int? againstUserId,
+    String? evidenceSummary,
+  }) => caller.callServerEndpoint<_i6sal1n5.RideDispute>(
+    'dispute',
+    'fileDispute',
+    {
+      'rideId': rideId,
+      'category': category,
+      'description': description,
+      'againstUserId': againstUserId,
+      'evidenceSummary': evidenceSummary,
+    },
+  );
+
+  _ida.Future<List<_i6sal1n5.RideDispute>> myDisputes() =>
+      caller.callServerEndpoint<List<_i6sal1n5.RideDispute>>(
+        'dispute',
+        'myDisputes',
+        {},
+      );
+
+  _ida.Future<_i6sal1n5.RideDispute> appealDispute({
+    required int disputeId,
+    required String appealNote,
+  }) => caller.callServerEndpoint<_i6sal1n5.RideDispute>(
+    'dispute',
+    'appealDispute',
+    {
+      'disputeId': disputeId,
+      'appealNote': appealNote,
+    },
+  );
+
+  _ida.Future<List<_idub65m3.DisputeAuditEvent>> getAuditTrail(int disputeId) =>
+      caller.callServerEndpoint<List<_idub65m3.DisputeAuditEvent>>(
+        'dispute',
+        'getAuditTrail',
+        {'disputeId': disputeId},
+      );
+
+  _ida.Future<_i6sal1n5.RideDispute> resolveDispute({
+    required int disputeId,
+    required bool upheld,
+    required String resolutionNote,
+    required double trustDelta,
+  }) => caller.callServerEndpoint<_i6sal1n5.RideDispute>(
+    'dispute',
+    'resolveDispute',
+    {
+      'disputeId': disputeId,
+      'upheld': upheld,
+      'resolutionNote': resolutionNote,
+      'trustDelta': trustDelta,
+    },
+  );
+}
+
+/// Smart ETA & Delay Tracking endpoint (M4).
+/// {@category Endpoint}
+class EndpointEta extends _isc.EndpointRef {
+  EndpointEta(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'eta';
+
+  _ida.Future<_ig9bn7it.RouteEtaInfo> getRideEta(int rideId) =>
+      caller.callServerEndpoint<_ig9bn7it.RouteEtaInfo>(
+        'eta',
+        'getRideEta',
+        {'rideId': rideId},
+      );
+
+  _ida.Future<_ichjgldn.Ride> updateDriverLocation({
+    required int rideId,
+    required double lat,
+    required double lng,
+  }) => caller.callServerEndpoint<_ichjgldn.Ride>(
+    'eta',
+    'updateDriverLocation',
+    {
+      'rideId': rideId,
+      'lat': lat,
+      'lng': lng,
+    },
+  );
+
+  _ida.Future<_ig9bn7it.RouteEtaInfo> reportDelay({
+    required int rideId,
+    required int delayMinutes,
+    String? reason,
+  }) => caller.callServerEndpoint<_ig9bn7it.RouteEtaInfo>(
+    'eta',
+    'reportDelay',
+    {
+      'rideId': rideId,
+      'delayMinutes': delayMinutes,
+      'reason': reason,
+    },
+  );
+}
+
+/// In-app notifications and authenticated real-time event streaming endpoint.
+/// {@category Endpoint}
+class EndpointNotification extends _isc.EndpointRef {
+  EndpointNotification(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'notification';
+
+  _ida.Future<List<_id5x0ms6.AppNotification>> listMyNotifications({
+    required int limit,
+  }) => caller.callServerEndpoint<List<_id5x0ms6.AppNotification>>(
+    'notification',
+    'listMyNotifications',
+    {'limit': limit},
+  );
+
+  _ida.Future<void> markAsRead(int notificationId) =>
+      caller.callServerEndpoint<void>(
+        'notification',
+        'markAsRead',
+        {'notificationId': notificationId},
+      );
+
+  _ida.Future<void> markAllAsRead() => caller.callServerEndpoint<void>(
+    'notification',
+    'markAllAsRead',
+    {},
+  );
+
+  /// Authenticated real-time stream scoped strictly to the signed-in user
+  /// (plus admin operational events when the caller holds admin role).
+  _ida.Stream<_iw0merjo.RealtimeEvent> events() =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_iw0merjo.RealtimeEvent>,
+        _iw0merjo.RealtimeEvent
+      >(
+        'notification',
+        'events',
+        {},
+        {},
+      );
+
+  /// Authenticated stream for a specific ride's live status, check-in, and ETA updates.
+  _ida.Stream<_iw0merjo.RealtimeEvent> rideEvents(int rideId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_iw0merjo.RealtimeEvent>,
+        _iw0merjo.RealtimeEvent
+      >(
+        'notification',
+        'rideEvents',
+        {'rideId': rideId},
+        {},
+      );
+}
+
+/// Flagship Zero-Stranding Recovery (M2) & Emergency SOS (M7) endpoint.
+/// {@category Endpoint}
+class EndpointRecovery extends _isc.EndpointRef {
+  EndpointRecovery(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'recovery';
+
+  _ida.Future<List<_i38wmk1d.RecoverySnapshot>> listActiveRecoveries() =>
+      caller.callServerEndpoint<List<_i38wmk1d.RecoverySnapshot>>(
+        'recovery',
+        'listActiveRecoveries',
+        {},
+      );
+
+  _ida.Future<_i38wmk1d.RecoverySnapshot> getRecoverySnapshot(
+    int recoveryRequestId,
+  ) => caller.callServerEndpoint<_i38wmk1d.RecoverySnapshot>(
+    'recovery',
+    'getRecoverySnapshot',
+    {'recoveryRequestId': recoveryRequestId},
+  );
+
+  _ida.Future<List<_i8n8ejq6.BackupRideRecommendation>>
+  myPendingRecommendations() =>
+      caller.callServerEndpoint<List<_i8n8ejq6.BackupRideRecommendation>>(
+        'recovery',
+        'myPendingRecommendations',
+        {},
+      );
+
+  _ida.Future<_i38wmk1d.RecoverySnapshot> respondToRecommendation({
+    required int recommendationId,
+    required bool accept,
+  }) => caller.callServerEndpoint<_i38wmk1d.RecoverySnapshot>(
+    'recovery',
+    'respondToRecommendation',
+    {
+      'recommendationId': recommendationId,
+      'accept': accept,
+    },
+  );
+
+  _ida.Future<_i38wmk1d.RecoverySnapshot> reportEmergency({
+    required int rideId,
+    required _iwrm769v.DisruptionType disruptionType,
+    required String description,
+  }) => caller.callServerEndpoint<_i38wmk1d.RecoverySnapshot>(
+    'recovery',
+    'reportEmergency',
+    {
+      'rideId': rideId,
+      'disruptionType': disruptionType,
+      'description': description,
+    },
+  );
+}
+
+/// Dynamic Commute Rescue Network endpoint (M3).
+/// {@category Endpoint}
+class EndpointRescueNetwork extends _isc.EndpointRef {
+  EndpointRescueNetwork(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'rescueNetwork';
+
+  _ida.Future<List<_irql5sxo.CommuteBackupGroup>> listGroups({
+    String? corridorCode,
+    _i8l0wd8t.CommuterType? commuterType,
+  }) => caller.callServerEndpoint<List<_irql5sxo.CommuteBackupGroup>>(
+    'rescueNetwork',
+    'listGroups',
+    {
+      'corridorCode': corridorCode,
+      'commuterType': commuterType,
+    },
+  );
+
+  _ida.Future<_imfl3121.BackupGroupDetail> getGroupDetail(int groupId) =>
+      caller.callServerEndpoint<_imfl3121.BackupGroupDetail>(
+        'rescueNetwork',
+        'getGroupDetail',
+        {'groupId': groupId},
+      );
+
+  _ida.Future<_irql5sxo.CommuteBackupGroup> createGroup({
+    required String name,
+    required String corridorCode,
+    required _i8l0wd8t.CommuterType commuterType,
+    required String originLabel,
+    required String destinationLabel,
+    required String departureWindow,
+    required bool isPrimary,
+    required bool hasBackupVehicle,
+    required int backupSeatCapacity,
+  }) => caller.callServerEndpoint<_irql5sxo.CommuteBackupGroup>(
+    'rescueNetwork',
+    'createGroup',
+    {
+      'name': name,
+      'corridorCode': corridorCode,
+      'commuterType': commuterType,
+      'originLabel': originLabel,
+      'destinationLabel': destinationLabel,
+      'departureWindow': departureWindow,
+      'isPrimary': isPrimary,
+      'hasBackupVehicle': hasBackupVehicle,
+      'backupSeatCapacity': backupSeatCapacity,
+    },
+  );
+
+  _ida.Future<_irql5sxo.CommuteBackupGroup> joinGroup({
+    required int groupId,
+    required bool hasBackupVehicle,
+    required int backupSeatCapacity,
+  }) => caller.callServerEndpoint<_irql5sxo.CommuteBackupGroup>(
+    'rescueNetwork',
+    'joinGroup',
+    {
+      'groupId': groupId,
+      'hasBackupVehicle': hasBackupVehicle,
+      'backupSeatCapacity': backupSeatCapacity,
+    },
+  );
+
+  _ida.Future<void> leaveGroup(int groupId) => caller.callServerEndpoint<void>(
+    'rescueNetwork',
+    'leaveGroup',
+    {'groupId': groupId},
+  );
+}
+
+/// Core Ride Lifecycle endpoint (M5): create, search, join, confirm, check-in,
+/// complete, and cancel rides with strict state checks & atomic reservations.
+/// {@category Endpoint}
+class EndpointRide extends _isc.EndpointRef {
+  EndpointRide(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'ride';
+
+  _ida.Future<List<_i6k536ay.CommuteRoute>> listRoutes() =>
+      caller.callServerEndpoint<List<_i6k536ay.CommuteRoute>>(
+        'ride',
+        'listRoutes',
+        {},
+      );
+
+  _ida.Future<_ichjgldn.Ride> createRide({
+    required String title,
+    required String corridorCode,
+    required String originLabel,
+    required double originLat,
+    required double originLng,
+    required String destinationLabel,
+    required double destinationLat,
+    required double destinationLng,
+    required DateTime departureTime,
+    required int totalSeats,
+    int? vehicleId,
+    int? routeId,
+    required bool isRecurring,
+    String? recurrenceDays,
+    required double maxDetourKm,
+  }) => caller.callServerEndpoint<_ichjgldn.Ride>(
+    'ride',
+    'createRide',
+    {
+      'title': title,
+      'corridorCode': corridorCode,
+      'originLabel': originLabel,
+      'originLat': originLat,
+      'originLng': originLng,
+      'destinationLabel': destinationLabel,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+      'departureTime': departureTime,
+      'totalSeats': totalSeats,
+      'vehicleId': vehicleId,
+      'routeId': routeId,
+      'isRecurring': isRecurring,
+      'recurrenceDays': recurrenceDays,
+      'maxDetourKm': maxDetourKm,
+    },
+  );
+
+  _ida.Future<List<_ielwg7p9.RideMatchResult>> searchRides({
+    required double pickupLat,
+    required double pickupLng,
+    required double dropLat,
+    required double dropLng,
+    DateTime? desiredDeparture,
+    String? corridorCode,
+    required double maxDetourKm,
+  }) => caller.callServerEndpoint<List<_ielwg7p9.RideMatchResult>>(
+    'ride',
+    'searchRides',
+    {
+      'pickupLat': pickupLat,
+      'pickupLng': pickupLng,
+      'dropLat': dropLat,
+      'dropLng': dropLng,
+      'desiredDeparture': desiredDeparture,
+      'corridorCode': corridorCode,
+      'maxDetourKm': maxDetourKm,
+    },
+  );
+
+  _ida.Future<List<_ichjgldn.Ride>> listActiveRides() =>
+      caller.callServerEndpoint<List<_ichjgldn.Ride>>(
+        'ride',
+        'listActiveRides',
+        {},
+      );
+
+  _ida.Future<List<_ichjgldn.Ride>> myDriverRides() =>
+      caller.callServerEndpoint<List<_ichjgldn.Ride>>(
+        'ride',
+        'myDriverRides',
+        {},
+      );
+
+  _ida.Future<List<_ibf7d6kj.RideParticipant>> myParticipations() =>
+      caller.callServerEndpoint<List<_ibf7d6kj.RideParticipant>>(
+        'ride',
+        'myParticipations',
+        {},
+      );
+
+  _ida.Future<List<_ibf7d6kj.RideParticipant>> getRideParticipants(
+    int rideId,
+  ) => caller.callServerEndpoint<List<_ibf7d6kj.RideParticipant>>(
+    'ride',
+    'getRideParticipants',
+    {'rideId': rideId},
+  );
+
+  _ida.Future<_ibf7d6kj.RideParticipant> joinRide({
+    required int rideId,
+    required String pickupLabel,
+    required double pickupLat,
+    required double pickupLng,
+    required String dropLabel,
+    required double dropLat,
+    required double dropLng,
+    required bool autoConfirm,
+  }) => caller.callServerEndpoint<_ibf7d6kj.RideParticipant>(
+    'ride',
+    'joinRide',
+    {
+      'rideId': rideId,
+      'pickupLabel': pickupLabel,
+      'pickupLat': pickupLat,
+      'pickupLng': pickupLng,
+      'dropLabel': dropLabel,
+      'dropLat': dropLat,
+      'dropLng': dropLng,
+      'autoConfirm': autoConfirm,
+    },
+  );
+
+  _ida.Future<_ibf7d6kj.RideParticipant> respondToRequest({
+    required int participantId,
+    required bool approve,
+  }) => caller.callServerEndpoint<_ibf7d6kj.RideParticipant>(
+    'ride',
+    'respondToRequest',
+    {
+      'participantId': participantId,
+      'approve': approve,
+    },
+  );
+
+  _ida.Future<_ietj0pl4.RideCheckIn> checkIn({
+    required int rideId,
+    required _ij3s4plm.CheckInType checkInType,
+    String? note,
+    double? lat,
+    double? lng,
+  }) => caller.callServerEndpoint<_ietj0pl4.RideCheckIn>(
+    'ride',
+    'checkIn',
+    {
+      'rideId': rideId,
+      'checkInType': checkInType,
+      'note': note,
+      'lat': lat,
+      'lng': lng,
+    },
+  );
+
+  _ida.Future<List<_ietj0pl4.RideCheckIn>> getRideCheckIns(int rideId) =>
+      caller.callServerEndpoint<List<_ietj0pl4.RideCheckIn>>(
+        'ride',
+        'getRideCheckIns',
+        {'rideId': rideId},
+      );
+
+  _ida.Future<_ichjgldn.Ride> completeRide(int rideId) =>
+      caller.callServerEndpoint<_ichjgldn.Ride>(
+        'ride',
+        'completeRide',
+        {'rideId': rideId},
+      );
+
+  _ida.Future<void> cancelMySeat(int rideId) => caller.callServerEndpoint<void>(
+    'ride',
+    'cancelMySeat',
+    {'rideId': rideId},
+  );
+
+  /// Driver cancels a confirmed ride and immediately triggers Zero-Stranding recovery.
+  _ida.Future<_i38wmk1d.RecoverySnapshot> cancelRide({
+    required int rideId,
+    required String reason,
+  }) => caller.callServerEndpoint<_i38wmk1d.RecoverySnapshot>(
+    'ride',
+    'cancelRide',
+    {
+      'rideId': rideId,
+      'reason': reason,
+    },
+  );
+}
+
+/// RideSure Authentication, Commuter Profile, Vehicle, and Dashboard endpoint.
+///
+/// Never trusts client-supplied roles: new registrations default to
+/// [UserRole.passenger]. Admin access is strictly server-controlled.
+/// {@category Endpoint}
+class EndpointRidesureAuth extends _isc.EndpointRef {
+  EndpointRidesureAuth(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'ridesureAuth';
+
+  /// Returns the current authenticated user's profile, or null if not set up.
+  _ida.Future<_iv4zf48g.UserProfile?> getMyProfile() =>
+      caller.callServerEndpoint<_iv4zf48g.UserProfile?>(
+        'ridesureAuth',
+        'getMyProfile',
+        {},
+      );
+
+  /// Creates or updates the signed-in user's commuter preferences & profile.
+  /// Client cannot escalate role to admin.
+  _ida.Future<_iv4zf48g.UserProfile> upsertMyProfile({
+    required String fullName,
+    String? phone,
+    required _i8l0wd8t.CommuterType commuterType,
+    String? organization,
+    String? homeLabel,
+    double? homeLat,
+    double? homeLng,
+    String? destinationLabel,
+    double? destinationLat,
+    double? destinationLng,
+    String? preferredDepartureTime,
+    required double maxDetourKm,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    required bool notificationsEnabled,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'ridesureAuth',
+    'upsertMyProfile',
+    {
+      'fullName': fullName,
+      'phone': phone,
+      'commuterType': commuterType,
+      'organization': organization,
+      'homeLabel': homeLabel,
+      'homeLat': homeLat,
+      'homeLng': homeLng,
+      'destinationLabel': destinationLabel,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+      'preferredDepartureTime': preferredDepartureTime,
+      'maxDetourKm': maxDetourKm,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+      'notificationsEnabled': notificationsEnabled,
+    },
+  );
+
+  /// Registers a vehicle for the signed-in user (and promotes passenger -> driver).
+  _ida.Future<_i4ga3i59.Vehicle> registerVehicle({
+    required String make,
+    required String model,
+    required String color,
+    required String plateNumber,
+    required int seatCapacity,
+    required String fuelType,
+    required double co2GramsPerKm,
+  }) => caller.callServerEndpoint<_i4ga3i59.Vehicle>(
+    'ridesureAuth',
+    'registerVehicle',
+    {
+      'make': make,
+      'model': model,
+      'color': color,
+      'plateNumber': plateNumber,
+      'seatCapacity': seatCapacity,
+      'fuelType': fuelType,
+      'co2GramsPerKm': co2GramsPerKm,
+    },
+  );
+
+  _ida.Future<List<_i4ga3i59.Vehicle>> listMyVehicles() =>
+      caller.callServerEndpoint<List<_i4ga3i59.Vehicle>>(
+        'ridesureAuth',
+        'listMyVehicles',
+        {},
+      );
+
+  /// Fetches the hydrated home dashboard snapshot from live PostgreSQL state.
+  _ida.Future<_iqydbmjh.CommuteDashboardSnapshot> getDashboard() =>
+      caller.callServerEndpoint<_iqydbmjh.CommuteDashboardSnapshot>(
+        'ridesureAuth',
+        'getDashboard',
+        {},
+      );
+
+  /// DEVELOPMENT/DEMO ONLY sign-in issuing a genuine Serverpod auth token for
+  /// seeded demo accounts (`passenger`, `driver`, `admin`). Blocked in production.
+  _ida.Future<_iacc.AuthSuccess> demoSignIn({required String roleKey}) =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'ridesureAuth',
+        'demoSignIn',
+        {'roleKey': roleKey},
+      );
+}
+
+/// TrustScore (M6) and Predictive Reliability Intelligence (M1) endpoint.
+/// {@category Endpoint}
+class EndpointTrust extends _isc.EndpointRef {
+  EndpointTrust(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'trust';
+
+  _ida.Future<_iz1y8v0k.TrustSummary> getMyTrustSummary() =>
+      caller.callServerEndpoint<_iz1y8v0k.TrustSummary>(
+        'trust',
+        'getMyTrustSummary',
+        {},
+      );
+
+  _ida.Future<_iezvbrzc.PredictionRecord> getMyRiskAssessment() =>
+      caller.callServerEndpoint<_iezvbrzc.PredictionRecord>(
+        'trust',
+        'getMyRiskAssessment',
+        {},
+      );
+}
+
+/// Authenticated Voice Assistant endpoint backed by the replaceable Gnani AI
+/// provider adapter (`gnani-dev-fallback` when live credentials are absent).
+/// {@category Endpoint}
+class EndpointVoice extends _isc.EndpointRef {
+  EndpointVoice(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'voice';
+
+  _ida.Future<_ij96yqhc.VoiceCommandResponse> sendCommand({
+    required String transcript,
+    required String locale,
+    required bool confirmed,
+  }) => caller.callServerEndpoint<_ij96yqhc.VoiceCommandResponse>(
+    'voice',
+    'sendCommand',
+    {
+      'transcript': transcript,
+      'locale': locale,
+      'confirmed': confirmed,
+    },
+  );
+
+  _ida.Future<List<_ilij71q5.VoiceInteraction>> recentHistory() =>
+      caller.callServerEndpoint<List<_ilij71q5.VoiceInteraction>>(
+        'voice',
+        'recentHistory',
+        {},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -412,6 +1197,30 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointAdmin admin = EndpointAdmin(this);
+
+  late final EndpointAnalytics analytics = EndpointAnalytics(this);
+
+  late final EndpointDemo demo = EndpointDemo(this);
+
+  late final EndpointDispute dispute = EndpointDispute(this);
+
+  late final EndpointEta eta = EndpointEta(this);
+
+  late final EndpointNotification notification = EndpointNotification(this);
+
+  late final EndpointRecovery recovery = EndpointRecovery(this);
+
+  late final EndpointRescueNetwork rescueNetwork = EndpointRescueNetwork(this);
+
+  late final EndpointRide ride = EndpointRide(this);
+
+  late final EndpointRidesureAuth ridesureAuth = EndpointRidesureAuth(this);
+
+  late final EndpointTrust trust = EndpointTrust(this);
+
+  late final EndpointVoice voice = EndpointVoice(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -420,6 +1229,18 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'admin': admin,
+    'analytics': analytics,
+    'demo': demo,
+    'dispute': dispute,
+    'eta': eta,
+    'notification': notification,
+    'recovery': recovery,
+    'rescueNetwork': rescueNetwork,
+    'ride': ride,
+    'ridesureAuth': ridesureAuth,
+    'trust': trust,
+    'voice': voice,
     'greeting': greeting,
   };
 

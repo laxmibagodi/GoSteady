@@ -1,0 +1,30 @@
+class: UserProfile
+table: user_profile
+fields:
+  authUserId: UuidValue, unique
+  email: String, unique
+  fullName: String
+  phone: String?
+  role: UserRole, default=passenger
+  commuterType: CommuterType, default=college
+  organization: String?
+  homeLabel: String?
+  homeLat: double?
+  homeLng: double?
+  destinationLabel: String?
+  destinationLat: double?
+  destinationLng: double?
+  preferredDepartureTime: String?
+  maxDetourKm: double, default=3.0
+  emergencyContactName: String?
+  emergencyContactPhone: String?
+  notificationsEnabled: bool, default=true
+  trustScore: double, default=80.0
+  completedRidesCount: int, default=0
+  isDemoAccount: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_profile_role_idx:
+    fields: role

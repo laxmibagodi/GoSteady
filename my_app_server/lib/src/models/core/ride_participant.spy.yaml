@@ -1,0 +1,27 @@
+class: RideParticipant
+table: ride_participant
+fields:
+  rideId: int, relation(parent=ride, onDelete=Cascade)
+  passengerId: int, relation(parent=user_profile, onDelete=Cascade)
+  pickupLabel: String
+  pickupLat: double
+  pickupLng: double
+  dropLabel: String
+  dropLat: double
+  dropLng: double
+  status: ParticipantStatus, default=requested
+  isBackupReplacement: bool, default=false
+  replacedFromRideId: int?
+  detourKm: double, default=0.0
+  requestedAt: DateTime, default=now
+  confirmedAt: DateTime?
+  checkedInAt: DateTime?
+  completedAt: DateTime?
+  cancelledAt: DateTime?
+
+indexes:
+  ride_participant_unique_idx:
+    fields: rideId, passengerId
+    unique: true
+  ride_participant_passenger_idx:
+    fields: passengerId

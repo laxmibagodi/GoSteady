@@ -1,0 +1,8 @@
+class: RecoverySnapshot
+fields:
+  request: RecoveryRequest
+  disruption: RideDisruption
+  originalRide: Ride
+  recommendations: List<BackupRideRecommendation>
+  fallbackGroup: CommuteBackupGroup?
+  affectedParticipants: List<RideParticipant>

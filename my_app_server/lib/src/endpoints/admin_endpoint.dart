@@ -1,0 +1,135 @@
+import 'package:serverpod/serverpod.dart';
+
+import '../auth/auth_guard.dart';
+import '../generated/protocol.dart';
+import '../services/sdg_analytics_service.dart';
+
+/// Protected Admin Dashboard & Reliability Oversight endpoint.
+/// All analytics are computed directly from PostgreSQL records.
+class AdminEndpoint extends Endpoint {
+  final SdgAnalyticsService _sdg = const SdgAnalyticsService();
+
+  @override
+  bool get requireLogin => true;
+
+  Future<AdminAnalyticsSnapshot> getDashboard(Session session) async {
+    await AuthGuard.requireAdmin(session);
+
+    final users = await UserProfile.db.find(session);
+    final rides = await Ride.db.find(session);
+    final recoveries = await RecoveryRequest.db.find(session);
+    final disputes = await RideDispute.db.find(session);
+    final noShows = await ReliabilityEvent.db.count(
+      session,
+      where: (t) => t.eventType.equals('no_show'),
+    );
+
+    final activeRides = rides
+        .where(
+          (r) =>
+              r.status == RideStatus.scheduled ||
+              r.status == RideStatus.confirmed ||
+              r.status == RideStatus.inProgress ||
+              r.status == RideStatus.delayed,
+        )
+        .length;
+    final completedRides = rides
+        .where((r) => r.status == RideStatus.completed)
+        .length;
+    final cancelledRides = rides
+        .where(
+          (r) =>
+              r.status == RideStatus.cancelled ||
+              r.status == RideStatus.emergencyCancelled,
+        )
+        .length;
+
+    final successfulRecoveries = recoveries
+        .where(
+          (r) =>
+              r.status == RecoveryStatus.recovered ||
+              r.status == RecoveryStatus.partiallyRecovered,
+        )
+        .length;
+    final failedRecoveries = recoveries
+        .where((r) => r.status == RecoveryStatus.failed)
+        .length;
+    final rescueFallbacks = recoveries.where((r) => r.rescueFallbackUsed).length;
+
+    final timedRecoveries = recoveries
+        .where((r) => r.avgRecoverySeconds != null)
+        .toList();
+    final avgSeconds = timedRecoveries.isEmpty
+        ? 0.0
+        : timedRecoveries.fold<double>(
+                0.0,
+                (s, r) => s + (r.avgRecoverySeconds ?? 0),
+              ) /
+              timedRecoveries.length;
+
+    final openDisputes = disputes
+        .where(
+          (d) =>
+              d.status == DisputeStatus.open ||
+              d.status == DisputeStatus.underReview ||
+              d.status == DisputeStatus.appealed,
+        )
+        .length;
+    final resolvedDisputes = disputes.length - openDisputes;
+
+    final bands = <String, int>{
+      '90–100 (Exemplary)': 0,
+      '75–89 (Reliable)': 0,
+      '60–74 (Watch)': 0,
+      'Below 60 (Review)': 0,
+    };
+    for (final u in users) {
+      if (u.trustScore >= 90) {
+        bands['90–100 (Exemplary)'] = bands['90–100 (Exemplary)']! + 1;
+      } else if (u.trustScore >= 75) {
+        bands['75–89 (Reliable)'] = bands['75–89 (Reliable)']! + 1;
+      } else if (u.trustScore >= 60) {
+        bands['60–74 (Watch)'] = bands['60–74 (Watch)']! + 1;
+      } else {
+        bands['Below 60 (Review)'] = bands['Below 60 (Review)']! + 1;
+      }
+    }
+
+    final sdgSummary = await _sdg.getSummary(session);
+
+    return AdminAnalyticsSnapshot(
+      totalUsers: users.length,
+      activeRides: activeRides,
+      completedRides: completedRides,
+      cancelledRides: cancelledRides,
+      recoveryRequests: recoveries.length,
+      successfulRecoveries: successfulRecoveries,
+      failedRecoveries: failedRecoveries,
+      rescueFallbacks: rescueFallbacks,
+      avgRecoverySeconds: double.parse(avgSeconds.toStringAsFixed(1)),
+      openDisputes: openDisputes,
+      resolvedDisputes: resolvedDisputes,
+      totalNoShows: noShows,
+      trustScoreBands: bands,
+      sdgImpact: sdgSummary,
+    );
+  }
+
+  Future<List<UserProfile>> listUsers(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    return UserProfile.db.find(
+      session,
+      orderBy: (t) => t.trustScore.desc(),
+      limit: 50,
+    );
+  }
+
+  Future<List<RideDispute>> listAllDisputes(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    return RideDispute.db.find(
+      session,
+      orderBy: (t) => t.createdAt.desc(),
+      limit: 50,
+    );
+  }
+}

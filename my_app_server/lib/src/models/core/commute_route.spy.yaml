@@ -1,0 +1,20 @@
+class: CommuteRoute
+table: commute_route
+fields:
+  name: String
+  corridorCode: String
+  originLabel: String
+  originLat: double
+  originLng: double
+  destinationLabel: String
+  destinationLat: double
+  destinationLng: double
+  distanceKm: double
+  estimatedMinutes: int
+  waypointsJson: String?
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+
+indexes:
+  commute_route_corridor_idx:
+    fields: corridorCode

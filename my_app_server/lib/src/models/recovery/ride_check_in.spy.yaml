@@ -1,0 +1,17 @@
+class: RideCheckIn
+table: ride_check_in
+fields:
+  rideId: int, relation(parent=ride, onDelete=Cascade)
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  checkInType: CheckInType
+  note: String?
+  lat: double?
+  lng: double?
+  isVerified: bool, default=true
+  recordedAt: DateTime, default=now
+
+indexes:
+  ride_check_in_ride_idx:
+    fields: rideId
+  ride_check_in_user_idx:
+    fields: userId

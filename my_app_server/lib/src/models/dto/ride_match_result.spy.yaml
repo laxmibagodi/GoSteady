@@ -1,0 +1,10 @@
+class: RideMatchResult
+fields:
+  ride: Ride
+  driverName: String
+  driverTrustScore: double
+  routeOverlapPct: double
+  timeDiffMinutes: int
+  estimatedDetourKm: double
+  compatibilityScore: double
+  explanation: String

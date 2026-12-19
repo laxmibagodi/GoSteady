@@ -1,75 +1,76 @@
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'client.dart';
-import 'screens/greetings_screen.dart';
+import 'screens/intro_splash_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/ridesure_shell.dart';
+import 'state/ridesure_controller.dart';
+import 'theme/ridesure_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeClient();
-  runApp(const MyApp());
+  runApp(const GoSteadyApp());
 }
 
-ThemeData _buildTheme(Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
-  final background = isDark ? const Color(0xFF141210) : const Color(0xFFF6F2EA);
-  final surface = isDark ? const Color(0xFF1E1B18) : const Color(0xFFFFFCF7);
-  final onSurface = isDark ? const Color(0xFFF5F1E8) : const Color(0xFF171513);
-  const accent = Color(0xFFE24A2B);
+class GoSteadyApp extends StatefulWidget {
+  const GoSteadyApp({super.key});
 
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: accent,
-    brightness: brightness,
-  ).copyWith(
-    primary: accent,
-    onPrimary: Colors.white,
-    surface: surface,
-    onSurface: onSurface,
-    surfaceContainerHighest: background,
-    secondary: isDark ? const Color(0xFF4FB8A8) : const Color(0xFF1F7A6E),
-  );
-
-  final baseText = isDark
-      ? ThemeData.dark().textTheme
-      : ThemeData.light().textTheme;
-
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: colorScheme,
-    scaffoldBackgroundColor: background,
-    textTheme: GoogleFonts.dmSansTextTheme(baseText).apply(
-      bodyColor: onSurface,
-      displayColor: onSurface,
-    ),
-  );
+  @override
+  State<GoSteadyApp> createState() => _GoSteadyAppState();
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class _GoSteadyAppState extends State<GoSteadyApp> {
+  late final RideSureController _controller;
+  bool _showIntro = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = RideSureController();
+    _controller.initialize();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Hello World',
+      title: 'GoSteady',
       debugShowCheckedModeBanner: false,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      home: const MyHomePage(),
-    );
-  }
-}
-
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: GreetingsScreen(),
-      // To enable sign-in, wrap GreetingsScreen in SignInScreen here.
+      theme: RideSureTheme.light(),
+      home: _showIntro
+          ? IntroSplashScreen(
+              onFinished: () {
+                if (mounted) setState(() => _showIntro = false);
+              },
+            )
+          : ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) {
+                if (!_controller.isAuthenticated) {
+                  return OnboardingScreen(controller: _controller);
+                }
+                if (_controller.isBusy && _controller.profile == null) {
+                  return const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (_controller.profile == null) {
+                  return ProfileSetupScreen(controller: _controller);
+                }
+                return RideSureShell(
+                  controller: _controller,
+                  onReplayIntro: () => setState(() => _showIntro = true),
+                );
+              },
+            ),
     );
   }
 }

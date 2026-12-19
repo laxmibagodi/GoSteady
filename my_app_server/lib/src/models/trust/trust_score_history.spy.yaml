@@ -1,0 +1,17 @@
+class: TrustScoreHistory
+table: trust_score_history
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  rideId: int?
+  disputeId: int?
+  previousScore: double
+  newScore: double
+  delta: double
+  eventType: String
+  reason: String
+  isVerifiedSource: bool, default=true
+  createdAt: DateTime, default=now
+
+indexes:
+  trust_history_user_idx:
+    fields: userId

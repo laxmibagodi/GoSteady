@@ -1,0 +1,21 @@
+class: RecoveryRequest
+table: recovery_request
+fields:
+  disruptionId: int, relation(parent=ride_disruption, onDelete=Cascade)
+  originalRideId: int, relation(parent=ride, onDelete=Cascade)
+  status: RecoveryStatus, default=pending
+  affectedPassengers: int
+  recoveredPassengers: int, default=0
+  rescueFallbackUsed: bool, default=false
+  fallbackGroupId: int?
+  startedAt: DateTime, default=now
+  completedAt: DateTime?
+  avgRecoverySeconds: double?
+  summaryMessage: String
+
+indexes:
+  recovery_request_original_ride_unique_idx:
+    fields: originalRideId
+    unique: true
+  recovery_request_status_idx:
+    fields: status

@@ -1,0 +1,11 @@
+class: VoiceCommandResponse
+fields:
+  providerName: String
+  isMockProvider: bool
+  transcript: String
+  intent: VoiceIntent
+  responseText: String
+  requiresConfirmation: bool
+  confirmationAction: String?
+  payloadJson: String?
+  timestamp: DateTime

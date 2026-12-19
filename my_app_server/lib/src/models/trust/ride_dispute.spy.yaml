@@ -1,0 +1,22 @@
+class: RideDispute
+table: ride_dispute
+fields:
+  rideId: int, relation(parent=ride, onDelete=Cascade)
+  filedByUserId: int, relation(parent=user_profile, onDelete=Cascade)
+  againstUserId: int?
+  category: DisputeCategory
+  description: String
+  evidenceSummary: String?
+  status: DisputeStatus, default=open
+  adminReviewerId: int?
+  resolutionNote: String?
+  appealNote: String?
+  trustScoreAdjusted: bool, default=false
+  createdAt: DateTime, default=now
+  resolvedAt: DateTime?
+
+indexes:
+  ride_dispute_status_idx:
+    fields: status
+  ride_dispute_filer_idx:
+    fields: filedByUserId
