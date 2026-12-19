@@ -42,95 +42,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
   }
 
-  void _openDemoSheet(BuildContext context, RideSureController c) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF0C1832),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.science_rounded,
-                  color: Color(0xFF22D3EE),
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Development / Hackathon Demo Access',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Instant seeded sign-in for local evaluation only. Production users authenticate via Serverpod Auth.',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
-                  ),
-                  onPressed: c.isBusy
-                      ? null
-                      : () {
-                          Navigator.pop(ctx);
-                          c.demoSignIn('passenger');
-                        },
-                  icon: const Icon(Icons.people_rounded, size: 17),
-                  label: const Text('Commuter (Aarav)'),
-                ),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF059669),
-                  ),
-                  onPressed: c.isBusy
-                      ? null
-                      : () {
-                          Navigator.pop(ctx);
-                          c.demoSignIn('driver');
-                        },
-                  icon: const Icon(Icons.directions_car_rounded, size: 17),
-                  label: const Text('Driver (Priya)'),
-                ),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF22D3EE),
-                    side: const BorderSide(color: Color(0xFF22D3EE)),
-                  ),
-                  onPressed: c.isBusy
-                      ? null
-                      : () {
-                          Navigator.pop(ctx);
-                          c.demoSignIn('admin');
-                        },
-                  icon: const Icon(Icons.shield_rounded, size: 17),
-                  label: const Text('Admin (Rohan)'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
@@ -163,47 +74,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Top Brand Bar
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const GoSteadyLogo(height: 30),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'GoSteady',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                    // Centered Top Brand Hero
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF22D3EE).withValues(
+                                    alpha: 0.18,
+                                  ),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 8),
                                 ),
-                              ),
-                              const Text(
-                                'Same route. Same time. Reliable squad.',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Color(0xFF94A3B8),
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            child: const GoSteadyLogo(height: 56),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Same route. Same time. Reliable squad.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 22),
 
@@ -257,45 +163,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onTap: () => _openAuthForRole('Driver'),
                         ),
                       ],
-                      const SizedBox(height: 22),
-                      // Understated Footer: Admin Access + Dev/Demo Access
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: [
-                          TextButton.icon(
-                            onPressed: () => _openAuthForRole('Admin'),
-                            icon: const Icon(
-                              Icons.shield_outlined,
-                              size: 15,
-                              color: Color(0xFF64748B),
-                            ),
-                            label: const Text(
-                              'Admin Access',
-                              style: TextStyle(
-                                color: Color(0xFF94A3B8),
-                                fontSize: 12,
-                              ),
+                      const SizedBox(height: 20),
+                      // Understated Footer: Admin Access only
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () => _openAuthForRole('Admin'),
+                          icon: const Icon(
+                            Icons.shield_outlined,
+                            size: 15,
+                            color: Color(0xFF64748B),
+                          ),
+                          label: const Text(
+                            'Admin Access',
+                            style: TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 12,
                             ),
                           ),
-                          TextButton.icon(
-                            onPressed: () => _openDemoSheet(context, c),
-                            icon: const Icon(
-                              Icons.science_outlined,
-                              size: 15,
-                              color: Color(0xFF22D3EE),
-                            ),
-                            label: const Text(
-                              'Dev / Demo Access',
-                              style: TextStyle(
-                                color: Color(0xFF22D3EE),
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ] else ...[
                       Row(
