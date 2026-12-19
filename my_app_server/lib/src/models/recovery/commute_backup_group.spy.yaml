@@ -1,0 +1,19 @@
+class: CommuteBackupGroup
+table: commute_backup_group
+fields:
+  name: String
+  corridorCode: String
+  commuterType: CommuterType
+  originLabel: String
+  destinationLabel: String
+  departureWindow: String
+  isPrimary: bool, default=false
+  maxMembers: int, default=12
+  activeSeatsAvailable: int, default=0
+  createdByUserId: int?
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+
+indexes:
+  commute_backup_group_corridor_idx:
+    fields: corridorCode

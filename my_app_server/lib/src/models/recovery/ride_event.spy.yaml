@@ -1,0 +1,13 @@
+class: RideEvent
+table: ride_event
+fields:
+  rideId: int, relation(parent=ride, onDelete=Cascade)
+  actorUserId: int?
+  eventType: String
+  summary: String
+  metadataJson: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  ride_event_ride_idx:
+    fields: rideId

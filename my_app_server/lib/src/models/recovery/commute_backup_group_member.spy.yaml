@@ -1,0 +1,16 @@
+class: CommuteBackupGroupMember
+table: commute_backup_group_member
+fields:
+  groupId: int, relation(parent=commute_backup_group, onDelete=Cascade)
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  memberRole: String, default='member'
+  hasBackupVehicle: bool, default=false
+  backupSeatCapacity: int, default=0
+  joinedAt: DateTime, default=now
+
+indexes:
+  commute_group_member_unique_idx:
+    fields: groupId, userId
+    unique: true
+  commute_group_member_user_idx:
+    fields: userId

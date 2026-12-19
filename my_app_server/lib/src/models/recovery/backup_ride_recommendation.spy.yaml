@@ -1,0 +1,28 @@
+class: BackupRideRecommendation
+table: backup_ride_recommendation
+fields:
+  recoveryRequestId: int, relation(parent=recovery_request, onDelete=Cascade)
+  passengerId: int, relation(parent=user_profile, onDelete=Cascade)
+  candidateRideId: int, relation(parent=ride, onDelete=Cascade)
+  driverName: String
+  pickupPoint: String
+  departureTime: DateTime
+  estimatedArrivalTime: DateTime
+  availableSeatsSnapshot: int
+  routeOverlapPct: double
+  additionalDetourKm: double
+  compatibilityScore: double
+  explanation: String
+  rank: int
+  isRescueGroupOption: bool, default=false
+  status: RecommendationStatus, default=pending
+  expiresAt: DateTime
+  respondedAt: DateTime?
+  createdAt: DateTime, default=now
+
+indexes:
+  backup_rec_unique_idx:
+    fields: recoveryRequestId, passengerId, candidateRideId
+    unique: true
+  backup_rec_passenger_idx:
+    fields: passengerId, status
