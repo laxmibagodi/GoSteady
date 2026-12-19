@@ -1,0 +1,12 @@
+class: SdgImpactSummary
+fields:
+  totalSharedRides: int
+  totalPassengersTransported: int
+  estimatedVktAvoidedKm: double
+  totalDetourKm: double
+  estimatedNetVktAvoidedKm: double
+  estimatedCo2AvoidedKg: double
+  recoverySuccessRatePct: double
+  participatingUsers: int
+  assumptionNote: String
+  isEstimate: bool

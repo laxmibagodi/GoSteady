@@ -1,0 +1,11 @@
+class: TrustSummary
+fields:
+  currentScore: double
+  completedRides: int
+  onTimeCheckIns: int
+  validatedCancellations: int
+  confirmedNoShows: int
+  emergencyWaivers: int
+  scoreHistory: List<TrustScoreHistory>
+  recommendations: List<String>
+  latestPrediction: PredictionRecord?

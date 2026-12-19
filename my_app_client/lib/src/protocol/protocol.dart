@@ -16,8 +16,96 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'core/commute_route.dart' as _ie6rm2qz;
+import 'core/ride.dart' as _ibrap2cn;
+import 'core/ride_participant.dart' as _i4ufuc15;
+import 'core/user_profile.dart' as _ixbhs9p2;
+import 'core/vehicle.dart' as _i2am077r;
+import 'dto/admin_analytics_snapshot.dart' as _ijjokvv7;
+import 'dto/backup_group_detail.dart' as _iyx4d063;
+import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
+import 'dto/realtime_event.dart' as _ihomujf8;
+import 'dto/recovery_snapshot.dart' as _ih5ddaqp;
+import 'dto/ride_match_result.dart' as _imlkyakt;
+import 'dto/route_eta_info.dart' as _ihup66rl;
+import 'dto/sdg_impact_summary.dart' as _i6txeom9;
+import 'dto/trust_summary.dart' as _iwcqc3el;
+import 'dto/voice_command_response.dart' as _ijitff34;
+import 'enums/check_in_type.dart' as _idgohcjd;
+import 'enums/commuter_type.dart' as _iaza6csj;
+import 'enums/dispute_category.dart' as _i1dti5f1;
+import 'enums/dispute_status.dart' as _iavlvvxg;
+import 'enums/disruption_type.dart' as _ibmzz28b;
+import 'enums/notification_type.dart' as _ij5x7qg1;
+import 'enums/participant_status.dart' as _ibkno7wd;
+import 'enums/recommendation_status.dart' as _i037ckkj;
+import 'enums/recovery_status.dart' as _i45q5jqa;
+import 'enums/ride_status.dart' as _iqgezc7k;
+import 'enums/ridesure_exception.dart' as _ijf49xpc;
+import 'enums/risk_level.dart' as _ire0sfqk;
+import 'enums/user_role.dart' as _iez5w9yk;
+import 'enums/voice_intent.dart' as _ip631wb1;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'recovery/backup_ride_recommendation.dart' as _ismw4s6u;
+import 'recovery/commute_backup_group.dart' as _i9za5ghv;
+import 'recovery/commute_backup_group_member.dart' as _i4c4mnx2;
+import 'recovery/recovery_request.dart' as _izjrz20n;
+import 'recovery/ride_check_in.dart' as _i8e7u3if;
+import 'recovery/ride_disruption.dart' as _im89l4w4;
+import 'recovery/ride_event.dart' as _ih9970r9;
+import 'trust/app_notification.dart' as _i1dfulij;
+import 'trust/dispute_audit_event.dart' as _if01wpp0;
+import 'trust/impact_record.dart' as _itxm97em;
+import 'trust/prediction_record.dart' as _ihh484pf;
+import 'trust/reliability_event.dart' as _igneosf7;
+import 'trust/ride_dispute.dart' as _imbyn4wd;
+import 'trust/trust_score_history.dart' as _i07r0hzh;
+import 'trust/voice_interaction.dart' as _i4z6uyih;
+export 'core/commute_route.dart';
+export 'core/ride.dart';
+export 'core/ride_participant.dart';
+export 'core/user_profile.dart';
+export 'core/vehicle.dart';
+export 'dto/admin_analytics_snapshot.dart';
+export 'dto/backup_group_detail.dart';
+export 'dto/commute_dashboard_snapshot.dart';
+export 'dto/realtime_event.dart';
+export 'dto/recovery_snapshot.dart';
+export 'dto/ride_match_result.dart';
+export 'dto/route_eta_info.dart';
+export 'dto/sdg_impact_summary.dart';
+export 'dto/trust_summary.dart';
+export 'dto/voice_command_response.dart';
+export 'enums/check_in_type.dart';
+export 'enums/commuter_type.dart';
+export 'enums/dispute_category.dart';
+export 'enums/dispute_status.dart';
+export 'enums/disruption_type.dart';
+export 'enums/notification_type.dart';
+export 'enums/participant_status.dart';
+export 'enums/recommendation_status.dart';
+export 'enums/recovery_status.dart';
+export 'enums/ride_status.dart';
+export 'enums/ridesure_exception.dart';
+export 'enums/risk_level.dart';
+export 'enums/user_role.dart';
+export 'enums/voice_intent.dart';
 export 'greetings/greeting.dart';
+export 'recovery/backup_ride_recommendation.dart';
+export 'recovery/commute_backup_group.dart';
+export 'recovery/commute_backup_group_member.dart';
+export 'recovery/recovery_request.dart';
+export 'recovery/ride_check_in.dart';
+export 'recovery/ride_disruption.dart';
+export 'recovery/ride_event.dart';
+export 'trust/app_notification.dart';
+export 'trust/dispute_audit_event.dart';
+export 'trust/impact_record.dart';
+export 'trust/prediction_record.dart';
+export 'trust/reliability_event.dart';
+export 'trust/ride_dispute.dart';
+export 'trust/trust_score_history.dart';
+export 'trust/voice_interaction.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -33,14 +121,157 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_ie6rm2qz.CommuteRoute>,
+          _isc.getType<_ibrap2cn.Ride>,
+          _isc.getType<_i4ufuc15.RideParticipant>,
+          _isc.getType<_ixbhs9p2.UserProfile>,
+          _isc.getType<_i2am077r.Vehicle>,
+          _isc.getType<_ijjokvv7.AdminAnalyticsSnapshot>,
+          _isc.getType<_iyx4d063.BackupGroupDetail>,
+          _isc.getType<_i1ag69cg.CommuteDashboardSnapshot>,
+          _isc.getType<_ihomujf8.RealtimeEvent>,
+          _isc.getType<_ih5ddaqp.RecoverySnapshot>,
+          _isc.getType<_imlkyakt.RideMatchResult>,
+          _isc.getType<_ihup66rl.RouteEtaInfo>,
+          _isc.getType<_i6txeom9.SdgImpactSummary>,
+          _isc.getType<_iwcqc3el.TrustSummary>,
+          _isc.getType<_ijitff34.VoiceCommandResponse>,
+          _isc.getType<_idgohcjd.CheckInType>,
+          _isc.getType<_iaza6csj.CommuterType>,
+          _isc.getType<_i1dti5f1.DisputeCategory>,
+          _isc.getType<_iavlvvxg.DisputeStatus>,
+          _isc.getType<_ibmzz28b.DisruptionType>,
+          _isc.getType<_ij5x7qg1.NotificationType>,
+          _isc.getType<_ibkno7wd.ParticipantStatus>,
+          _isc.getType<_i037ckkj.RecommendationStatus>,
+          _isc.getType<_i45q5jqa.RecoveryStatus>,
+          _isc.getType<_iqgezc7k.RideStatus>,
+          _isc.getType<_ijf49xpc.RideSureException>,
+          _isc.getType<_ire0sfqk.RiskLevel>,
+          _isc.getType<_iez5w9yk.UserRole>,
+          _isc.getType<_ip631wb1.VoiceIntent>,
           _isc.getType<_izw8z7ou.Greeting>,
+          _isc.getType<_ismw4s6u.BackupRideRecommendation>,
+          _isc.getType<_i9za5ghv.CommuteBackupGroup>,
+          _isc.getType<_i4c4mnx2.CommuteBackupGroupMember>,
+          _isc.getType<_izjrz20n.RecoveryRequest>,
+          _isc.getType<_i8e7u3if.RideCheckIn>,
+          _isc.getType<_im89l4w4.RideDisruption>,
+          _isc.getType<_ih9970r9.RideEvent>,
+          _isc.getType<_i1dfulij.AppNotification>,
+          _isc.getType<_if01wpp0.DisputeAuditEvent>,
+          _isc.getType<_itxm97em.ImpactRecord>,
+          _isc.getType<_ihh484pf.PredictionRecord>,
+          _isc.getType<_igneosf7.ReliabilityEvent>,
+          _isc.getType<_imbyn4wd.RideDispute>,
+          _isc.getType<_i07r0hzh.TrustScoreHistory>,
+          _isc.getType<_i4z6uyih.VoiceInteraction>,
+          _isc.getType<_ie6rm2qz.CommuteRoute?>,
+          _isc.getType<_ibrap2cn.Ride?>,
+          _isc.getType<_i4ufuc15.RideParticipant?>,
+          _isc.getType<_ixbhs9p2.UserProfile?>,
+          _isc.getType<_i2am077r.Vehicle?>,
+          _isc.getType<_ijjokvv7.AdminAnalyticsSnapshot?>,
+          _isc.getType<_iyx4d063.BackupGroupDetail?>,
+          _isc.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
+          _isc.getType<_ihomujf8.RealtimeEvent?>,
+          _isc.getType<_ih5ddaqp.RecoverySnapshot?>,
+          _isc.getType<_imlkyakt.RideMatchResult?>,
+          _isc.getType<_ihup66rl.RouteEtaInfo?>,
+          _isc.getType<_i6txeom9.SdgImpactSummary?>,
+          _isc.getType<_iwcqc3el.TrustSummary?>,
+          _isc.getType<_ijitff34.VoiceCommandResponse?>,
+          _isc.getType<_idgohcjd.CheckInType?>,
+          _isc.getType<_iaza6csj.CommuterType?>,
+          _isc.getType<_i1dti5f1.DisputeCategory?>,
+          _isc.getType<_iavlvvxg.DisputeStatus?>,
+          _isc.getType<_ibmzz28b.DisruptionType?>,
+          _isc.getType<_ij5x7qg1.NotificationType?>,
+          _isc.getType<_ibkno7wd.ParticipantStatus?>,
+          _isc.getType<_i037ckkj.RecommendationStatus?>,
+          _isc.getType<_i45q5jqa.RecoveryStatus?>,
+          _isc.getType<_iqgezc7k.RideStatus?>,
+          _isc.getType<_ijf49xpc.RideSureException?>,
+          _isc.getType<_ire0sfqk.RiskLevel?>,
+          _isc.getType<_iez5w9yk.UserRole?>,
+          _isc.getType<_ip631wb1.VoiceIntent?>,
           _isc.getType<_izw8z7ou.Greeting?>,
+          _isc.getType<_ismw4s6u.BackupRideRecommendation?>,
+          _isc.getType<_i9za5ghv.CommuteBackupGroup?>,
+          _isc.getType<_i4c4mnx2.CommuteBackupGroupMember?>,
+          _isc.getType<_izjrz20n.RecoveryRequest?>,
+          _isc.getType<_i8e7u3if.RideCheckIn?>,
+          _isc.getType<_im89l4w4.RideDisruption?>,
+          _isc.getType<_ih9970r9.RideEvent?>,
+          _isc.getType<_i1dfulij.AppNotification?>,
+          _isc.getType<_if01wpp0.DisputeAuditEvent?>,
+          _isc.getType<_itxm97em.ImpactRecord?>,
+          _isc.getType<_ihh484pf.PredictionRecord?>,
+          _isc.getType<_igneosf7.ReliabilityEvent?>,
+          _isc.getType<_imbyn4wd.RideDispute?>,
+          _isc.getType<_i07r0hzh.TrustScoreHistory?>,
+          _isc.getType<_i4z6uyih.VoiceInteraction?>,
+          _isc.getType<Map<String, int>>,
+          _isc.getType<List<_i4c4mnx2.CommuteBackupGroupMember>>,
+          _isc.getType<Map<int, String>>,
+          _isc.getType<List<_ibrap2cn.Ride>>,
+          _isc.getType<List<_i4ufuc15.RideParticipant>>,
+          _isc.getType<List<_i1dfulij.AppNotification>>,
+          _isc.getType<List<_ismw4s6u.BackupRideRecommendation>>,
+          _isc.getType<List<_i07r0hzh.TrustScoreHistory>>,
+          _isc.getType<List<String>>,
         ],
         modules: const [
           _iaic.Protocol.new,
           _iacc.Protocol.new,
         ],
-        classNames: const ['Greeting'],
+        classNames: const [
+          'CommuteRoute',
+          'Ride',
+          'RideParticipant',
+          'UserProfile',
+          'Vehicle',
+          'AdminAnalyticsSnapshot',
+          'BackupGroupDetail',
+          'CommuteDashboardSnapshot',
+          'RealtimeEvent',
+          'RecoverySnapshot',
+          'RideMatchResult',
+          'RouteEtaInfo',
+          'SdgImpactSummary',
+          'TrustSummary',
+          'VoiceCommandResponse',
+          'CheckInType',
+          'CommuterType',
+          'DisputeCategory',
+          'DisputeStatus',
+          'DisruptionType',
+          'NotificationType',
+          'ParticipantStatus',
+          'RecommendationStatus',
+          'RecoveryStatus',
+          'RideStatus',
+          'RideSureException',
+          'RiskLevel',
+          'UserRole',
+          'VoiceIntent',
+          'Greeting',
+          'BackupRideRecommendation',
+          'CommuteBackupGroup',
+          'CommuteBackupGroupMember',
+          'RecoveryRequest',
+          'RideCheckIn',
+          'RideDisruption',
+          'RideEvent',
+          'AppNotification',
+          'DisputeAuditEvent',
+          'ImpactRecord',
+          'PredictionRecord',
+          'ReliabilityEvent',
+          'RideDispute',
+          'TrustScoreHistory',
+          'VoiceInteraction',
+        ],
       );
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -67,11 +298,369 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _ie6rm2qz.CommuteRoute) {
+      return _ie6rm2qz.CommuteRoute.fromJson(data) as T;
+    }
+    if (t == _ibrap2cn.Ride) {
+      return _ibrap2cn.Ride.fromJson(data) as T;
+    }
+    if (t == _i4ufuc15.RideParticipant) {
+      return _i4ufuc15.RideParticipant.fromJson(data) as T;
+    }
+    if (t == _ixbhs9p2.UserProfile) {
+      return _ixbhs9p2.UserProfile.fromJson(data) as T;
+    }
+    if (t == _i2am077r.Vehicle) {
+      return _i2am077r.Vehicle.fromJson(data) as T;
+    }
+    if (t == _ijjokvv7.AdminAnalyticsSnapshot) {
+      return _ijjokvv7.AdminAnalyticsSnapshot.fromJson(data) as T;
+    }
+    if (t == _iyx4d063.BackupGroupDetail) {
+      return _iyx4d063.BackupGroupDetail.fromJson(data) as T;
+    }
+    if (t == _i1ag69cg.CommuteDashboardSnapshot) {
+      return _i1ag69cg.CommuteDashboardSnapshot.fromJson(data) as T;
+    }
+    if (t == _ihomujf8.RealtimeEvent) {
+      return _ihomujf8.RealtimeEvent.fromJson(data) as T;
+    }
+    if (t == _ih5ddaqp.RecoverySnapshot) {
+      return _ih5ddaqp.RecoverySnapshot.fromJson(data) as T;
+    }
+    if (t == _imlkyakt.RideMatchResult) {
+      return _imlkyakt.RideMatchResult.fromJson(data) as T;
+    }
+    if (t == _ihup66rl.RouteEtaInfo) {
+      return _ihup66rl.RouteEtaInfo.fromJson(data) as T;
+    }
+    if (t == _i6txeom9.SdgImpactSummary) {
+      return _i6txeom9.SdgImpactSummary.fromJson(data) as T;
+    }
+    if (t == _iwcqc3el.TrustSummary) {
+      return _iwcqc3el.TrustSummary.fromJson(data) as T;
+    }
+    if (t == _ijitff34.VoiceCommandResponse) {
+      return _ijitff34.VoiceCommandResponse.fromJson(data) as T;
+    }
+    if (t == _idgohcjd.CheckInType) {
+      return _idgohcjd.CheckInType.fromJson(data) as T;
+    }
+    if (t == _iaza6csj.CommuterType) {
+      return _iaza6csj.CommuterType.fromJson(data) as T;
+    }
+    if (t == _i1dti5f1.DisputeCategory) {
+      return _i1dti5f1.DisputeCategory.fromJson(data) as T;
+    }
+    if (t == _iavlvvxg.DisputeStatus) {
+      return _iavlvvxg.DisputeStatus.fromJson(data) as T;
+    }
+    if (t == _ibmzz28b.DisruptionType) {
+      return _ibmzz28b.DisruptionType.fromJson(data) as T;
+    }
+    if (t == _ij5x7qg1.NotificationType) {
+      return _ij5x7qg1.NotificationType.fromJson(data) as T;
+    }
+    if (t == _ibkno7wd.ParticipantStatus) {
+      return _ibkno7wd.ParticipantStatus.fromJson(data) as T;
+    }
+    if (t == _i037ckkj.RecommendationStatus) {
+      return _i037ckkj.RecommendationStatus.fromJson(data) as T;
+    }
+    if (t == _i45q5jqa.RecoveryStatus) {
+      return _i45q5jqa.RecoveryStatus.fromJson(data) as T;
+    }
+    if (t == _iqgezc7k.RideStatus) {
+      return _iqgezc7k.RideStatus.fromJson(data) as T;
+    }
+    if (t == _ijf49xpc.RideSureException) {
+      return _ijf49xpc.RideSureException.fromJson(data) as T;
+    }
+    if (t == _ire0sfqk.RiskLevel) {
+      return _ire0sfqk.RiskLevel.fromJson(data) as T;
+    }
+    if (t == _iez5w9yk.UserRole) {
+      return _iez5w9yk.UserRole.fromJson(data) as T;
+    }
+    if (t == _ip631wb1.VoiceIntent) {
+      return _ip631wb1.VoiceIntent.fromJson(data) as T;
+    }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _ismw4s6u.BackupRideRecommendation) {
+      return _ismw4s6u.BackupRideRecommendation.fromJson(data) as T;
+    }
+    if (t == _i9za5ghv.CommuteBackupGroup) {
+      return _i9za5ghv.CommuteBackupGroup.fromJson(data) as T;
+    }
+    if (t == _i4c4mnx2.CommuteBackupGroupMember) {
+      return _i4c4mnx2.CommuteBackupGroupMember.fromJson(data) as T;
+    }
+    if (t == _izjrz20n.RecoveryRequest) {
+      return _izjrz20n.RecoveryRequest.fromJson(data) as T;
+    }
+    if (t == _i8e7u3if.RideCheckIn) {
+      return _i8e7u3if.RideCheckIn.fromJson(data) as T;
+    }
+    if (t == _im89l4w4.RideDisruption) {
+      return _im89l4w4.RideDisruption.fromJson(data) as T;
+    }
+    if (t == _ih9970r9.RideEvent) {
+      return _ih9970r9.RideEvent.fromJson(data) as T;
+    }
+    if (t == _i1dfulij.AppNotification) {
+      return _i1dfulij.AppNotification.fromJson(data) as T;
+    }
+    if (t == _if01wpp0.DisputeAuditEvent) {
+      return _if01wpp0.DisputeAuditEvent.fromJson(data) as T;
+    }
+    if (t == _itxm97em.ImpactRecord) {
+      return _itxm97em.ImpactRecord.fromJson(data) as T;
+    }
+    if (t == _ihh484pf.PredictionRecord) {
+      return _ihh484pf.PredictionRecord.fromJson(data) as T;
+    }
+    if (t == _igneosf7.ReliabilityEvent) {
+      return _igneosf7.ReliabilityEvent.fromJson(data) as T;
+    }
+    if (t == _imbyn4wd.RideDispute) {
+      return _imbyn4wd.RideDispute.fromJson(data) as T;
+    }
+    if (t == _i07r0hzh.TrustScoreHistory) {
+      return _i07r0hzh.TrustScoreHistory.fromJson(data) as T;
+    }
+    if (t == _i4z6uyih.VoiceInteraction) {
+      return _i4z6uyih.VoiceInteraction.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_ie6rm2qz.CommuteRoute?>()) {
+      return (data != null ? _ie6rm2qz.CommuteRoute.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ibrap2cn.Ride?>()) {
+      return (data != null ? _ibrap2cn.Ride.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i4ufuc15.RideParticipant?>()) {
+      return (data != null ? _i4ufuc15.RideParticipant.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ixbhs9p2.UserProfile?>()) {
+      return (data != null ? _ixbhs9p2.UserProfile.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i2am077r.Vehicle?>()) {
+      return (data != null ? _i2am077r.Vehicle.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijjokvv7.AdminAnalyticsSnapshot?>()) {
+      return (data != null
+              ? _ijjokvv7.AdminAnalyticsSnapshot.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iyx4d063.BackupGroupDetail?>()) {
+      return (data != null ? _iyx4d063.BackupGroupDetail.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i1ag69cg.CommuteDashboardSnapshot?>()) {
+      return (data != null
+              ? _i1ag69cg.CommuteDashboardSnapshot.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_ihomujf8.RealtimeEvent?>()) {
+      return (data != null ? _ihomujf8.RealtimeEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ih5ddaqp.RecoverySnapshot?>()) {
+      return (data != null ? _ih5ddaqp.RecoverySnapshot.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_imlkyakt.RideMatchResult?>()) {
+      return (data != null ? _imlkyakt.RideMatchResult.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ihup66rl.RouteEtaInfo?>()) {
+      return (data != null ? _ihup66rl.RouteEtaInfo.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i6txeom9.SdgImpactSummary?>()) {
+      return (data != null ? _i6txeom9.SdgImpactSummary.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iwcqc3el.TrustSummary?>()) {
+      return (data != null ? _iwcqc3el.TrustSummary.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijitff34.VoiceCommandResponse?>()) {
+      return (data != null
+              ? _ijitff34.VoiceCommandResponse.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_idgohcjd.CheckInType?>()) {
+      return (data != null ? _idgohcjd.CheckInType.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iaza6csj.CommuterType?>()) {
+      return (data != null ? _iaza6csj.CommuterType.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i1dti5f1.DisputeCategory?>()) {
+      return (data != null ? _i1dti5f1.DisputeCategory.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iavlvvxg.DisputeStatus?>()) {
+      return (data != null ? _iavlvvxg.DisputeStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ibmzz28b.DisruptionType?>()) {
+      return (data != null ? _ibmzz28b.DisruptionType.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ij5x7qg1.NotificationType?>()) {
+      return (data != null ? _ij5x7qg1.NotificationType.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ibkno7wd.ParticipantStatus?>()) {
+      return (data != null ? _ibkno7wd.ParticipantStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i037ckkj.RecommendationStatus?>()) {
+      return (data != null
+              ? _i037ckkj.RecommendationStatus.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_i45q5jqa.RecoveryStatus?>()) {
+      return (data != null ? _i45q5jqa.RecoveryStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iqgezc7k.RideStatus?>()) {
+      return (data != null ? _iqgezc7k.RideStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijf49xpc.RideSureException?>()) {
+      return (data != null ? _ijf49xpc.RideSureException.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ire0sfqk.RiskLevel?>()) {
+      return (data != null ? _ire0sfqk.RiskLevel.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iez5w9yk.UserRole?>()) {
+      return (data != null ? _iez5w9yk.UserRole.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ip631wb1.VoiceIntent?>()) {
+      return (data != null ? _ip631wb1.VoiceIntent.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ismw4s6u.BackupRideRecommendation?>()) {
+      return (data != null
+              ? _ismw4s6u.BackupRideRecommendation.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_i9za5ghv.CommuteBackupGroup?>()) {
+      return (data != null ? _i9za5ghv.CommuteBackupGroup.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i4c4mnx2.CommuteBackupGroupMember?>()) {
+      return (data != null
+              ? _i4c4mnx2.CommuteBackupGroupMember.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_izjrz20n.RecoveryRequest?>()) {
+      return (data != null ? _izjrz20n.RecoveryRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i8e7u3if.RideCheckIn?>()) {
+      return (data != null ? _i8e7u3if.RideCheckIn.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_im89l4w4.RideDisruption?>()) {
+      return (data != null ? _im89l4w4.RideDisruption.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ih9970r9.RideEvent?>()) {
+      return (data != null ? _ih9970r9.RideEvent.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i1dfulij.AppNotification?>()) {
+      return (data != null ? _i1dfulij.AppNotification.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_if01wpp0.DisputeAuditEvent?>()) {
+      return (data != null ? _if01wpp0.DisputeAuditEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_itxm97em.ImpactRecord?>()) {
+      return (data != null ? _itxm97em.ImpactRecord.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ihh484pf.PredictionRecord?>()) {
+      return (data != null ? _ihh484pf.PredictionRecord.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_igneosf7.ReliabilityEvent?>()) {
+      return (data != null ? _igneosf7.ReliabilityEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_imbyn4wd.RideDispute?>()) {
+      return (data != null ? _imbyn4wd.RideDispute.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i07r0hzh.TrustScoreHistory?>()) {
+      return (data != null ? _i07r0hzh.TrustScoreHistory.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i4z6uyih.VoiceInteraction?>()) {
+      return (data != null ? _i4z6uyih.VoiceInteraction.fromJson(data) : null)
+          as T;
+    }
+    if (t == Map<String, int>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+          )
+          as T;
+    }
+    if (t == List<_i4c4mnx2.CommuteBackupGroupMember>) {
+      return (data as List)
+              .map((e) => deserialize<_i4c4mnx2.CommuteBackupGroupMember>(e))
+              .toList()
+          as T;
+    }
+    if (t == Map<int, String>) {
+      return Map.fromEntries(
+            (data as List).map(
+              (e) => MapEntry(
+                deserialize<int>(e['k']),
+                deserialize<String>(e['v']),
+              ),
+            ),
+          )
+          as T;
+    }
+    if (t == List<_ibrap2cn.Ride>) {
+      return (data as List).map((e) => deserialize<_ibrap2cn.Ride>(e)).toList()
+          as T;
+    }
+    if (t == List<_i4ufuc15.RideParticipant>) {
+      return (data as List)
+              .map((e) => deserialize<_i4ufuc15.RideParticipant>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i1dfulij.AppNotification>) {
+      return (data as List)
+              .map((e) => deserialize<_i1dfulij.AppNotification>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ismw4s6u.BackupRideRecommendation>) {
+      return (data as List)
+              .map((e) => deserialize<_ismw4s6u.BackupRideRecommendation>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i07r0hzh.TrustScoreHistory>) {
+      return (data as List)
+              .map((e) => deserialize<_i07r0hzh.TrustScoreHistory>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -88,7 +677,51 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ie6rm2qz.CommuteRoute => 'CommuteRoute',
+      _ibrap2cn.Ride => 'Ride',
+      _i4ufuc15.RideParticipant => 'RideParticipant',
+      _ixbhs9p2.UserProfile => 'UserProfile',
+      _i2am077r.Vehicle => 'Vehicle',
+      _ijjokvv7.AdminAnalyticsSnapshot => 'AdminAnalyticsSnapshot',
+      _iyx4d063.BackupGroupDetail => 'BackupGroupDetail',
+      _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
+      _ihomujf8.RealtimeEvent => 'RealtimeEvent',
+      _ih5ddaqp.RecoverySnapshot => 'RecoverySnapshot',
+      _imlkyakt.RideMatchResult => 'RideMatchResult',
+      _ihup66rl.RouteEtaInfo => 'RouteEtaInfo',
+      _i6txeom9.SdgImpactSummary => 'SdgImpactSummary',
+      _iwcqc3el.TrustSummary => 'TrustSummary',
+      _ijitff34.VoiceCommandResponse => 'VoiceCommandResponse',
+      _idgohcjd.CheckInType => 'CheckInType',
+      _iaza6csj.CommuterType => 'CommuterType',
+      _i1dti5f1.DisputeCategory => 'DisputeCategory',
+      _iavlvvxg.DisputeStatus => 'DisputeStatus',
+      _ibmzz28b.DisruptionType => 'DisruptionType',
+      _ij5x7qg1.NotificationType => 'NotificationType',
+      _ibkno7wd.ParticipantStatus => 'ParticipantStatus',
+      _i037ckkj.RecommendationStatus => 'RecommendationStatus',
+      _i45q5jqa.RecoveryStatus => 'RecoveryStatus',
+      _iqgezc7k.RideStatus => 'RideStatus',
+      _ijf49xpc.RideSureException => 'RideSureException',
+      _ire0sfqk.RiskLevel => 'RiskLevel',
+      _iez5w9yk.UserRole => 'UserRole',
+      _ip631wb1.VoiceIntent => 'VoiceIntent',
       _izw8z7ou.Greeting => 'Greeting',
+      _ismw4s6u.BackupRideRecommendation => 'BackupRideRecommendation',
+      _i9za5ghv.CommuteBackupGroup => 'CommuteBackupGroup',
+      _i4c4mnx2.CommuteBackupGroupMember => 'CommuteBackupGroupMember',
+      _izjrz20n.RecoveryRequest => 'RecoveryRequest',
+      _i8e7u3if.RideCheckIn => 'RideCheckIn',
+      _im89l4w4.RideDisruption => 'RideDisruption',
+      _ih9970r9.RideEvent => 'RideEvent',
+      _i1dfulij.AppNotification => 'AppNotification',
+      _if01wpp0.DisputeAuditEvent => 'DisputeAuditEvent',
+      _itxm97em.ImpactRecord => 'ImpactRecord',
+      _ihh484pf.PredictionRecord => 'PredictionRecord',
+      _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
+      _imbyn4wd.RideDispute => 'RideDispute',
+      _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
+      _i4z6uyih.VoiceInteraction => 'VoiceInteraction',
       _ => null,
     };
   }
@@ -103,8 +736,96 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _ie6rm2qz.CommuteRoute():
+        return 'CommuteRoute';
+      case _ibrap2cn.Ride():
+        return 'Ride';
+      case _i4ufuc15.RideParticipant():
+        return 'RideParticipant';
+      case _ixbhs9p2.UserProfile():
+        return 'UserProfile';
+      case _i2am077r.Vehicle():
+        return 'Vehicle';
+      case _ijjokvv7.AdminAnalyticsSnapshot():
+        return 'AdminAnalyticsSnapshot';
+      case _iyx4d063.BackupGroupDetail():
+        return 'BackupGroupDetail';
+      case _i1ag69cg.CommuteDashboardSnapshot():
+        return 'CommuteDashboardSnapshot';
+      case _ihomujf8.RealtimeEvent():
+        return 'RealtimeEvent';
+      case _ih5ddaqp.RecoverySnapshot():
+        return 'RecoverySnapshot';
+      case _imlkyakt.RideMatchResult():
+        return 'RideMatchResult';
+      case _ihup66rl.RouteEtaInfo():
+        return 'RouteEtaInfo';
+      case _i6txeom9.SdgImpactSummary():
+        return 'SdgImpactSummary';
+      case _iwcqc3el.TrustSummary():
+        return 'TrustSummary';
+      case _ijitff34.VoiceCommandResponse():
+        return 'VoiceCommandResponse';
+      case _idgohcjd.CheckInType():
+        return 'CheckInType';
+      case _iaza6csj.CommuterType():
+        return 'CommuterType';
+      case _i1dti5f1.DisputeCategory():
+        return 'DisputeCategory';
+      case _iavlvvxg.DisputeStatus():
+        return 'DisputeStatus';
+      case _ibmzz28b.DisruptionType():
+        return 'DisruptionType';
+      case _ij5x7qg1.NotificationType():
+        return 'NotificationType';
+      case _ibkno7wd.ParticipantStatus():
+        return 'ParticipantStatus';
+      case _i037ckkj.RecommendationStatus():
+        return 'RecommendationStatus';
+      case _i45q5jqa.RecoveryStatus():
+        return 'RecoveryStatus';
+      case _iqgezc7k.RideStatus():
+        return 'RideStatus';
+      case _ijf49xpc.RideSureException():
+        return 'RideSureException';
+      case _ire0sfqk.RiskLevel():
+        return 'RiskLevel';
+      case _iez5w9yk.UserRole():
+        return 'UserRole';
+      case _ip631wb1.VoiceIntent():
+        return 'VoiceIntent';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ismw4s6u.BackupRideRecommendation():
+        return 'BackupRideRecommendation';
+      case _i9za5ghv.CommuteBackupGroup():
+        return 'CommuteBackupGroup';
+      case _i4c4mnx2.CommuteBackupGroupMember():
+        return 'CommuteBackupGroupMember';
+      case _izjrz20n.RecoveryRequest():
+        return 'RecoveryRequest';
+      case _i8e7u3if.RideCheckIn():
+        return 'RideCheckIn';
+      case _im89l4w4.RideDisruption():
+        return 'RideDisruption';
+      case _ih9970r9.RideEvent():
+        return 'RideEvent';
+      case _i1dfulij.AppNotification():
+        return 'AppNotification';
+      case _if01wpp0.DisputeAuditEvent():
+        return 'DisputeAuditEvent';
+      case _itxm97em.ImpactRecord():
+        return 'ImpactRecord';
+      case _ihh484pf.PredictionRecord():
+        return 'PredictionRecord';
+      case _igneosf7.ReliabilityEvent():
+        return 'ReliabilityEvent';
+      case _imbyn4wd.RideDispute():
+        return 'RideDispute';
+      case _i07r0hzh.TrustScoreHistory():
+        return 'TrustScoreHistory';
+      case _i4z6uyih.VoiceInteraction():
+        return 'VoiceInteraction';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -127,8 +848,140 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'CommuteRoute') {
+      return deserialize<_ie6rm2qz.CommuteRoute>(data['data']);
+    }
+    if (dataClassName == 'Ride') {
+      return deserialize<_ibrap2cn.Ride>(data['data']);
+    }
+    if (dataClassName == 'RideParticipant') {
+      return deserialize<_i4ufuc15.RideParticipant>(data['data']);
+    }
+    if (dataClassName == 'UserProfile') {
+      return deserialize<_ixbhs9p2.UserProfile>(data['data']);
+    }
+    if (dataClassName == 'Vehicle') {
+      return deserialize<_i2am077r.Vehicle>(data['data']);
+    }
+    if (dataClassName == 'AdminAnalyticsSnapshot') {
+      return deserialize<_ijjokvv7.AdminAnalyticsSnapshot>(data['data']);
+    }
+    if (dataClassName == 'BackupGroupDetail') {
+      return deserialize<_iyx4d063.BackupGroupDetail>(data['data']);
+    }
+    if (dataClassName == 'CommuteDashboardSnapshot') {
+      return deserialize<_i1ag69cg.CommuteDashboardSnapshot>(data['data']);
+    }
+    if (dataClassName == 'RealtimeEvent') {
+      return deserialize<_ihomujf8.RealtimeEvent>(data['data']);
+    }
+    if (dataClassName == 'RecoverySnapshot') {
+      return deserialize<_ih5ddaqp.RecoverySnapshot>(data['data']);
+    }
+    if (dataClassName == 'RideMatchResult') {
+      return deserialize<_imlkyakt.RideMatchResult>(data['data']);
+    }
+    if (dataClassName == 'RouteEtaInfo') {
+      return deserialize<_ihup66rl.RouteEtaInfo>(data['data']);
+    }
+    if (dataClassName == 'SdgImpactSummary') {
+      return deserialize<_i6txeom9.SdgImpactSummary>(data['data']);
+    }
+    if (dataClassName == 'TrustSummary') {
+      return deserialize<_iwcqc3el.TrustSummary>(data['data']);
+    }
+    if (dataClassName == 'VoiceCommandResponse') {
+      return deserialize<_ijitff34.VoiceCommandResponse>(data['data']);
+    }
+    if (dataClassName == 'CheckInType') {
+      return deserialize<_idgohcjd.CheckInType>(data['data']);
+    }
+    if (dataClassName == 'CommuterType') {
+      return deserialize<_iaza6csj.CommuterType>(data['data']);
+    }
+    if (dataClassName == 'DisputeCategory') {
+      return deserialize<_i1dti5f1.DisputeCategory>(data['data']);
+    }
+    if (dataClassName == 'DisputeStatus') {
+      return deserialize<_iavlvvxg.DisputeStatus>(data['data']);
+    }
+    if (dataClassName == 'DisruptionType') {
+      return deserialize<_ibmzz28b.DisruptionType>(data['data']);
+    }
+    if (dataClassName == 'NotificationType') {
+      return deserialize<_ij5x7qg1.NotificationType>(data['data']);
+    }
+    if (dataClassName == 'ParticipantStatus') {
+      return deserialize<_ibkno7wd.ParticipantStatus>(data['data']);
+    }
+    if (dataClassName == 'RecommendationStatus') {
+      return deserialize<_i037ckkj.RecommendationStatus>(data['data']);
+    }
+    if (dataClassName == 'RecoveryStatus') {
+      return deserialize<_i45q5jqa.RecoveryStatus>(data['data']);
+    }
+    if (dataClassName == 'RideStatus') {
+      return deserialize<_iqgezc7k.RideStatus>(data['data']);
+    }
+    if (dataClassName == 'RideSureException') {
+      return deserialize<_ijf49xpc.RideSureException>(data['data']);
+    }
+    if (dataClassName == 'RiskLevel') {
+      return deserialize<_ire0sfqk.RiskLevel>(data['data']);
+    }
+    if (dataClassName == 'UserRole') {
+      return deserialize<_iez5w9yk.UserRole>(data['data']);
+    }
+    if (dataClassName == 'VoiceIntent') {
+      return deserialize<_ip631wb1.VoiceIntent>(data['data']);
+    }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'BackupRideRecommendation') {
+      return deserialize<_ismw4s6u.BackupRideRecommendation>(data['data']);
+    }
+    if (dataClassName == 'CommuteBackupGroup') {
+      return deserialize<_i9za5ghv.CommuteBackupGroup>(data['data']);
+    }
+    if (dataClassName == 'CommuteBackupGroupMember') {
+      return deserialize<_i4c4mnx2.CommuteBackupGroupMember>(data['data']);
+    }
+    if (dataClassName == 'RecoveryRequest') {
+      return deserialize<_izjrz20n.RecoveryRequest>(data['data']);
+    }
+    if (dataClassName == 'RideCheckIn') {
+      return deserialize<_i8e7u3if.RideCheckIn>(data['data']);
+    }
+    if (dataClassName == 'RideDisruption') {
+      return deserialize<_im89l4w4.RideDisruption>(data['data']);
+    }
+    if (dataClassName == 'RideEvent') {
+      return deserialize<_ih9970r9.RideEvent>(data['data']);
+    }
+    if (dataClassName == 'AppNotification') {
+      return deserialize<_i1dfulij.AppNotification>(data['data']);
+    }
+    if (dataClassName == 'DisputeAuditEvent') {
+      return deserialize<_if01wpp0.DisputeAuditEvent>(data['data']);
+    }
+    if (dataClassName == 'ImpactRecord') {
+      return deserialize<_itxm97em.ImpactRecord>(data['data']);
+    }
+    if (dataClassName == 'PredictionRecord') {
+      return deserialize<_ihh484pf.PredictionRecord>(data['data']);
+    }
+    if (dataClassName == 'ReliabilityEvent') {
+      return deserialize<_igneosf7.ReliabilityEvent>(data['data']);
+    }
+    if (dataClassName == 'RideDispute') {
+      return deserialize<_imbyn4wd.RideDispute>(data['data']);
+    }
+    if (dataClassName == 'TrustScoreHistory') {
+      return deserialize<_i07r0hzh.TrustScoreHistory>(data['data']);
+    }
+    if (dataClassName == 'VoiceInteraction') {
+      return deserialize<_i4z6uyih.VoiceInteraction>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

@@ -1,0 +1,13 @@
+class: CommuteDashboardSnapshot
+fields:
+  profile: UserProfile
+  upcomingDriverRides: List<Ride>
+  upcomingPassengerParticipations: List<RideParticipant>
+  activeRecovery: RecoverySnapshot?
+  recentNotifications: List<AppNotification>
+  trustScore: double
+  riskLevel: RiskLevel
+  carbonAvoidedKg: double
+  primaryGroup: CommuteBackupGroup?
+  backupGroup: CommuteBackupGroup?
+  unreadNotificationsCount: int

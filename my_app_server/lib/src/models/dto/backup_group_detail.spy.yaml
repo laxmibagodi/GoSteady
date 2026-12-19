@@ -1,0 +1,6 @@
+class: BackupGroupDetail
+fields:
+  group: CommuteBackupGroup
+  members: List<CommuteBackupGroupMember>
+  memberNames: Map<int, String>
+  compatibleRides: List<Ride>

@@ -1,0 +1,12 @@
+class: RouteEtaInfo
+fields:
+  rideId: int
+  distanceKm: double
+  estimatedMinutes: int
+  delayMinutes: int
+  estimatedArrivalTime: DateTime
+  isDelayed: bool
+  severity: String
+  providerName: String
+  isEstimated: bool
+  message: String
