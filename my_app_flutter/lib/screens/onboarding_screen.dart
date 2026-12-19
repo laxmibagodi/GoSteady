@@ -291,7 +291,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     return Scaffold(
-      appBar: AppBar(title: const Text('Complete Commuter Profile')),
+      appBar: AppBar(
+        title: const Text('Complete Commuter Profile'),
+        actions: [
+          TextButton(
+            onPressed: c.signOut,
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
