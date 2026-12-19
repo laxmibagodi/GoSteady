@@ -1,10 +1,16 @@
-# RideSure — Never Get Stranded. Commute Together.
+# GoSteady — *No more last-minute breakups with your commute.*
 
 An AI-powered daily commuting reliability, **Zero-Stranding recovery**, and sustainable shared mobility platform built with **Flutter**, **Serverpod 4.2.0**, and **PostgreSQL**, aligned with **UN SDG 11** (Targets 11.2 & 11.6).
 
+## Branding & Launch Experience
+
+- **Official Logo**: `my_app_flutter/assets/images/gosteady_logo.jpg` (preserved verbatim with original colors, wordmark, and tagline).
+- **Intro Video**: `my_app_flutter/assets/videos/gosteady_intro.mp4` integrated via `video_player` in `IntroSplashScreen` with muted autoplay for Web compatibility, Mute/Unmute toggle, **Skip** button, graceful fallback, and smooth transition into the GoSteady logo reveal → Onboarding / Home.
+- Replay anytime from the top-right account menu (**Replay Intro Video**).
+
 ## Architecture Overview
 
-Built as a modular monolithic Serverpod 4.2.0 application following the approved Eraser architecture diagram:
+Built as a modular monolithic Serverpod 4.2.0 application (preserving the complete RideSure technical architecture):
 
 - **API & Streaming Layer**: Typed RPC endpoints (`ridesure_auth`, `ride`, `recovery`, `rescue_network`, `eta`, `trust`, `dispute`, `notification`, `voice`, `analytics`, `admin`, `demo`) plus authenticated `Stream<RealtimeEvent>` via `session.messages`.
 - **Auth & RBAC Guard**: Serverpod Auth Core + `UserProfile` bound to `authUserId`, with strict server-side role & ownership enforcement (`AuthGuard`).
@@ -18,12 +24,10 @@ Built as a modular monolithic Serverpod 4.2.0 application following the approved
   - `EmergencyService` (M7) — breakdowns, SOS, admin alerts, automatic TrustScore penalty waivers.
   - `DisputeService` (M8) — filing, evidence metadata, appeals, admin review & immutable audit trail.
   - `NotificationService` — persisted deduplicated alerts + push gateway + real-time stream broadcast.
-  - `SdgAnalyticsService` — transparent VKT & CO2 estimate accounting for driver detours.
+  - `SdgAnalyticsService` — transparent VKT & CO₂ estimate accounting for driver detours.
   - `VoiceAssistantService` — authenticated intent routing with explicit confirmation for critical actions.
 
 ## External Integrations & Honesty Notice
-
-All external providers sit behind replaceable interfaces under `my_app_server/lib/src/adapters/`:
 
 | Interface | Current Provider | Status |
 |---|---|---|
@@ -34,7 +38,7 @@ All external providers sit behind replaceable interfaces under `my_app_server/li
 
 ## Development Demo Accounts (Dev/Test Only)
 
-Sign-in via **Quick Demo Sign-In** in the app (blocked automatically in `production` run mode):
+Sign in via **Quick Demo Sign-In** (blocked automatically in `production` run mode):
 
 | Role | Name | Email |
 |---|---|---|
@@ -44,17 +48,12 @@ Sign-in via **Quick Demo Sign-In** in the app (blocked automatically in `product
 
 ## Hackathon Demo Scenario
 
-1. Open **Serverpod App Studio** (or start the server with `serverpod start --no-docker` against native PostgreSQL).
-2. Sign in as **Passenger (Aarav)** or **Driver (Priya)** via Quick Demo Sign-In.
-3. On **Home** (or **Recovery**), tap **Driver Cancels** to disrupt **Morning College Express** (3 confirmed passengers).
-4. Watch the **Zero-Stranding Engine** generate ranked backup options and notify all 3 passengers in real time.
-5. Switch to **Passenger (Aarav)** → **Recovery** → tap **Accept** on a ranked option to reserve the replacement seat atomically.
-6. Switch to **Admin (Rohan)** → **Admin & SDG 11** to inspect live recovery metrics, dispute queue, and estimated CO2 avoided.
-7. Try **Voice AI** with prompts like *"My driver cancelled. Find another ride."* or *"What's my TrustScore?"* or *"Report a vehicle breakdown."* (confirmation required).
-
-## Key Tests
-
-- Unit tests: `my_app_server/test/unit/ridesure_adapters_test.dart`
-- Integration tests: `my_app_server/test/integration/ridesure_flow_test.dart`
-- Concurrency tests: `my_app_server/test/integration/ridesure_concurrency_test.dart`
-- Flutter tests: `my_app_flutter/test/widget_test.dart`
+1. Watch the **GoSteady intro video** → logo reveal (or tap **Skip**).
+2. Sign in via **Quick Demo Sign-In** as **Driver (Priya)** or **Passenger (Aarav)**.
+3. On **Home** or **Recovery**, tap **Driver Cancels** (or **Breakdown**) to disrupt **Morning College Express** (3 confirmed passengers).
+4. Watch the **Zero-Stranding Engine** rank compatible backup options and notify all 3 passengers live.
+5. Switch to **Passenger (Aarav)** → **Recovery** → tap **Accept** to reserve the replacement seat atomically.
+6. Tap **Details** on any ride to view **Smart ETA**, participants, and check-in timeline.
+7. Open **Ride History** or **Rescue Network** (including **New Group**) from the top bar.
+8. Switch to **Admin (Rohan)** → **Admin & SDG 11** to view live recovery metrics, disputes, and estimated CO₂ avoided.
+9. Open **Voice AI** to test commands (`gnani-dev-fallback` mode).

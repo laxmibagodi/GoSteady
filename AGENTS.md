@@ -76,7 +76,9 @@ The app is launched from `my_app_flutter/lib/driver.dart`, which starts the Flut
 
 ## About the app
 
-This is **RideSure** (*"Never Get Stranded. Commute Together."*), an AI-powered daily commuting reliability, Zero-Stranding recovery, and sustainable shared mobility platform built with Flutter, Serverpod 4.2.0, and PostgreSQL (`my_app_flutter`, `my_app_server`, and `my_app_client`).
+This is **GoSteady** (*"No more last-minute breakups with your commute."*), formerly RideSure — an AI-powered daily commuting reliability, Zero-Stranding recovery, and sustainable shared mobility platform built with Flutter, Serverpod 4.2.0, and PostgreSQL (`my_app_flutter`, `my_app_server`, and `my_app_client`).
+
+- Official branding assets: `my_app_flutter/assets/images/gosteady_logo.jpg` and intro video `my_app_flutter/assets/videos/gosteady_intro.mp4` (`IntroSplashScreen` with Skip & Mute/Unmute -> logo reveal -> Onboarding/Home).
 
 - Backend services under `my_app_server/lib/src/services/` implement the Eraser architecture diagram modules (`RideLifecycleService`, `ZeroStrandingEngine`, `RescueNetworkService`, `SmartEtaService`, `TrustScoreService`, `PredictiveIntelligenceService`, `EmergencyService`, `DisputeService`, `NotificationService`, `SdgAnalyticsService`, `VoiceAssistantService`, and `SeedService`).
 - External providers sit behind replaceable adapters in `my_app_server/lib/src/adapters/` (`IGnaniVoiceProvider` running `gnani-dev-fallback`, `IRoutingProvider`, `INotificationGateway`, `IRiskPredictor`).
