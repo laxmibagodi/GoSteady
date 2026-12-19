@@ -40,7 +40,7 @@ class HomeScreen extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: controller.loadAll,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
         children: [
           // Header greeting & live stream status
           Row(

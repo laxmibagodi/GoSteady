@@ -49,15 +49,20 @@ class RideSureController extends ChangeNotifier {
     await _ensureDemoSeededQuietly();
     if (isAuthenticated) {
       await loadAll();
-      _connectEventStream();
+      if (profile != null) {
+        _connectEventStream();
+      }
     }
   }
 
   void _onAuthChanged() {
     if (_disposed) return;
     if (isAuthenticated) {
-      loadAll();
-      _connectEventStream();
+      loadAll().then((_) {
+        if (!_disposed && isAuthenticated && profile != null) {
+          _connectEventStream();
+        }
+      });
     } else {
       _disconnectEventStream();
       profile = null;
