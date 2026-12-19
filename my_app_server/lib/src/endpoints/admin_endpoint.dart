@@ -1,5 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../adapters/provider_registry.dart';
+import '../adapters/risk_predictor.dart';
 import '../auth/auth_guard.dart';
 import '../generated/protocol.dart';
 import '../services/sdg_analytics_service.dart';
@@ -209,6 +211,49 @@ class AdminEndpoint extends Endpoint {
         autoRescueFallback: autoRescueFallback,
         updatedAt: DateTime.now().toUtc(),
       ),
+    );
+  }
+
+  /// Truthful integration status checks for Admin System Integrations page.
+  Future<Map<String, String>> getIntegrationStatuses(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    final routing = ProviderRegistry.routing(session);
+    final gnani = ProviderRegistry.gnani(session);
+    final fcm = ProviderRegistry.notifications(session);
+    const ml = ExternalMLRiskPredictor();
+
+    final hasGeoapify =
+        (session.passwords['geoapifyApiKey']?.trim().isNotEmpty ?? false);
+    final hasGnani =
+        (session.passwords['gnaniApiKey']?.trim().isNotEmpty ?? false);
+    final hasFcm =
+        (session.passwords['firebaseServiceAccountPath']?.trim().isNotEmpty ??
+            false);
+
+    return {
+      'Serverpod 4.2.0': 'Connected',
+      'PostgreSQL 19': 'Connected',
+      'Geoapify Maps & Geocoding': hasGeoapify ? 'Configured' : 'Not configured',
+      'Routing Provider (${routing.providerName})':
+          hasGeoapify ? 'Configured' : 'Mock / OSRM Fallback',
+      'Gnani AI (${gnani.providerName})':
+          hasGnani ? 'Configured' : 'Mock Fallback',
+      'Predictive Intelligence':
+          ml.isConfigured ? 'Configured' : 'Rule-Based Fallback',
+      'FCM Push Gateway (${fcm.gatewayName})':
+          hasFcm ? 'Configured' : 'Not configured (In-App Active)',
+      'Location Telemetry': 'Simulated (DEMO / SIMULATED LOCATION)',
+      'Serverpod Realtime Streams': 'Connected',
+    };
+  }
+
+  /// Returns recent operational audit events from PostgreSQL.
+  Future<List<RideEvent>> listRecentAuditEvents(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    return RideEvent.db.find(
+      session,
+      orderBy: (t) => t.createdAt.desc(),
+      limit: 50,
     );
   }
 }

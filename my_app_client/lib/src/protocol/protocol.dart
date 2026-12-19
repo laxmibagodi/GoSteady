@@ -30,6 +30,8 @@ import 'package:my_app_client/src/protocol/recovery/commute_backup_group.dart'
     as _irql5sxo;
 import 'package:my_app_client/src/protocol/recovery/ride_check_in.dart'
     as _ietj0pl4;
+import 'package:my_app_client/src/protocol/recovery/ride_event.dart'
+    as _ioqmkobz;
 import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
@@ -299,6 +301,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i6sal1n5.RideDispute>>,
           _isc.getType<List<_ichjgldn.Ride>>,
           _isc.getType<Map<String, String>>,
+          _isc.getType<List<_ioqmkobz.RideEvent>>,
           _isc.getType<List<_idub65m3.DisputeAuditEvent>>,
           _isc.getType<List<_i2ma9t6l.PlaceSuggestion>>,
           _isc.getType<List<_id5x0ms6.AppNotification>>,
@@ -887,6 +890,12 @@ class Protocol extends _isc.SerializationManager
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
           )
+          as T;
+    }
+    if (t == List<_ioqmkobz.RideEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_ioqmkobz.RideEvent>(e))
+              .toList()
           as T;
     }
     if (t == List<_idub65m3.DisputeAuditEvent>) {

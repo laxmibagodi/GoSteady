@@ -70,6 +70,8 @@ import 'package:my_app_client/src/protocol/recovery/commute_backup_group.dart'
     as _irql5sxo;
 import 'package:my_app_client/src/protocol/recovery/ride_check_in.dart'
     as _ietj0pl4;
+import 'package:my_app_client/src/protocol/recovery/ride_event.dart'
+    as _ioqmkobz;
 import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
@@ -505,6 +507,22 @@ class EndpointAdmin extends _isc.EndpointRef {
       'autoRescueFallback': autoRescueFallback,
     },
   );
+
+  /// Truthful integration status checks for Admin System Integrations page.
+  _ida.Future<Map<String, String>> getIntegrationStatuses() =>
+      caller.callServerEndpoint<Map<String, String>>(
+        'admin',
+        'getIntegrationStatuses',
+        {},
+      );
+
+  /// Returns recent operational audit events from PostgreSQL.
+  _ida.Future<List<_ioqmkobz.RideEvent>> listRecentAuditEvents() =>
+      caller.callServerEndpoint<List<_ioqmkobz.RideEvent>>(
+        'admin',
+        'listRecentAuditEvents',
+        {},
+      );
 }
 
 /// SDG 11 Sustainable Mobility Analytics endpoint (Targets 11.2 & 11.6).

@@ -22,6 +22,8 @@ admin:
   - setUserStatus:
   - getSystemConfig:
   - updateSystemConfig:
+  - getIntegrationStatuses:
+  - listRecentAuditEvents:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
