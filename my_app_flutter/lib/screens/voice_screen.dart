@@ -2,7 +2,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';

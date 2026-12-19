@@ -127,6 +127,7 @@ class RideSureController extends ChangeNotifier {
         maxDetourKm: maxDetourKm,
         emergencyContactName: emergencyContactName,
         emergencyContactPhone: emergencyContactPhone,
+        notificationsEnabled: true,
       );
       await loadAll();
     });
@@ -259,6 +260,7 @@ class RideSureController extends ChangeNotifier {
         dropLabel: profile?.destinationLabel ?? ride.destinationLabel,
         dropLat: profile?.destinationLat ?? ride.destinationLat,
         dropLng: profile?.destinationLng ?? ride.destinationLng,
+        autoConfirm: true,
       );
       await loadAll();
       ok = true;
@@ -427,6 +429,7 @@ class RideSureController extends ChangeNotifier {
     await _run(() async {
       response = await client.voice.sendCommand(
         transcript: transcript,
+        locale: 'en-IN',
         confirmed: confirmed,
       );
       lastVoiceResponse = response;

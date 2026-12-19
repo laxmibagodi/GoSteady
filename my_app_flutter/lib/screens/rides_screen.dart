@@ -343,16 +343,15 @@ class _RidesScreenState extends State<RidesScreen> {
                                 CheckInType.pickupArrived,
                                 note: 'Arrived at pickup point',
                               );
-                              if (context.mounted) {
-                                showRideSureToast(
-                                  context,
-                                  ok
-                                      ? 'Check-in recorded (+1.0 TrustScore)!'
-                                      : (c.errorMessage ?? 'Check-in failed.'),
-                                  isSuccess: ok,
-                                  isError: !ok,
-                                );
-                              }
+                              if (!mounted) return;
+                              showRideSureToast(
+                                context,
+                                ok
+                                    ? 'Check-in recorded (+1.0 TrustScore)!'
+                                    : (c.errorMessage ?? 'Check-in failed.'),
+                                isSuccess: ok,
+                                isError: !ok,
+                              );
                             },
                             icon: const Icon(Icons.location_on_rounded, size: 15),
                             label: const Text('Check-in'),
@@ -360,9 +359,8 @@ class _RidesScreenState extends State<RidesScreen> {
                           OutlinedButton.icon(
                             onPressed: () async {
                               final info = await c.reportDelay(r.id!, 15);
-                              if (context.mounted && info != null) {
-                                showRideSureToast(context, info.message);
-                              }
+                              if (!mounted || info == null) return;
+                              showRideSureToast(context, info.message);
                             },
                             icon: const Icon(Icons.schedule_rounded, size: 15),
                             label: const Text('+15m Delay'),
@@ -373,16 +371,15 @@ class _RidesScreenState extends State<RidesScreen> {
                             ),
                             onPressed: () async {
                               final ok = await c.completeRide(r.id!);
-                              if (context.mounted) {
-                                showRideSureToast(
-                                  context,
-                                  ok
-                                      ? 'Ride completed & SDG 11 impact logged!'
-                                      : (c.errorMessage ?? 'Failed to complete.'),
-                                  isSuccess: ok,
-                                  isError: !ok,
-                                );
-                              }
+                              if (!mounted) return;
+                              showRideSureToast(
+                                context,
+                                ok
+                                    ? 'Ride completed & SDG 11 impact logged!'
+                                    : (c.errorMessage ?? 'Failed to complete.'),
+                                isSuccess: ok,
+                                isError: !ok,
+                              );
                             },
                             icon: const Icon(Icons.check_rounded, size: 15),
                             label: const Text('Complete'),
@@ -396,13 +393,12 @@ class _RidesScreenState extends State<RidesScreen> {
                                 r.id!,
                                 'Cancelled by driver from My Rides',
                               );
-                              if (context.mounted && snap != null) {
-                                showRideSureToast(
-                                  context,
-                                  'Ride cancelled — Zero-Stranding Recovery started!',
-                                );
-                                widget.onJumpToRecovery();
-                              }
+                              if (!mounted || snap == null) return;
+                              showRideSureToast(
+                                context,
+                                'Ride cancelled — Zero-Stranding Recovery started!',
+                              );
+                              widget.onJumpToRecovery();
                             },
                             icon: const Icon(Icons.cancel_rounded, size: 15),
                             label: const Text('Cancel'),
@@ -474,13 +470,12 @@ class _RidesScreenState extends State<RidesScreen> {
                               CheckInType.passengerConfirmed,
                               note: 'Passenger ready at pickup',
                             );
-                            if (context.mounted) {
-                              showRideSureToast(
-                                context,
-                                ok ? 'Passenger check-in confirmed!' : 'Failed',
-                                isSuccess: ok,
-                              );
-                            }
+                            if (!mounted) return;
+                            showRideSureToast(
+                              context,
+                              ok ? 'Passenger check-in confirmed!' : 'Failed',
+                              isSuccess: ok,
+                            );
                           },
                           child: const Text('Check-in'),
                         ),
