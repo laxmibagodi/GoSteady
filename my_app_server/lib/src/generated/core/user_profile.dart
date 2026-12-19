@@ -39,6 +39,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    this.returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    this.suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -48,6 +57,13 @@ abstract class UserProfile
        notificationsEnabled = notificationsEnabled ?? true,
        trustScore = trustScore ?? 80.0,
        completedRidesCount = completedRidesCount ?? 0,
+       isVerified = isVerified ?? true,
+       reliabilityPoints = reliabilityPoints ?? 120,
+       rewardPoints = rewardPoints ?? 100,
+       tierBadge = tierBadge ?? 'Reliable',
+       operatingDays = operatingDays ?? 'MON,TUE,WED,THU,FRI',
+       locationSharingConsent = locationSharingConsent ?? true,
+       accountStatus = accountStatus ?? 'active',
        isDemoAccount = isDemoAccount ?? false,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
@@ -74,6 +90,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -117,6 +142,22 @@ abstract class UserProfile
             ),
       trustScore: (jsonSerialization['trustScore'] as num?)?.toDouble(),
       completedRidesCount: jsonSerialization['completedRidesCount'] as int?,
+      isVerified: jsonSerialization['isVerified'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isVerified']),
+      reliabilityPoints: jsonSerialization['reliabilityPoints'] as int?,
+      rewardPoints: jsonSerialization['rewardPoints'] as int?,
+      tierBadge: jsonSerialization['tierBadge'] as String?,
+      returnTime: jsonSerialization['returnTime'] as String?,
+      operatingDays: jsonSerialization['operatingDays'] as String?,
+      locationSharingConsent:
+          jsonSerialization['locationSharingConsent'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['locationSharingConsent'],
+            ),
+      accountStatus: jsonSerialization['accountStatus'] as String?,
+      suspensionReason: jsonSerialization['suspensionReason'] as String?,
       isDemoAccount: jsonSerialization['isDemoAccount'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isDemoAccount']),
@@ -176,6 +217,24 @@ abstract class UserProfile
 
   int completedRidesCount;
 
+  bool isVerified;
+
+  int reliabilityPoints;
+
+  int rewardPoints;
+
+  String tierBadge;
+
+  String? returnTime;
+
+  String operatingDays;
+
+  bool locationSharingConsent;
+
+  String accountStatus;
+
+  String? suspensionReason;
+
   bool isDemoAccount;
 
   DateTime createdAt;
@@ -210,6 +269,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -242,6 +310,15 @@ abstract class UserProfile
       'notificationsEnabled': notificationsEnabled,
       'trustScore': trustScore,
       'completedRidesCount': completedRidesCount,
+      'isVerified': isVerified,
+      'reliabilityPoints': reliabilityPoints,
+      'rewardPoints': rewardPoints,
+      'tierBadge': tierBadge,
+      if (returnTime != null) 'returnTime': returnTime,
+      'operatingDays': operatingDays,
+      'locationSharingConsent': locationSharingConsent,
+      'accountStatus': accountStatus,
+      if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -276,6 +353,15 @@ abstract class UserProfile
       'notificationsEnabled': notificationsEnabled,
       'trustScore': trustScore,
       'completedRidesCount': completedRidesCount,
+      'isVerified': isVerified,
+      'reliabilityPoints': reliabilityPoints,
+      'rewardPoints': rewardPoints,
+      'tierBadge': tierBadge,
+      if (returnTime != null) 'returnTime': returnTime,
+      'operatingDays': operatingDays,
+      'locationSharingConsent': locationSharingConsent,
+      'accountStatus': accountStatus,
+      if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -335,6 +421,15 @@ class _UserProfileImpl extends UserProfile {
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -360,6 +455,15 @@ class _UserProfileImpl extends UserProfile {
          notificationsEnabled: notificationsEnabled,
          trustScore: trustScore,
          completedRidesCount: completedRidesCount,
+         isVerified: isVerified,
+         reliabilityPoints: reliabilityPoints,
+         rewardPoints: rewardPoints,
+         tierBadge: tierBadge,
+         returnTime: returnTime,
+         operatingDays: operatingDays,
+         locationSharingConsent: locationSharingConsent,
+         accountStatus: accountStatus,
+         suspensionReason: suspensionReason,
          isDemoAccount: isDemoAccount,
          createdAt: createdAt,
          updatedAt: updatedAt,
@@ -391,6 +495,15 @@ class _UserProfileImpl extends UserProfile {
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    Object? returnTime = _Undefined,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    Object? suspensionReason = _Undefined,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -429,6 +542,18 @@ class _UserProfileImpl extends UserProfile {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       trustScore: trustScore ?? this.trustScore,
       completedRidesCount: completedRidesCount ?? this.completedRidesCount,
+      isVerified: isVerified ?? this.isVerified,
+      reliabilityPoints: reliabilityPoints ?? this.reliabilityPoints,
+      rewardPoints: rewardPoints ?? this.rewardPoints,
+      tierBadge: tierBadge ?? this.tierBadge,
+      returnTime: returnTime is String? ? returnTime : this.returnTime,
+      operatingDays: operatingDays ?? this.operatingDays,
+      locationSharingConsent:
+          locationSharingConsent ?? this.locationSharingConsent,
+      accountStatus: accountStatus ?? this.accountStatus,
+      suspensionReason: suspensionReason is String?
+          ? suspensionReason
+          : this.suspensionReason,
       isDemoAccount: isDemoAccount ?? this.isDemoAccount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -553,6 +678,55 @@ class UserProfileUpdateTable extends _is.UpdateTable<UserProfileTable> {
     value,
   );
 
+  _is.ColumnValue<bool, bool> isVerified(bool value) => _is.ColumnValue(
+    table.isVerified,
+    value,
+  );
+
+  _is.ColumnValue<int, int> reliabilityPoints(int value) => _is.ColumnValue(
+    table.reliabilityPoints,
+    value,
+  );
+
+  _is.ColumnValue<int, int> rewardPoints(int value) => _is.ColumnValue(
+    table.rewardPoints,
+    value,
+  );
+
+  _is.ColumnValue<String, String> tierBadge(String value) => _is.ColumnValue(
+    table.tierBadge,
+    value,
+  );
+
+  _is.ColumnValue<String, String> returnTime(String? value) => _is.ColumnValue(
+    table.returnTime,
+    value,
+  );
+
+  _is.ColumnValue<String, String> operatingDays(String value) =>
+      _is.ColumnValue(
+        table.operatingDays,
+        value,
+      );
+
+  _is.ColumnValue<bool, bool> locationSharingConsent(bool value) =>
+      _is.ColumnValue(
+        table.locationSharingConsent,
+        value,
+      );
+
+  _is.ColumnValue<String, String> accountStatus(String value) =>
+      _is.ColumnValue(
+        table.accountStatus,
+        value,
+      );
+
+  _is.ColumnValue<String, String> suspensionReason(String? value) =>
+      _is.ColumnValue(
+        table.suspensionReason,
+        value,
+      );
+
   _is.ColumnValue<bool, bool> isDemoAccount(bool value) => _is.ColumnValue(
     table.isDemoAccount,
     value,
@@ -662,6 +836,49 @@ class UserProfileTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    isVerified = _is.ColumnBool(
+      'isVerified',
+      this,
+      hasDefault: true,
+    );
+    reliabilityPoints = _is.ColumnInt(
+      'reliabilityPoints',
+      this,
+      hasDefault: true,
+    );
+    rewardPoints = _is.ColumnInt(
+      'rewardPoints',
+      this,
+      hasDefault: true,
+    );
+    tierBadge = _is.ColumnString(
+      'tierBadge',
+      this,
+      hasDefault: true,
+    );
+    returnTime = _is.ColumnString(
+      'returnTime',
+      this,
+    );
+    operatingDays = _is.ColumnString(
+      'operatingDays',
+      this,
+      hasDefault: true,
+    );
+    locationSharingConsent = _is.ColumnBool(
+      'locationSharingConsent',
+      this,
+      hasDefault: true,
+    );
+    accountStatus = _is.ColumnString(
+      'accountStatus',
+      this,
+      hasDefault: true,
+    );
+    suspensionReason = _is.ColumnString(
+      'suspensionReason',
+      this,
+    );
     isDemoAccount = _is.ColumnBool(
       'isDemoAccount',
       this,
@@ -721,6 +938,24 @@ class UserProfileTable extends _is.Table<int?> {
 
   late final _is.ColumnInt completedRidesCount;
 
+  late final _is.ColumnBool isVerified;
+
+  late final _is.ColumnInt reliabilityPoints;
+
+  late final _is.ColumnInt rewardPoints;
+
+  late final _is.ColumnString tierBadge;
+
+  late final _is.ColumnString returnTime;
+
+  late final _is.ColumnString operatingDays;
+
+  late final _is.ColumnBool locationSharingConsent;
+
+  late final _is.ColumnString accountStatus;
+
+  late final _is.ColumnString suspensionReason;
+
   late final _is.ColumnBool isDemoAccount;
 
   late final _is.ColumnDateTime createdAt;
@@ -750,6 +985,15 @@ class UserProfileTable extends _is.Table<int?> {
     notificationsEnabled,
     trustScore,
     completedRidesCount,
+    isVerified,
+    reliabilityPoints,
+    rewardPoints,
+    tierBadge,
+    returnTime,
+    operatingDays,
+    locationSharingConsent,
+    accountStatus,
+    suspensionReason,
     isDemoAccount,
     createdAt,
     updatedAt,

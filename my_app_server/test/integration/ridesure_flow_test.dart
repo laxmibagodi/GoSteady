@@ -143,7 +143,10 @@ void main() {
         confirmed: false,
       );
       expect(trustReply.intent, VoiceIntent.checkTrustScore);
-      expect(trustReply.isMockProvider, isTrue);
+      expect(
+        trustReply.providerName,
+        anyOf('gnani-vachana-v3', 'gnani-dev-fallback'),
+      );
       expect(trustReply.responseText, contains('TrustScore'));
 
       final sosReply = await endpoints.voice.sendCommand(
@@ -154,6 +157,50 @@ void main() {
       );
       expect(sosReply.requiresConfirmation, isTrue);
       expect(sosReply.confirmationAction, 'report_breakdown');
+    });
+
+    test('when driver queries performance and rewards then returns verified stats and badges', () async {
+      final perf = await endpoints.trust.getDriverPerformance(driverSession);
+      expect(perf.reliabilityPoints, greaterThanOrEqualTo(0));
+      expect(perf.onTimePct, inInclusiveRange(0, 100));
+
+      final rewards = await endpoints.trust.getRewardsSummary(driverSession);
+      expect(rewards.achievements, isNotEmpty);
+      expect(rewards.leaderboard, isNotEmpty);
+    });
+
+    test('when admin manages users and config then persists updates and rejects non-admin', () async {
+      final users = await endpoints.admin.listUsers(adminSession);
+      final driver = users.firstWhere(
+        (u) => u.email == SeedService.demoDriverEmail,
+      );
+
+      await expectLater(
+        () => endpoints.admin.verifyDriver(
+          passengerSession,
+          userId: driver.id!,
+          verified: false,
+        ),
+        throwsA(anything),
+      );
+
+      final updatedDriver = await endpoints.admin.verifyDriver(
+        adminSession,
+        userId: driver.id!,
+        verified: true,
+      );
+      expect(updatedDriver.isVerified, isTrue);
+
+      final savedCfg = await endpoints.admin.updateSystemConfig(
+        adminSession,
+        cancellationGraceMinutes: 45,
+        maxDetourKm: 6.0,
+        recoveryWindowMinutes: 25,
+        routingProviderMode: 'geoapify-osm',
+        autoRescueFallback: true,
+      );
+      expect(savedCfg.cancellationGraceMinutes, 45);
+      expect(savedCfg.maxDetourKm, 6.0);
     });
   });
 }

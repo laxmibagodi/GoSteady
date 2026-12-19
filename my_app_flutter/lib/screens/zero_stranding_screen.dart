@@ -2,11 +2,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/gosteady_map.dart';
 
 /// Flagship Zero-Stranding Recovery Dashboard (M2 + M7 Emergency SOS).
 class ZeroStrandingScreen extends StatelessWidget {
@@ -128,7 +130,33 @@ class ZeroStrandingScreen extends StatelessWidget {
               actionLabel: 'Simulate Driver Cancellation',
               onAction: () => c.runCancellationDemo(),
             )
-          else
+          else ...[
+            GoSteadyMap(
+              mapConfig: c.mapConfig,
+              height: 185,
+              pickup: LatLng(
+                recoveries.first.originalRide.originLat,
+                recoveries.first.originalRide.originLng,
+              ),
+              destination: LatLng(
+                recoveries.first.originalRide.destinationLat,
+                recoveries.first.originalRide.destinationLng,
+              ),
+              nearbyRidePins: recoveries.first.recommendations
+                  .take(3)
+                  .map(
+                    (r) => LatLng(
+                      recoveries.first.originalRide.originLat + (r.rank * 0.008),
+                      recoveries.first.originalRide.originLng - (r.rank * 0.005),
+                    ),
+                  )
+                  .toList(),
+              isDisrupted:
+                  recoveries.first.request.status != RecoveryStatus.recovered,
+              badgeLabel:
+                  'ZERO-STRANDING • ${recoveries.first.recommendations.length} BACKUP OPTIONS',
+            ),
+            const SizedBox(height: 14),
             ...recoveries.map(
               (snap) => _RecoveryEventCard(
                 snapshot: snap,
@@ -153,6 +181,7 @@ class ZeroStrandingScreen extends StatelessWidget {
                 },
               ),
             ),
+          ],
         ],
       ),
     );

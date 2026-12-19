@@ -29,7 +29,9 @@ dependencies:
   cupertino_icons: ^1.0.5
   flutter:
     sdk: flutter
+  flutter_map: ^8.4.0
   google_fonts: ^8.1.0
+  latlong2: ^0.10.1
   my_app_client:
     path: ../my_app_client
   serverpod_auth_idp_flutter: 4.2.0

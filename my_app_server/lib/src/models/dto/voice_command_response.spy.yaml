@@ -8,4 +8,6 @@ fields:
   requiresConfirmation: bool
   confirmationAction: String?
   payloadJson: String?
+  ttsAudioBase64: String?
+  ttsMimeType: String?
   timestamp: DateTime

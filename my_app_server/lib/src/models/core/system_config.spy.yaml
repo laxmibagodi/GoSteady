@@ -1,0 +1,9 @@
+class: SystemConfig
+table: system_config
+fields:
+  cancellationGraceMinutes: int, default=60
+  maxDetourKm: double, default=5.0
+  recoveryWindowMinutes: int, default=30
+  routingProviderMode: String, default='geoapify-osm'
+  autoRescueFallback: bool, default=true
+  updatedAt: DateTime, default=now

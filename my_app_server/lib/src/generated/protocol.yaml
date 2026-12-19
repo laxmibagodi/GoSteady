@@ -17,6 +17,11 @@ admin:
   - getDashboard:
   - listUsers:
   - listAllDisputes:
+  - listAllRides:
+  - verifyDriver:
+  - setUserStatus:
+  - getSystemConfig:
+  - updateSystemConfig:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
@@ -30,6 +35,9 @@ dispute:
   - getAuditTrail:
   - resolveDispute:
 eta:
+  - getMapConfig:
+  - calculateRoute:
+  - searchPlaces:
   - getRideEta:
   - updateDriverLocation:
   - reportDelay:
@@ -70,14 +78,21 @@ ridesureAuth:
   - getMyProfile:
   - upsertMyProfile:
   - registerVehicle:
+  - registerDriver:
+  - registerCommuter:
+  - updateAccountSettings:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
 trust:
   - getMyTrustSummary:
   - getMyRiskAssessment:
+  - getDriverPerformance:
+  - getRewardsSummary:
 voice:
   - sendCommand:
+  - transcribeAudio:
+  - synthesizeSpeech:
   - recentHistory:
 greeting:
   - hello:

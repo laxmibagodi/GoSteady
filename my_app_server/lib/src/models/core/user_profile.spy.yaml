@@ -21,6 +21,15 @@ fields:
   notificationsEnabled: bool, default=true
   trustScore: double, default=80.0
   completedRidesCount: int, default=0
+  isVerified: bool, default=true
+  reliabilityPoints: int, default=120
+  rewardPoints: int, default=100
+  tierBadge: String, default='Reliable'
+  returnTime: String?
+  operatingDays: String, default='MON,TUE,WED,THU,FRI'
+  locationSharingConsent: bool, default=true
+  accountStatus: String, default='active'
+  suspensionReason: String?
   isDemoAccount: bool, default=false
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now

@@ -156,6 +156,192 @@ class RidesureAuthEndpoint extends Endpoint {
     return vehicle;
   }
 
+  /// Separate Driver Registration endpoint (enforces `UserRole.driver`,
+  /// never allows self-assignment to `admin`, and registers the vehicle).
+  Future<UserProfile> registerDriver(
+    Session session, {
+    required String fullName,
+    String? phone,
+    CommuterType commuterType = CommuterType.college,
+    String? organization,
+    required String originLabel,
+    double originLat = 17.4286,
+    double originLng = 78.4126,
+    required String destinationLabel,
+    double destinationLat = 17.4449,
+    double destinationLng = 78.3498,
+    String preferredDepartureTime = '08:15',
+    String? returnTime,
+    String operatingDays = 'MON,TUE,WED,THU,FRI',
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    required String vehicleMake,
+    required String vehicleModel,
+    required String vehicleColor,
+    required String plateNumber,
+    required int totalSeats,
+  }) async {
+    final authUserId = AuthGuard.requireAuthUserId(session);
+    final now = DateTime.now().toUtc();
+    final existing = await UserProfile.db.findFirstRow(
+      session,
+      where: (t) => t.authUserId.equals(authUserId),
+    );
+    final authProfile = await session.authenticated?.userProfile(session);
+    final email =
+        authProfile?.email ??
+        'driver_${authUserId.uuid.substring(0, 8)}@gosteady.local';
+
+    final UserProfile saved;
+    if (existing != null) {
+      saved = await UserProfile.db.updateRow(
+        session,
+        existing.copyWith(
+          fullName: fullName.trim(),
+          phone: phone?.trim(),
+          role: existing.role == UserRole.admin
+              ? UserRole.admin
+              : UserRole.driver,
+          commuterType: commuterType,
+          organization: organization?.trim(),
+          homeLabel: originLabel.trim(),
+          homeLat: originLat,
+          homeLng: originLng,
+          destinationLabel: destinationLabel.trim(),
+          destinationLat: destinationLat,
+          destinationLng: destinationLng,
+          preferredDepartureTime: preferredDepartureTime.trim(),
+          returnTime: returnTime?.trim(),
+          operatingDays: operatingDays.trim(),
+          emergencyContactName: emergencyContactName?.trim(),
+          emergencyContactPhone: emergencyContactPhone?.trim(),
+          updatedAt: now,
+        ),
+      );
+    } else {
+      saved = await UserProfile.db.insertRow(
+        session,
+        UserProfile(
+          authUserId: authUserId,
+          email: email.toLowerCase(),
+          fullName: fullName.trim(),
+          phone: phone?.trim(),
+          role: UserRole.driver,
+          commuterType: commuterType,
+          organization: organization?.trim(),
+          homeLabel: originLabel.trim(),
+          homeLat: originLat,
+          homeLng: originLng,
+          destinationLabel: destinationLabel.trim(),
+          destinationLat: destinationLat,
+          destinationLng: destinationLng,
+          preferredDepartureTime: preferredDepartureTime.trim(),
+          returnTime: returnTime?.trim(),
+          operatingDays: operatingDays.trim(),
+          maxDetourKm: 4.0,
+          emergencyContactName: emergencyContactName?.trim(),
+          emergencyContactPhone: emergencyContactPhone?.trim(),
+          notificationsEnabled: true,
+          trustScore: 80.0,
+          completedRidesCount: 0,
+          isVerified: false,
+          isDemoAccount: false,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+
+    final cleanPlate = plateNumber.trim().toUpperCase();
+    if (cleanPlate.isNotEmpty) {
+      final existingVehicle = await Vehicle.db.findFirstRow(
+        session,
+        where: (t) => t.plateNumber.equals(cleanPlate),
+      );
+      if (existingVehicle == null) {
+        await Vehicle.db.insertRow(
+          session,
+          Vehicle(
+            ownerId: saved.id!,
+            make: vehicleMake.trim(),
+            model: vehicleModel.trim(),
+            color: vehicleColor.trim(),
+            plateNumber: cleanPlate,
+            seatCapacity: totalSeats.clamp(1, 6),
+            isActive: true,
+            createdAt: now,
+          ),
+        );
+      }
+    }
+    return saved;
+  }
+
+  /// Separate Commuter Registration endpoint (enforces `UserRole.passenger`,
+  /// never allows self-assignment to `admin`).
+  Future<UserProfile> registerCommuter(
+    Session session, {
+    required String fullName,
+    String? phone,
+    CommuterType commuterType = CommuterType.college,
+    String? organization,
+    required String pickupLabel,
+    double pickupLat = 17.4483,
+    double pickupLng = 78.3915,
+    required String destinationLabel,
+    double destinationLat = 17.4449,
+    double destinationLng = 78.3498,
+    String preferredDepartureTime = '08:15',
+    String operatingDays = 'MON,TUE,WED,THU,FRI',
+    double maxDetourKm = 3.5,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+  }) async {
+    return upsertMyProfile(
+      session,
+      fullName: fullName,
+      phone: phone,
+      commuterType: commuterType,
+      organization: organization,
+      homeLabel: pickupLabel,
+      homeLat: pickupLat,
+      homeLng: pickupLng,
+      destinationLabel: destinationLabel,
+      destinationLat: destinationLat,
+      destinationLng: destinationLng,
+      preferredDepartureTime: preferredDepartureTime,
+      maxDetourKm: maxDetourKm,
+      emergencyContactName: emergencyContactName,
+      emergencyContactPhone: emergencyContactPhone,
+      notificationsEnabled: true,
+    );
+  }
+
+  /// Updates privacy, location-sharing consent, and emergency contact settings.
+  Future<UserProfile> updateAccountSettings(
+    Session session, {
+    required bool notificationsEnabled,
+    required bool locationSharingConsent,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    double? maxDetourKm,
+  }) async {
+    final user = await AuthGuard.requireProfile(session);
+    return UserProfile.db.updateRow(
+      session,
+      user.copyWith(
+        notificationsEnabled: notificationsEnabled,
+        locationSharingConsent: locationSharingConsent,
+        emergencyContactName:
+            emergencyContactName?.trim() ?? user.emergencyContactName,
+        emergencyContactPhone:
+            emergencyContactPhone?.trim() ?? user.emergencyContactPhone,
+        maxDetourKm: maxDetourKm?.clamp(0.5, 15.0) ?? user.maxDetourKm,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
+
   Future<List<Vehicle>> listMyVehicles(Session session) async {
     final user = await AuthGuard.requireProfile(session);
     return Vehicle.db.find(

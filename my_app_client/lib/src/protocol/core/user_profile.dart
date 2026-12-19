@@ -38,6 +38,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    this.returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    this.suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -47,6 +56,13 @@ abstract class UserProfile
        notificationsEnabled = notificationsEnabled ?? true,
        trustScore = trustScore ?? 80.0,
        completedRidesCount = completedRidesCount ?? 0,
+       isVerified = isVerified ?? true,
+       reliabilityPoints = reliabilityPoints ?? 120,
+       rewardPoints = rewardPoints ?? 100,
+       tierBadge = tierBadge ?? 'Reliable',
+       operatingDays = operatingDays ?? 'MON,TUE,WED,THU,FRI',
+       locationSharingConsent = locationSharingConsent ?? true,
+       accountStatus = accountStatus ?? 'active',
        isDemoAccount = isDemoAccount ?? false,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
@@ -73,6 +89,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -116,6 +141,22 @@ abstract class UserProfile
             ),
       trustScore: (jsonSerialization['trustScore'] as num?)?.toDouble(),
       completedRidesCount: jsonSerialization['completedRidesCount'] as int?,
+      isVerified: jsonSerialization['isVerified'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['isVerified']),
+      reliabilityPoints: jsonSerialization['reliabilityPoints'] as int?,
+      rewardPoints: jsonSerialization['rewardPoints'] as int?,
+      tierBadge: jsonSerialization['tierBadge'] as String?,
+      returnTime: jsonSerialization['returnTime'] as String?,
+      operatingDays: jsonSerialization['operatingDays'] as String?,
+      locationSharingConsent:
+          jsonSerialization['locationSharingConsent'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(
+              jsonSerialization['locationSharingConsent'],
+            ),
+      accountStatus: jsonSerialization['accountStatus'] as String?,
+      suspensionReason: jsonSerialization['suspensionReason'] as String?,
       isDemoAccount: jsonSerialization['isDemoAccount'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isDemoAccount']),
@@ -173,6 +214,24 @@ abstract class UserProfile
 
   int completedRidesCount;
 
+  bool isVerified;
+
+  int reliabilityPoints;
+
+  int rewardPoints;
+
+  String tierBadge;
+
+  String? returnTime;
+
+  String operatingDays;
+
+  bool locationSharingConsent;
+
+  String accountStatus;
+
+  String? suspensionReason;
+
   bool isDemoAccount;
 
   DateTime createdAt;
@@ -204,6 +263,15 @@ abstract class UserProfile
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -236,6 +304,15 @@ abstract class UserProfile
       'notificationsEnabled': notificationsEnabled,
       'trustScore': trustScore,
       'completedRidesCount': completedRidesCount,
+      'isVerified': isVerified,
+      'reliabilityPoints': reliabilityPoints,
+      'rewardPoints': rewardPoints,
+      'tierBadge': tierBadge,
+      if (returnTime != null) 'returnTime': returnTime,
+      'operatingDays': operatingDays,
+      'locationSharingConsent': locationSharingConsent,
+      'accountStatus': accountStatus,
+      if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -270,6 +347,15 @@ abstract class UserProfile
       'notificationsEnabled': notificationsEnabled,
       'trustScore': trustScore,
       'completedRidesCount': completedRidesCount,
+      'isVerified': isVerified,
+      'reliabilityPoints': reliabilityPoints,
+      'rewardPoints': rewardPoints,
+      'tierBadge': tierBadge,
+      if (returnTime != null) 'returnTime': returnTime,
+      'operatingDays': operatingDays,
+      'locationSharingConsent': locationSharingConsent,
+      'accountStatus': accountStatus,
+      if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -307,6 +393,15 @@ class _UserProfileImpl extends UserProfile {
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    String? returnTime,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    String? suspensionReason,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -332,6 +427,15 @@ class _UserProfileImpl extends UserProfile {
          notificationsEnabled: notificationsEnabled,
          trustScore: trustScore,
          completedRidesCount: completedRidesCount,
+         isVerified: isVerified,
+         reliabilityPoints: reliabilityPoints,
+         rewardPoints: rewardPoints,
+         tierBadge: tierBadge,
+         returnTime: returnTime,
+         operatingDays: operatingDays,
+         locationSharingConsent: locationSharingConsent,
+         accountStatus: accountStatus,
+         suspensionReason: suspensionReason,
          isDemoAccount: isDemoAccount,
          createdAt: createdAt,
          updatedAt: updatedAt,
@@ -363,6 +467,15 @@ class _UserProfileImpl extends UserProfile {
     bool? notificationsEnabled,
     double? trustScore,
     int? completedRidesCount,
+    bool? isVerified,
+    int? reliabilityPoints,
+    int? rewardPoints,
+    String? tierBadge,
+    Object? returnTime = _Undefined,
+    String? operatingDays,
+    bool? locationSharingConsent,
+    String? accountStatus,
+    Object? suspensionReason = _Undefined,
     bool? isDemoAccount,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -401,6 +514,18 @@ class _UserProfileImpl extends UserProfile {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       trustScore: trustScore ?? this.trustScore,
       completedRidesCount: completedRidesCount ?? this.completedRidesCount,
+      isVerified: isVerified ?? this.isVerified,
+      reliabilityPoints: reliabilityPoints ?? this.reliabilityPoints,
+      rewardPoints: rewardPoints ?? this.rewardPoints,
+      tierBadge: tierBadge ?? this.tierBadge,
+      returnTime: returnTime is String? ? returnTime : this.returnTime,
+      operatingDays: operatingDays ?? this.operatingDays,
+      locationSharingConsent:
+          locationSharingConsent ?? this.locationSharingConsent,
+      accountStatus: accountStatus ?? this.accountStatus,
+      suspensionReason: suspensionReason is String?
+          ? suspensionReason
+          : this.suspensionReason,
       isDemoAccount: isDemoAccount ?? this.isDemoAccount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

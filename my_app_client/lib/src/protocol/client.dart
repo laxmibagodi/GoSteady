@@ -17,18 +17,30 @@ import 'package:my_app_client/src/protocol/core/commute_route.dart'
 import 'package:my_app_client/src/protocol/core/ride.dart' as _ichjgldn;
 import 'package:my_app_client/src/protocol/core/ride_participant.dart'
     as _ibf7d6kj;
+import 'package:my_app_client/src/protocol/core/system_config.dart'
+    as _ih84yjxl;
 import 'package:my_app_client/src/protocol/core/user_profile.dart' as _iv4zf48g;
 import 'package:my_app_client/src/protocol/core/vehicle.dart' as _i4ga3i59;
 import 'package:my_app_client/src/protocol/dto/admin_analytics_snapshot.dart'
     as _ilp1yxlb;
 import 'package:my_app_client/src/protocol/dto/backup_group_detail.dart'
     as _imfl3121;
+import 'package:my_app_client/src/protocol/dto/calculated_route.dart'
+    as _i71dxgvj;
 import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
     as _iqydbmjh;
+import 'package:my_app_client/src/protocol/dto/driver_performance_summary.dart'
+    as _iaqgy6kn;
+import 'package:my_app_client/src/protocol/dto/map_config_dto.dart'
+    as _i7c7u79l;
+import 'package:my_app_client/src/protocol/dto/place_suggestion.dart'
+    as _i2ma9t6l;
 import 'package:my_app_client/src/protocol/dto/realtime_event.dart'
     as _iw0merjo;
 import 'package:my_app_client/src/protocol/dto/recovery_snapshot.dart'
     as _i38wmk1d;
+import 'package:my_app_client/src/protocol/dto/rewards_summary.dart'
+    as _ibvz1n9x;
 import 'package:my_app_client/src/protocol/dto/ride_match_result.dart'
     as _ielwg7p9;
 import 'package:my_app_client/src/protocol/dto/route_eta_info.dart'
@@ -431,6 +443,64 @@ class EndpointAdmin extends _isc.EndpointRef {
         'listAllDisputes',
         {},
       );
+
+  _ida.Future<List<_ichjgldn.Ride>> listAllRides() =>
+      caller.callServerEndpoint<List<_ichjgldn.Ride>>(
+        'admin',
+        'listAllRides',
+        {},
+      );
+
+  _ida.Future<_iv4zf48g.UserProfile> verifyDriver({
+    required int userId,
+    required bool verified,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'admin',
+    'verifyDriver',
+    {
+      'userId': userId,
+      'verified': verified,
+    },
+  );
+
+  _ida.Future<_iv4zf48g.UserProfile> setUserStatus({
+    required int userId,
+    required String status,
+    String? reason,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'admin',
+    'setUserStatus',
+    {
+      'userId': userId,
+      'status': status,
+      'reason': reason,
+    },
+  );
+
+  _ida.Future<_ih84yjxl.SystemConfig> getSystemConfig() =>
+      caller.callServerEndpoint<_ih84yjxl.SystemConfig>(
+        'admin',
+        'getSystemConfig',
+        {},
+      );
+
+  _ida.Future<_ih84yjxl.SystemConfig> updateSystemConfig({
+    required int cancellationGraceMinutes,
+    required double maxDetourKm,
+    required int recoveryWindowMinutes,
+    required String routingProviderMode,
+    required bool autoRescueFallback,
+  }) => caller.callServerEndpoint<_ih84yjxl.SystemConfig>(
+    'admin',
+    'updateSystemConfig',
+    {
+      'cancellationGraceMinutes': cancellationGraceMinutes,
+      'maxDetourKm': maxDetourKm,
+      'recoveryWindowMinutes': recoveryWindowMinutes,
+      'routingProviderMode': routingProviderMode,
+      'autoRescueFallback': autoRescueFallback,
+    },
+  );
 }
 
 /// SDG 11 Sustainable Mobility Analytics endpoint (Targets 11.2 & 11.6).
@@ -552,13 +622,46 @@ class EndpointDispute extends _isc.EndpointRef {
   );
 }
 
-/// Smart ETA & Delay Tracking endpoint (M4).
+/// Smart ETA, Map Config, Geoapify/OSRM Routing & Geocoding endpoint (M4).
 /// {@category Endpoint}
 class EndpointEta extends _isc.EndpointRef {
   EndpointEta(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'eta';
+
+  /// Returns active tile URL template & required attribution for `flutter_map`.
+  _ida.Future<_i7c7u79l.MapConfigDto> getMapConfig() =>
+      caller.callServerEndpoint<_i7c7u79l.MapConfigDto>(
+        'eta',
+        'getMapConfig',
+        {},
+      );
+
+  /// Calculates road polyline, distance, and duration via Geoapify → OSRM → Mock.
+  _ida.Future<_i71dxgvj.CalculatedRoute> calculateRoute({
+    required double originLat,
+    required double originLng,
+    required double destinationLat,
+    required double destinationLng,
+  }) => caller.callServerEndpoint<_i71dxgvj.CalculatedRoute>(
+    'eta',
+    'calculateRoute',
+    {
+      'originLat': originLat,
+      'originLng': originLng,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+    },
+  );
+
+  /// Searches addresses via Geoapify Autocomplete → throttled Nominatim fallback.
+  _ida.Future<List<_i2ma9t6l.PlaceSuggestion>> searchPlaces(String query) =>
+      caller.callServerEndpoint<List<_i2ma9t6l.PlaceSuggestion>>(
+        'eta',
+        'searchPlaces',
+        {'query': query},
+      );
 
   _ida.Future<_ig9bn7it.RouteEtaInfo> getRideEta(int rideId) =>
       caller.callServerEndpoint<_ig9bn7it.RouteEtaInfo>(
@@ -1058,6 +1161,115 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
     },
   );
 
+  /// Separate Driver Registration endpoint (enforces `UserRole.driver`,
+  /// never allows self-assignment to `admin`, and registers the vehicle).
+  _ida.Future<_iv4zf48g.UserProfile> registerDriver({
+    required String fullName,
+    String? phone,
+    required _i8l0wd8t.CommuterType commuterType,
+    String? organization,
+    required String originLabel,
+    required double originLat,
+    required double originLng,
+    required String destinationLabel,
+    required double destinationLat,
+    required double destinationLng,
+    required String preferredDepartureTime,
+    String? returnTime,
+    required String operatingDays,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    required String vehicleMake,
+    required String vehicleModel,
+    required String vehicleColor,
+    required String plateNumber,
+    required int totalSeats,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'ridesureAuth',
+    'registerDriver',
+    {
+      'fullName': fullName,
+      'phone': phone,
+      'commuterType': commuterType,
+      'organization': organization,
+      'originLabel': originLabel,
+      'originLat': originLat,
+      'originLng': originLng,
+      'destinationLabel': destinationLabel,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+      'preferredDepartureTime': preferredDepartureTime,
+      'returnTime': returnTime,
+      'operatingDays': operatingDays,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+      'vehicleMake': vehicleMake,
+      'vehicleModel': vehicleModel,
+      'vehicleColor': vehicleColor,
+      'plateNumber': plateNumber,
+      'totalSeats': totalSeats,
+    },
+  );
+
+  /// Separate Commuter Registration endpoint (enforces `UserRole.passenger`,
+  /// never allows self-assignment to `admin`).
+  _ida.Future<_iv4zf48g.UserProfile> registerCommuter({
+    required String fullName,
+    String? phone,
+    required _i8l0wd8t.CommuterType commuterType,
+    String? organization,
+    required String pickupLabel,
+    required double pickupLat,
+    required double pickupLng,
+    required String destinationLabel,
+    required double destinationLat,
+    required double destinationLng,
+    required String preferredDepartureTime,
+    required String operatingDays,
+    required double maxDetourKm,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'ridesureAuth',
+    'registerCommuter',
+    {
+      'fullName': fullName,
+      'phone': phone,
+      'commuterType': commuterType,
+      'organization': organization,
+      'pickupLabel': pickupLabel,
+      'pickupLat': pickupLat,
+      'pickupLng': pickupLng,
+      'destinationLabel': destinationLabel,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+      'preferredDepartureTime': preferredDepartureTime,
+      'operatingDays': operatingDays,
+      'maxDetourKm': maxDetourKm,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+    },
+  );
+
+  /// Updates privacy, location-sharing consent, and emergency contact settings.
+  _ida.Future<_iv4zf48g.UserProfile> updateAccountSettings({
+    required bool notificationsEnabled,
+    required bool locationSharingConsent,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    double? maxDetourKm,
+  }) => caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+    'ridesureAuth',
+    'updateAccountSettings',
+    {
+      'notificationsEnabled': notificationsEnabled,
+      'locationSharingConsent': locationSharingConsent,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+      'maxDetourKm': maxDetourKm,
+    },
+  );
+
   _ida.Future<List<_i4ga3i59.Vehicle>> listMyVehicles() =>
       caller.callServerEndpoint<List<_i4ga3i59.Vehicle>>(
         'ridesureAuth',
@@ -1083,7 +1295,8 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
       );
 }
 
-/// TrustScore (M6) and Predictive Reliability Intelligence (M1) endpoint.
+/// TrustScore (M6), Predictive Reliability Intelligence (M1), Driver
+/// Performance Analytics, and Gamified Rewards endpoint.
 /// {@category Endpoint}
 class EndpointTrust extends _isc.EndpointRef {
   EndpointTrust(_isc.EndpointCaller caller) : super(caller);
@@ -1104,10 +1317,26 @@ class EndpointTrust extends _isc.EndpointRef {
         'getMyRiskAssessment',
         {},
       );
+
+  /// Computes real PostgreSQL driver punctuality, seat utilization & SDG metrics.
+  _ida.Future<_iaqgy6kn.DriverPerformanceSummary> getDriverPerformance() =>
+      caller.callServerEndpoint<_iaqgy6kn.DriverPerformanceSummary>(
+        'trust',
+        'getDriverPerformance',
+        {},
+      );
+
+  /// Syncs verified achievement badges and returns gamified rewards + leaderboard.
+  _ida.Future<_ibvz1n9x.RewardsSummary> getRewardsSummary() =>
+      caller.callServerEndpoint<_ibvz1n9x.RewardsSummary>(
+        'trust',
+        'getRewardsSummary',
+        {},
+      );
 }
 
-/// Authenticated Voice Assistant endpoint backed by the replaceable Gnani AI
-/// provider adapter (`gnani-dev-fallback` when live credentials are absent).
+/// Authenticated Voice Assistant endpoint backed by the live Gnani Vachana v3
+/// adapter (with automatic `gnani-dev-fallback` when credentials are absent).
 /// {@category Endpoint}
 class EndpointVoice extends _isc.EndpointRef {
   EndpointVoice(_isc.EndpointCaller caller) : super(caller);
@@ -1126,6 +1355,34 @@ class EndpointVoice extends _isc.EndpointRef {
       'transcript': transcript,
       'locale': locale,
       'confirmed': confirmed,
+    },
+  );
+
+  /// Transcribes short audio clips (≤ 30s) via Gnani Prisma v3.0 STT.
+  _ida.Future<String?> transcribeAudio({
+    required String audioBase64,
+    required String fileName,
+    required String locale,
+  }) => caller.callServerEndpoint<String?>(
+    'voice',
+    'transcribeAudio',
+    {
+      'audioBase64': audioBase64,
+      'fileName': fileName,
+      'locale': locale,
+    },
+  );
+
+  /// Synthesizes text to speech via Gnani Timbre v3.0 TTS.
+  _ida.Future<String?> synthesizeSpeech({
+    required String text,
+    required String locale,
+  }) => caller.callServerEndpoint<String?>(
+    'voice',
+    'synthesizeSpeech',
+    {
+      'text': text,
+      'locale': locale,
     },
   );
 

@@ -18,6 +18,8 @@ import 'package:my_app_client/src/protocol/core/ride_participant.dart'
     as _ibf7d6kj;
 import 'package:my_app_client/src/protocol/core/user_profile.dart' as _iv4zf48g;
 import 'package:my_app_client/src/protocol/core/vehicle.dart' as _i4ga3i59;
+import 'package:my_app_client/src/protocol/dto/place_suggestion.dart'
+    as _i2ma9t6l;
 import 'package:my_app_client/src/protocol/dto/recovery_snapshot.dart'
     as _i38wmk1d;
 import 'package:my_app_client/src/protocol/dto/ride_match_result.dart'
@@ -44,13 +46,20 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'core/commute_route.dart' as _ie6rm2qz;
 import 'core/ride.dart' as _ibrap2cn;
 import 'core/ride_participant.dart' as _i4ufuc15;
+import 'core/system_config.dart' as _ijay1als;
 import 'core/user_profile.dart' as _ixbhs9p2;
 import 'core/vehicle.dart' as _i2am077r;
 import 'dto/admin_analytics_snapshot.dart' as _ijjokvv7;
 import 'dto/backup_group_detail.dart' as _iyx4d063;
+import 'dto/calculated_route.dart' as _i0nflcpb;
 import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
+import 'dto/driver_performance_summary.dart' as _ilt53vg8;
+import 'dto/geo_point_dto.dart' as _ikhaaj3a;
+import 'dto/map_config_dto.dart' as _ic3nn7qu;
+import 'dto/place_suggestion.dart' as _ifu60vml;
 import 'dto/realtime_event.dart' as _ihomujf8;
 import 'dto/recovery_snapshot.dart' as _ih5ddaqp;
+import 'dto/rewards_summary.dart' as _imgq6k0z;
 import 'dto/ride_match_result.dart' as _imlkyakt;
 import 'dto/route_eta_info.dart' as _ihup66rl;
 import 'dto/sdg_impact_summary.dart' as _i6txeom9;
@@ -83,19 +92,27 @@ import 'trust/dispute_audit_event.dart' as _if01wpp0;
 import 'trust/impact_record.dart' as _itxm97em;
 import 'trust/prediction_record.dart' as _ihh484pf;
 import 'trust/reliability_event.dart' as _igneosf7;
+import 'trust/reward_achievement.dart' as _ixk2yzgv;
 import 'trust/ride_dispute.dart' as _imbyn4wd;
 import 'trust/trust_score_history.dart' as _i07r0hzh;
 import 'trust/voice_interaction.dart' as _i4z6uyih;
 export 'core/commute_route.dart';
 export 'core/ride.dart';
 export 'core/ride_participant.dart';
+export 'core/system_config.dart';
 export 'core/user_profile.dart';
 export 'core/vehicle.dart';
 export 'dto/admin_analytics_snapshot.dart';
 export 'dto/backup_group_detail.dart';
+export 'dto/calculated_route.dart';
 export 'dto/commute_dashboard_snapshot.dart';
+export 'dto/driver_performance_summary.dart';
+export 'dto/geo_point_dto.dart';
+export 'dto/map_config_dto.dart';
+export 'dto/place_suggestion.dart';
 export 'dto/realtime_event.dart';
 export 'dto/recovery_snapshot.dart';
+export 'dto/rewards_summary.dart';
 export 'dto/ride_match_result.dart';
 export 'dto/route_eta_info.dart';
 export 'dto/sdg_impact_summary.dart';
@@ -128,6 +145,7 @@ export 'trust/dispute_audit_event.dart';
 export 'trust/impact_record.dart';
 export 'trust/prediction_record.dart';
 export 'trust/reliability_event.dart';
+export 'trust/reward_achievement.dart';
 export 'trust/ride_dispute.dart';
 export 'trust/trust_score_history.dart';
 export 'trust/voice_interaction.dart';
@@ -149,13 +167,20 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ie6rm2qz.CommuteRoute>,
           _isc.getType<_ibrap2cn.Ride>,
           _isc.getType<_i4ufuc15.RideParticipant>,
+          _isc.getType<_ijay1als.SystemConfig>,
           _isc.getType<_ixbhs9p2.UserProfile>,
           _isc.getType<_i2am077r.Vehicle>,
           _isc.getType<_ijjokvv7.AdminAnalyticsSnapshot>,
           _isc.getType<_iyx4d063.BackupGroupDetail>,
+          _isc.getType<_i0nflcpb.CalculatedRoute>,
           _isc.getType<_i1ag69cg.CommuteDashboardSnapshot>,
+          _isc.getType<_ilt53vg8.DriverPerformanceSummary>,
+          _isc.getType<_ikhaaj3a.GeoPointDto>,
+          _isc.getType<_ic3nn7qu.MapConfigDto>,
+          _isc.getType<_ifu60vml.PlaceSuggestion>,
           _isc.getType<_ihomujf8.RealtimeEvent>,
           _isc.getType<_ih5ddaqp.RecoverySnapshot>,
+          _isc.getType<_imgq6k0z.RewardsSummary>,
           _isc.getType<_imlkyakt.RideMatchResult>,
           _isc.getType<_ihup66rl.RouteEtaInfo>,
           _isc.getType<_i6txeom9.SdgImpactSummary>,
@@ -188,19 +213,27 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_itxm97em.ImpactRecord>,
           _isc.getType<_ihh484pf.PredictionRecord>,
           _isc.getType<_igneosf7.ReliabilityEvent>,
+          _isc.getType<_ixk2yzgv.RewardAchievement>,
           _isc.getType<_imbyn4wd.RideDispute>,
           _isc.getType<_i07r0hzh.TrustScoreHistory>,
           _isc.getType<_i4z6uyih.VoiceInteraction>,
           _isc.getType<_ie6rm2qz.CommuteRoute?>,
           _isc.getType<_ibrap2cn.Ride?>,
           _isc.getType<_i4ufuc15.RideParticipant?>,
+          _isc.getType<_ijay1als.SystemConfig?>,
           _isc.getType<_ixbhs9p2.UserProfile?>,
           _isc.getType<_i2am077r.Vehicle?>,
           _isc.getType<_ijjokvv7.AdminAnalyticsSnapshot?>,
           _isc.getType<_iyx4d063.BackupGroupDetail?>,
+          _isc.getType<_i0nflcpb.CalculatedRoute?>,
           _isc.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
+          _isc.getType<_ilt53vg8.DriverPerformanceSummary?>,
+          _isc.getType<_ikhaaj3a.GeoPointDto?>,
+          _isc.getType<_ic3nn7qu.MapConfigDto?>,
+          _isc.getType<_ifu60vml.PlaceSuggestion?>,
           _isc.getType<_ihomujf8.RealtimeEvent?>,
           _isc.getType<_ih5ddaqp.RecoverySnapshot?>,
+          _isc.getType<_imgq6k0z.RewardsSummary?>,
           _isc.getType<_imlkyakt.RideMatchResult?>,
           _isc.getType<_ihup66rl.RouteEtaInfo?>,
           _isc.getType<_i6txeom9.SdgImpactSummary?>,
@@ -233,6 +266,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_itxm97em.ImpactRecord?>,
           _isc.getType<_ihh484pf.PredictionRecord?>,
           _isc.getType<_igneosf7.ReliabilityEvent?>,
+          _isc.getType<_ixk2yzgv.RewardAchievement?>,
           _isc.getType<_imbyn4wd.RideDispute?>,
           _isc.getType<_i07r0hzh.TrustScoreHistory?>,
           _isc.getType<_i4z6uyih.VoiceInteraction?>,
@@ -240,22 +274,27 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i4c4mnx2.CommuteBackupGroupMember>>,
           _isc.getType<Map<int, String>>,
           _isc.getType<List<_ibrap2cn.Ride>>,
+          _isc.getType<List<_ikhaaj3a.GeoPointDto>>,
           _isc.getType<List<_i4ufuc15.RideParticipant>>,
           _isc.getType<List<_i1dfulij.AppNotification>>,
-          _isc.getType<List<_ismw4s6u.BackupRideRecommendation>>,
-          _isc.getType<List<_i07r0hzh.TrustScoreHistory>>,
+          _isc.getType<List<int>>,
           _isc.getType<List<String>>,
+          _isc.getType<List<_ismw4s6u.BackupRideRecommendation>>,
+          _isc.getType<List<_ixk2yzgv.RewardAchievement>>,
+          _isc.getType<List<_ixbhs9p2.UserProfile>>,
+          _isc.getType<List<_i07r0hzh.TrustScoreHistory>>,
           _isc.getType<List<_iv4zf48g.UserProfile>>,
           _isc.getType<List<_i6sal1n5.RideDispute>>,
+          _isc.getType<List<_ichjgldn.Ride>>,
           _isc.getType<Map<String, String>>,
           _isc.getType<List<_idub65m3.DisputeAuditEvent>>,
+          _isc.getType<List<_i2ma9t6l.PlaceSuggestion>>,
           _isc.getType<List<_id5x0ms6.AppNotification>>,
           _isc.getType<List<_i38wmk1d.RecoverySnapshot>>,
           _isc.getType<List<_i8n8ejq6.BackupRideRecommendation>>,
           _isc.getType<List<_irql5sxo.CommuteBackupGroup>>,
           _isc.getType<List<_i6k536ay.CommuteRoute>>,
           _isc.getType<List<_ielwg7p9.RideMatchResult>>,
-          _isc.getType<List<_ichjgldn.Ride>>,
           _isc.getType<List<_ibf7d6kj.RideParticipant>>,
           _isc.getType<List<_ietj0pl4.RideCheckIn>>,
           _isc.getType<List<_i4ga3i59.Vehicle>>,
@@ -269,13 +308,20 @@ class Protocol extends _isc.SerializationManager
           'CommuteRoute',
           'Ride',
           'RideParticipant',
+          'SystemConfig',
           'UserProfile',
           'Vehicle',
           'AdminAnalyticsSnapshot',
           'BackupGroupDetail',
+          'CalculatedRoute',
           'CommuteDashboardSnapshot',
+          'DriverPerformanceSummary',
+          'GeoPointDto',
+          'MapConfigDto',
+          'PlaceSuggestion',
           'RealtimeEvent',
           'RecoverySnapshot',
+          'RewardsSummary',
           'RideMatchResult',
           'RouteEtaInfo',
           'SdgImpactSummary',
@@ -308,6 +354,7 @@ class Protocol extends _isc.SerializationManager
           'ImpactRecord',
           'PredictionRecord',
           'ReliabilityEvent',
+          'RewardAchievement',
           'RideDispute',
           'TrustScoreHistory',
           'VoiceInteraction',
@@ -347,6 +394,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _i4ufuc15.RideParticipant) {
       return _i4ufuc15.RideParticipant.fromJson(data) as T;
     }
+    if (t == _ijay1als.SystemConfig) {
+      return _ijay1als.SystemConfig.fromJson(data) as T;
+    }
     if (t == _ixbhs9p2.UserProfile) {
       return _ixbhs9p2.UserProfile.fromJson(data) as T;
     }
@@ -359,14 +409,32 @@ class Protocol extends _isc.SerializationManager
     if (t == _iyx4d063.BackupGroupDetail) {
       return _iyx4d063.BackupGroupDetail.fromJson(data) as T;
     }
+    if (t == _i0nflcpb.CalculatedRoute) {
+      return _i0nflcpb.CalculatedRoute.fromJson(data) as T;
+    }
     if (t == _i1ag69cg.CommuteDashboardSnapshot) {
       return _i1ag69cg.CommuteDashboardSnapshot.fromJson(data) as T;
+    }
+    if (t == _ilt53vg8.DriverPerformanceSummary) {
+      return _ilt53vg8.DriverPerformanceSummary.fromJson(data) as T;
+    }
+    if (t == _ikhaaj3a.GeoPointDto) {
+      return _ikhaaj3a.GeoPointDto.fromJson(data) as T;
+    }
+    if (t == _ic3nn7qu.MapConfigDto) {
+      return _ic3nn7qu.MapConfigDto.fromJson(data) as T;
+    }
+    if (t == _ifu60vml.PlaceSuggestion) {
+      return _ifu60vml.PlaceSuggestion.fromJson(data) as T;
     }
     if (t == _ihomujf8.RealtimeEvent) {
       return _ihomujf8.RealtimeEvent.fromJson(data) as T;
     }
     if (t == _ih5ddaqp.RecoverySnapshot) {
       return _ih5ddaqp.RecoverySnapshot.fromJson(data) as T;
+    }
+    if (t == _imgq6k0z.RewardsSummary) {
+      return _imgq6k0z.RewardsSummary.fromJson(data) as T;
     }
     if (t == _imlkyakt.RideMatchResult) {
       return _imlkyakt.RideMatchResult.fromJson(data) as T;
@@ -464,6 +532,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _igneosf7.ReliabilityEvent) {
       return _igneosf7.ReliabilityEvent.fromJson(data) as T;
     }
+    if (t == _ixk2yzgv.RewardAchievement) {
+      return _ixk2yzgv.RewardAchievement.fromJson(data) as T;
+    }
     if (t == _imbyn4wd.RideDispute) {
       return _imbyn4wd.RideDispute.fromJson(data) as T;
     }
@@ -483,6 +554,9 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _i4ufuc15.RideParticipant.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_ijay1als.SystemConfig?>()) {
+      return (data != null ? _ijay1als.SystemConfig.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ixbhs9p2.UserProfile?>()) {
       return (data != null ? _ixbhs9p2.UserProfile.fromJson(data) : null) as T;
     }
@@ -499,10 +573,30 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _iyx4d063.BackupGroupDetail.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_i0nflcpb.CalculatedRoute?>()) {
+      return (data != null ? _i0nflcpb.CalculatedRoute.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_i1ag69cg.CommuteDashboardSnapshot?>()) {
       return (data != null
               ? _i1ag69cg.CommuteDashboardSnapshot.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _isc.getType<_ilt53vg8.DriverPerformanceSummary?>()) {
+      return (data != null
+              ? _ilt53vg8.DriverPerformanceSummary.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_ikhaaj3a.GeoPointDto?>()) {
+      return (data != null ? _ikhaaj3a.GeoPointDto.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ic3nn7qu.MapConfigDto?>()) {
+      return (data != null ? _ic3nn7qu.MapConfigDto.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ifu60vml.PlaceSuggestion?>()) {
+      return (data != null ? _ifu60vml.PlaceSuggestion.fromJson(data) : null)
           as T;
     }
     if (t == _isc.getType<_ihomujf8.RealtimeEvent?>()) {
@@ -511,6 +605,10 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_ih5ddaqp.RecoverySnapshot?>()) {
       return (data != null ? _ih5ddaqp.RecoverySnapshot.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_imgq6k0z.RewardsSummary?>()) {
+      return (data != null ? _imgq6k0z.RewardsSummary.fromJson(data) : null)
           as T;
     }
     if (t == _isc.getType<_imlkyakt.RideMatchResult?>()) {
@@ -637,6 +735,10 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _igneosf7.ReliabilityEvent.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_ixk2yzgv.RewardAchievement?>()) {
+      return (data != null ? _ixk2yzgv.RewardAchievement.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_imbyn4wd.RideDispute?>()) {
       return (data != null ? _imbyn4wd.RideDispute.fromJson(data) : null) as T;
     }
@@ -675,6 +777,12 @@ class Protocol extends _isc.SerializationManager
       return (data as List).map((e) => deserialize<_ibrap2cn.Ride>(e)).toList()
           as T;
     }
+    if (t == List<_ikhaaj3a.GeoPointDto>) {
+      return (data as List)
+              .map((e) => deserialize<_ikhaaj3a.GeoPointDto>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i4ufuc15.RideParticipant>) {
       return (data as List)
               .map((e) => deserialize<_i4ufuc15.RideParticipant>(e))
@@ -687,9 +795,27 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
     if (t == List<_ismw4s6u.BackupRideRecommendation>) {
       return (data as List)
               .map((e) => deserialize<_ismw4s6u.BackupRideRecommendation>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixk2yzgv.RewardAchievement>) {
+      return (data as List)
+              .map((e) => deserialize<_ixk2yzgv.RewardAchievement>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixbhs9p2.UserProfile>) {
+      return (data as List)
+              .map((e) => deserialize<_ixbhs9p2.UserProfile>(e))
               .toList()
           as T;
     }
@@ -698,9 +824,6 @@ class Protocol extends _isc.SerializationManager
               .map((e) => deserialize<_i07r0hzh.TrustScoreHistory>(e))
               .toList()
           as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<_iv4zf48g.UserProfile>) {
       return (data as List)
@@ -714,6 +837,10 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ichjgldn.Ride>) {
+      return (data as List).map((e) => deserialize<_ichjgldn.Ride>(e)).toList()
+          as T;
+    }
     if (t == Map<String, String>) {
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
@@ -723,6 +850,12 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_idub65m3.DisputeAuditEvent>) {
       return (data as List)
               .map((e) => deserialize<_idub65m3.DisputeAuditEvent>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i2ma9t6l.PlaceSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_i2ma9t6l.PlaceSuggestion>(e))
               .toList()
           as T;
     }
@@ -760,10 +893,6 @@ class Protocol extends _isc.SerializationManager
       return (data as List)
               .map((e) => deserialize<_ielwg7p9.RideMatchResult>(e))
               .toList()
-          as T;
-    }
-    if (t == List<_ichjgldn.Ride>) {
-      return (data as List).map((e) => deserialize<_ichjgldn.Ride>(e)).toList()
           as T;
     }
     if (t == List<_ibf7d6kj.RideParticipant>) {
@@ -808,13 +937,20 @@ class Protocol extends _isc.SerializationManager
       _ie6rm2qz.CommuteRoute => 'CommuteRoute',
       _ibrap2cn.Ride => 'Ride',
       _i4ufuc15.RideParticipant => 'RideParticipant',
+      _ijay1als.SystemConfig => 'SystemConfig',
       _ixbhs9p2.UserProfile => 'UserProfile',
       _i2am077r.Vehicle => 'Vehicle',
       _ijjokvv7.AdminAnalyticsSnapshot => 'AdminAnalyticsSnapshot',
       _iyx4d063.BackupGroupDetail => 'BackupGroupDetail',
+      _i0nflcpb.CalculatedRoute => 'CalculatedRoute',
       _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
+      _ilt53vg8.DriverPerformanceSummary => 'DriverPerformanceSummary',
+      _ikhaaj3a.GeoPointDto => 'GeoPointDto',
+      _ic3nn7qu.MapConfigDto => 'MapConfigDto',
+      _ifu60vml.PlaceSuggestion => 'PlaceSuggestion',
       _ihomujf8.RealtimeEvent => 'RealtimeEvent',
       _ih5ddaqp.RecoverySnapshot => 'RecoverySnapshot',
+      _imgq6k0z.RewardsSummary => 'RewardsSummary',
       _imlkyakt.RideMatchResult => 'RideMatchResult',
       _ihup66rl.RouteEtaInfo => 'RouteEtaInfo',
       _i6txeom9.SdgImpactSummary => 'SdgImpactSummary',
@@ -847,6 +983,7 @@ class Protocol extends _isc.SerializationManager
       _itxm97em.ImpactRecord => 'ImpactRecord',
       _ihh484pf.PredictionRecord => 'PredictionRecord',
       _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
+      _ixk2yzgv.RewardAchievement => 'RewardAchievement',
       _imbyn4wd.RideDispute => 'RideDispute',
       _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
       _i4z6uyih.VoiceInteraction => 'VoiceInteraction',
@@ -870,6 +1007,8 @@ class Protocol extends _isc.SerializationManager
         return 'Ride';
       case _i4ufuc15.RideParticipant():
         return 'RideParticipant';
+      case _ijay1als.SystemConfig():
+        return 'SystemConfig';
       case _ixbhs9p2.UserProfile():
         return 'UserProfile';
       case _i2am077r.Vehicle():
@@ -878,12 +1017,24 @@ class Protocol extends _isc.SerializationManager
         return 'AdminAnalyticsSnapshot';
       case _iyx4d063.BackupGroupDetail():
         return 'BackupGroupDetail';
+      case _i0nflcpb.CalculatedRoute():
+        return 'CalculatedRoute';
       case _i1ag69cg.CommuteDashboardSnapshot():
         return 'CommuteDashboardSnapshot';
+      case _ilt53vg8.DriverPerformanceSummary():
+        return 'DriverPerformanceSummary';
+      case _ikhaaj3a.GeoPointDto():
+        return 'GeoPointDto';
+      case _ic3nn7qu.MapConfigDto():
+        return 'MapConfigDto';
+      case _ifu60vml.PlaceSuggestion():
+        return 'PlaceSuggestion';
       case _ihomujf8.RealtimeEvent():
         return 'RealtimeEvent';
       case _ih5ddaqp.RecoverySnapshot():
         return 'RecoverySnapshot';
+      case _imgq6k0z.RewardsSummary():
+        return 'RewardsSummary';
       case _imlkyakt.RideMatchResult():
         return 'RideMatchResult';
       case _ihup66rl.RouteEtaInfo():
@@ -948,6 +1099,8 @@ class Protocol extends _isc.SerializationManager
         return 'PredictionRecord';
       case _igneosf7.ReliabilityEvent():
         return 'ReliabilityEvent';
+      case _ixk2yzgv.RewardAchievement():
+        return 'RewardAchievement';
       case _imbyn4wd.RideDispute():
         return 'RideDispute';
       case _i07r0hzh.TrustScoreHistory():
@@ -985,6 +1138,9 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'RideParticipant') {
       return deserialize<_i4ufuc15.RideParticipant>(data['data']);
     }
+    if (dataClassName == 'SystemConfig') {
+      return deserialize<_ijay1als.SystemConfig>(data['data']);
+    }
     if (dataClassName == 'UserProfile') {
       return deserialize<_ixbhs9p2.UserProfile>(data['data']);
     }
@@ -997,14 +1153,32 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'BackupGroupDetail') {
       return deserialize<_iyx4d063.BackupGroupDetail>(data['data']);
     }
+    if (dataClassName == 'CalculatedRoute') {
+      return deserialize<_i0nflcpb.CalculatedRoute>(data['data']);
+    }
     if (dataClassName == 'CommuteDashboardSnapshot') {
       return deserialize<_i1ag69cg.CommuteDashboardSnapshot>(data['data']);
+    }
+    if (dataClassName == 'DriverPerformanceSummary') {
+      return deserialize<_ilt53vg8.DriverPerformanceSummary>(data['data']);
+    }
+    if (dataClassName == 'GeoPointDto') {
+      return deserialize<_ikhaaj3a.GeoPointDto>(data['data']);
+    }
+    if (dataClassName == 'MapConfigDto') {
+      return deserialize<_ic3nn7qu.MapConfigDto>(data['data']);
+    }
+    if (dataClassName == 'PlaceSuggestion') {
+      return deserialize<_ifu60vml.PlaceSuggestion>(data['data']);
     }
     if (dataClassName == 'RealtimeEvent') {
       return deserialize<_ihomujf8.RealtimeEvent>(data['data']);
     }
     if (dataClassName == 'RecoverySnapshot') {
       return deserialize<_ih5ddaqp.RecoverySnapshot>(data['data']);
+    }
+    if (dataClassName == 'RewardsSummary') {
+      return deserialize<_imgq6k0z.RewardsSummary>(data['data']);
     }
     if (dataClassName == 'RideMatchResult') {
       return deserialize<_imlkyakt.RideMatchResult>(data['data']);
@@ -1101,6 +1275,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'ReliabilityEvent') {
       return deserialize<_igneosf7.ReliabilityEvent>(data['data']);
+    }
+    if (dataClassName == 'RewardAchievement') {
+      return deserialize<_ixk2yzgv.RewardAchievement>(data['data']);
     }
     if (dataClassName == 'RideDispute') {
       return deserialize<_imbyn4wd.RideDispute>(data['data']);

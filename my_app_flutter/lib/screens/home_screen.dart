@@ -2,11 +2,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/gosteady_map.dart';
 
 class HomeScreen extends StatelessWidget {
   final RideSureController controller;
@@ -40,9 +42,9 @@ class HomeScreen extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: controller.loadAll,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         children: [
-          // Header greeting & live stream status
+          // Sleek Header: Greeting + Live Corridor Badge
           Row(
             children: [
               Expanded(
@@ -50,18 +52,20 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Good day, ${profile.fullName.split(' ').first}',
+                      'Hi, ${profile.fullName.split(' ').first}',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 22,
+                        fontSize: 24,
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                         color: RideSureColors.navy,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
-                      '${profile.role.name.toUpperCase()} • ${profile.organization ?? "Daily Commuter"}',
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 11,
+                      'Hyderabad • ${profile.organization ?? "Daily Commuter"}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
                         color: RideSureColors.textSecondary,
                       ),
                     ),
@@ -93,42 +97,42 @@ class HomeScreen extends StatelessWidget {
                   color: RideSureColors.emergency,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    const Row(
-                      children: [
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
                             'Zero-Stranding Recovery Active',
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                              fontSize: 14.5,
                             ),
                           ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Your ride has been disrupted. GoSteady is finding your alternative commute (${activeRec.request.recoveredPassengers}/${activeRec.request.affectedPassengers} recovered).',
-                      style: const TextStyle(
-                        color: Color(0xFFFEE2E2),
-                        fontSize: 12.5,
-                        height: 1.4,
+                          const SizedBox(height: 3),
+                          Text(
+                            'Your ride has been disrupted. GoSteady is finding your alternative commute (${activeRec.request.recoveredPassengers}/${activeRec.request.affectedPassengers} recovered).',
+                            style: const TextStyle(
+                              color: Color(0xFFFEE2E2),
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 18,
                     ),
                   ],
                 ),
@@ -137,7 +141,160 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
-          // Key Metrics Grid
+          // Sleek Horizontal Quick Action Pills
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _ActionChipButton(
+                  icon: Icons.search_rounded,
+                  label: 'Find Ride',
+                  color: RideSureColors.mobility,
+                  onTap: () => onNavigateTab(1),
+                ),
+                const SizedBox(width: 8),
+                _ActionChipButton(
+                  icon: Icons.bolt_rounded,
+                  label: 'Recovery',
+                  color: RideSureColors.emergency,
+                  onTap: () => onNavigateTab(2),
+                ),
+                const SizedBox(width: 8),
+                _ActionChipButton(
+                  icon: Icons.groups_rounded,
+                  label: 'Rescue Net',
+                  color: RideSureColors.emerald,
+                  onTap: onOpenNetwork,
+                ),
+                const SizedBox(width: 8),
+                _ActionChipButton(
+                  icon: Icons.mic_rounded,
+                  label: 'Voice AI',
+                  color: RideSureColors.aiViolet,
+                  onTap: onOpenVoice,
+                ),
+                if (controller.isAdmin) ...[
+                  const SizedBox(width: 8),
+                  _ActionChipButton(
+                    icon: Icons.admin_panel_settings_rounded,
+                    label: 'Admin',
+                    color: RideSureColors.navy,
+                    onTap: onOpenAdmin,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Sleek Unified Hyderabad Corridor Map + Today's Commute Card
+          Container(
+            decoration: BoxDecoration(
+              color: RideSureColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: RideSureColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: RideSureColors.navy.withValues(alpha: 0.04),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Hyderabad Corridor',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: RideSureColors.navy,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => onNavigateTab(1),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          'Browse rides →',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: RideSureColors.mobility,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: GoSteadyMap(
+                    mapConfig: controller.mapConfig,
+                    height: 195,
+                    pickup: LatLng(
+                      profile.homeLat ?? 17.4483,
+                      profile.homeLng ?? 78.3915,
+                    ),
+                    destination: LatLng(
+                      profile.destinationLat ?? 17.4449,
+                      profile.destinationLng ?? 78.3498,
+                    ),
+                    routePoints:
+                        controller.activeMapRoute?.polyline ?? const [],
+                    nearbyRidePins: controller.activeRides
+                        .map((r) => LatLng(r.originLat, r.originLng))
+                        .toList(),
+                    isDisrupted: hasActiveDisruption,
+                    badgeLabel: hasActiveDisruption
+                        ? 'DISRUPTED CORRIDOR'
+                        : '${controller.activeRides.length} ACTIVE RIDES • HYD',
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: dash.upcomingDriverRides.isNotEmpty
+                      ? _CompactRideSummary(
+                          title: dash.upcomingDriverRides.first.title,
+                          meta:
+                              'Driving • ${formatShortDate(dash.upcomingDriverRides.first.departureTime)} • ${dash.upcomingDriverRides.first.availableSeats}/${dash.upcomingDriverRides.first.totalSeats} seats open',
+                          onTap: () => onNavigateTab(1),
+                        )
+                      : dash.upcomingPassengerParticipations.isNotEmpty
+                      ? _CompactRideSummary(
+                          title:
+                              '${dash.upcomingPassengerParticipations.first.pickupLabel} → ${dash.upcomingPassengerParticipations.first.dropLabel}',
+                          meta:
+                              'Status: ${dash.upcomingPassengerParticipations.first.status.name.toUpperCase()} • ${dash.backupGroup?.name ?? "Protected"}',
+                          onTap: () => onNavigateTab(
+                            dash.upcomingPassengerParticipations.first.status ==
+                                    ParticipantStatus.disrupted
+                                ? 2
+                                : 1,
+                          ),
+                        )
+                      : _CompactRideSummary(
+                          title:
+                              '${profile.homeLabel ?? "Madhapur Metro"} → ${profile.destinationLabel ?? "IIIT Hyderabad"}',
+                          meta: 'Tap to find compatible Hyderabad rides',
+                          onTap: () => onNavigateTab(1),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Compact TrustScore & Carbon Impact Row
           Row(
             children: [
               Expanded(
@@ -149,136 +306,66 @@ class HomeScreen extends StatelessWidget {
                   accent: RideSureColors.emerald,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: MetricCard(
                   label: 'CO2 Avoided',
                   value: '${dash.carbonAvoidedKg.toStringAsFixed(1)} kg',
-                  subtitle: 'Estimated impact',
+                  subtitle: 'SDG 11 estimate',
                   icon: Icons.eco_rounded,
                   accent: RideSureColors.cyan,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // Quick Actions Grid
-          const SectionHeader(title: 'Quick Actions'),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.05,
-            children: [
-              _QuickActionTile(
-                icon: Icons.search_rounded,
-                label: 'Find Ride',
-                color: RideSureColors.mobility,
-                onTap: () => onNavigateTab(1),
-              ),
-              _QuickActionTile(
-                icon: Icons.bolt_rounded,
-                label: 'Recovery',
-                color: RideSureColors.emergency,
-                onTap: () => onNavigateTab(2),
-              ),
-              _QuickActionTile(
-                icon: Icons.mic_rounded,
-                label: 'Voice AI',
-                color: RideSureColors.aiViolet,
-                onTap: onOpenVoice,
-              ),
-              _QuickActionTile(
-                icon: Icons.groups_rounded,
-                label: 'Rescue Net',
-                color: RideSureColors.emerald,
-                onTap: onOpenNetwork,
-              ),
-              _QuickActionTile(
-                icon: Icons.analytics_rounded,
-                label: 'Trust',
-                color: RideSureColors.navySoft,
-                onTap: () => onNavigateTab(3),
-              ),
-              _QuickActionTile(
-                icon: Icons.admin_panel_settings_rounded,
-                label: controller.isAdmin ? 'Admin' : 'SDG 11',
-                color: RideSureColors.cyan,
-                onTap: controller.isAdmin
-                    ? onOpenAdmin
-                    : () => onNavigateTab(3),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-
-          // Today's Upcoming Commute
-          SectionHeader(
-            title: "Today's Commute",
-            actionLabel: 'View all',
-            onAction: () => onNavigateTab(1),
-          ),
-          const SizedBox(height: 10),
-          if (dash.upcomingDriverRides.isNotEmpty)
-            ...dash.upcomingDriverRides.take(1).map(
-                  (r) => _CommuteRideCard(
-                    title: r.title,
-                    subtitle: 'Driving • ${formatShortDate(r.departureTime)}',
-                    origin: r.originLabel,
-                    destination: r.destinationLabel,
-                    corridorCode: r.corridorCode,
-                    seatsLabel: '${r.availableSeats}/${r.totalSeats} free',
-                    delayMinutes: r.currentDelayMinutes,
-                    onOpen: () => onNavigateTab(1),
-                  ),
-                )
-          else if (dash.upcomingPassengerParticipations.isNotEmpty)
-            _ParticipationStatusCard(
-              participation: dash.upcomingPassengerParticipations.first,
-              onOpenRecovery: () => onNavigateTab(2),
-            )
-          else
-            EmptyStateCard(
-              icon: Icons.commute_rounded,
-              title: 'No upcoming commute scheduled',
-              message:
-                  'Search compatible rides along your corridor or create a shared commute.',
-              actionLabel: 'Find a Ride',
-              onAction: () => onNavigateTab(1),
-            ),
-          const SizedBox(height: 18),
-
-          // Backup Commute Group Status
-          SectionHeader(
-            title: 'Commute Protection',
-            actionLabel: 'Manage',
-            onAction: onOpenNetwork,
-          ),
-          const SizedBox(height: 10),
+          // Commute Protection Card
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: RideSureColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: RideSureColors.border),
             ),
             child: Column(
               children: [
+                Row(
+                  children: [
+                    const Text(
+                      'Commute Protection',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: RideSureColors.navy,
+                      ),
+                    ),
+                    const Spacer(),
+                    InkWell(
+                      onTap: onOpenNetwork,
+                      child: const Text(
+                        'Manage',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: RideSureColors.mobility,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 _ProtectionRow(
-                  label: 'Primary Group',
+                  label: 'Primary Pod',
                   value: dash.primaryGroup?.name ?? 'Not joined yet',
                   icon: Icons.people_rounded,
                   color: RideSureColors.mobility,
                 ),
-                const Divider(height: 18),
+                const Divider(height: 16),
                 _ProtectionRow(
-                  label: 'Backup Rescue Group',
+                  label: 'Backup Rescue Network',
                   value: dash.backupGroup != null
-                      ? '${dash.backupGroup!.name} (${dash.backupGroup!.activeSeatsAvailable} backup seats)'
+                      ? '${dash.backupGroup!.name} (${dash.backupGroup!.activeSeatsAvailable} seats)'
                       : 'Join a corridor backup group',
                   icon: Icons.shield_rounded,
                   color: RideSureColors.emerald,
@@ -286,9 +373,9 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
 
-          // Interactive Hackathon Demo Trigger Card
+          // Interactive Hackathon Zero-Stranding Demo Card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -320,7 +407,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     StatusPill(
-                      label: 'DEMO',
+                      label: 'HYD DEMO',
                       color: RideSureColors.aiViolet,
                       backgroundColor: Colors.white,
                     ),
@@ -328,7 +415,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Cancel "Morning College Express" (3 confirmed passengers) and watch GoSteady generate ranked backup options in real time.',
+                  'Disrupt "Morning College Express" (Jubilee Hills → IIIT Hyderabad, 3 passengers) and watch GoSteady rank live alternatives.',
                   style: TextStyle(
                     fontSize: 12,
                     color: RideSureColors.textSecondary,
@@ -382,7 +469,7 @@ class HomeScreen extends StatelessWidget {
                                 if (context.mounted && snap != null) {
                                   showRideSureToast(
                                     context,
-                                    'Breakdown emergency logged — penalty waived.',
+                                    'Breakdown logged — penalty waived.',
                                     isSuccess: true,
                                   );
                                   onNavigateTab(2);
@@ -397,77 +484,19 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-
-          if (dash.recentNotifications.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            const SectionHeader(title: 'Recent Alerts'),
-            const SizedBox(height: 10),
-            ...dash.recentNotifications.take(3).map(
-                  (n) => Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: RideSureColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: RideSureColors.border),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          n.type == NotificationType.emergencyAlert ||
-                                  n.type == NotificationType.rideCancelled
-                              ? Icons.warning_amber_rounded
-                              : Icons.notifications_active_rounded,
-                          size: 18,
-                          color: n.type == NotificationType.emergencyAlert
-                              ? RideSureColors.emergency
-                              : n.type == NotificationType.replacementConfirmed
-                              ? RideSureColors.emerald
-                              : RideSureColors.mobility,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                n.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: RideSureColors.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                n.body,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: RideSureColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _QuickActionTile extends StatelessWidget {
+class _ActionChipButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
   final VoidCallback onTap;
 
-  const _QuickActionTile({
+  const _ActionChipButton({
     required this.icon,
     required this.label,
     required this.color,
@@ -476,200 +505,106 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        decoration: BoxDecoration(
-          color: RideSureColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: RideSureColors.border),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 20, color: color),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: RideSureColors.navy,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CommuteRideCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String origin;
-  final String destination;
-  final String corridorCode;
-  final String seatsLabel;
-  final int delayMinutes;
-  final VoidCallback onOpen;
-
-  const _CommuteRideCard({
-    required this.title,
-    required this.subtitle,
-    required this.origin,
-    required this.destination,
-    required this.corridorCode,
-    required this.seatsLabel,
-    required this.delayMinutes,
-    required this.onOpen,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onOpen,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: RideSureColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: RideSureColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: RideSureColors.navy,
-                        ),
-                      ),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: RideSureColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                StatusPill(
-                  label: delayMinutes > 0 ? '+${delayMinutes}m' : seatsLabel,
-                  color: delayMinutes > 0
-                      ? RideSureColors.amber
-                      : RideSureColors.emerald,
-                  backgroundColor: delayMinutes > 0
-                      ? RideSureColors.amberSoft
-                      : RideSureColors.emeraldSoft,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            RouteCorridorVisual(
-              origin: origin,
-              destination: destination,
-              corridorCode: corridorCode,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ParticipationStatusCard extends StatelessWidget {
-  final RideParticipant participation;
-  final VoidCallback onOpenRecovery;
-
-  const _ParticipationStatusCard({
-    required this.participation,
-    required this.onOpenRecovery,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final disrupted = participation.status == ParticipantStatus.disrupted;
-    final recovered = participation.status == ParticipantStatus.recovered;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: disrupted
-            ? RideSureColors.emergencySoft
-            : RideSureColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: disrupted
-              ? RideSureColors.emergency.withValues(alpha: 0.35)
-              : RideSureColors.border,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Material(
+      color: RideSureColors.surface,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: RideSureColors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Text(
-                  '${participation.pickupLabel} → ${participation.dropLabel}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: RideSureColors.navy,
-                  ),
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: RideSureColors.navy,
                 ),
-              ),
-              StatusPill(
-                label: participation.status.name.toUpperCase(),
-                color: disrupted
-                    ? RideSureColors.emergency
-                    : recovered
-                    ? RideSureColors.emerald
-                    : RideSureColors.mobility,
-                backgroundColor: Colors.white,
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            participation.isBackupReplacement
-                ? 'Recovered via Zero-Stranding backup replacement.'
-                : 'Ride #${participation.rideId} • Detour +${participation.detourKm.toStringAsFixed(1)} km',
-            style: const TextStyle(
-              fontSize: 12,
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactRideSummary extends StatelessWidget {
+  final String title;
+  final String meta;
+  final VoidCallback onTap;
+
+  const _CompactRideSummary({
+    required this.title,
+    required this.meta,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: RideSureColors.background,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: RideSureColors.emeraldSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.commute_rounded,
+                size: 18,
+                color: RideSureColors.emerald,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                      color: RideSureColors.navy,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    meta,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: RideSureColors.textSecondary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
               color: RideSureColors.textSecondary,
             ),
-          ),
-          if (disrupted) ...[
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: RideSureColors.emergency,
-              ),
-              onPressed: onOpenRecovery,
-              icon: const Icon(Icons.bolt_rounded, size: 16),
-              label: const Text('View Backup Options'),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -698,9 +633,9 @@ class _ProtectionRow extends StatelessWidget {
             color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 18, color: color),
+          child: Icon(icon, size: 17, color: color),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

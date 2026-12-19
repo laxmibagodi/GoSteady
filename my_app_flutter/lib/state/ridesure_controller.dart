@@ -26,12 +26,18 @@ class RideSureController extends ChangeNotifier {
   List<CommuteBackupGroup> backupGroups = [];
   List<AppNotification> notifications = [];
   TrustSummary? trustSummary;
+  DriverPerformanceSummary? driverPerformance;
+  RewardsSummary? rewardsSummary;
   List<RideDispute> myDisputes = [];
   List<VoiceInteraction> voiceHistory = [];
   VoiceCommandResponse? lastVoiceResponse;
   AdminAnalyticsSnapshot? adminDashboard;
   List<RideDispute> adminDisputes = [];
   List<UserProfile> adminUsers = [];
+  List<Ride> adminAllRides = [];
+  SystemConfig? systemConfig;
+  MapConfigDto? mapConfig;
+  CalculatedRoute? activeMapRoute;
 
   RealtimeEvent? latestLiveEvent;
   StreamSubscription<RealtimeEvent>? _eventSub;
@@ -49,15 +55,20 @@ class RideSureController extends ChangeNotifier {
     await _ensureDemoSeededQuietly();
     if (isAuthenticated) {
       await loadAll();
-      _connectEventStream();
+      if (profile != null) {
+        _connectEventStream();
+      }
     }
   }
 
   void _onAuthChanged() {
     if (_disposed) return;
     if (isAuthenticated) {
-      loadAll();
-      _connectEventStream();
+      loadAll().then((_) {
+        if (!_disposed && isAuthenticated && profile != null) {
+          _connectEventStream();
+        }
+      });
     } else {
       _disconnectEventStream();
       profile = null;
@@ -118,11 +129,11 @@ class RideSureController extends ChangeNotifier {
         commuterType: commuterType,
         organization: organization,
         homeLabel: homeLabel,
-        homeLat: 12.9784,
-        homeLng: 77.6408,
+        homeLat: 17.4483,
+        homeLng: 78.3915,
         destinationLabel: destinationLabel,
-        destinationLat: 13.1338,
-        destinationLng: 77.5678,
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
         preferredDepartureTime: preferredDepartureTime,
         maxDetourKm: maxDetourKm,
         emergencyContactName: emergencyContactName,
@@ -131,6 +142,158 @@ class RideSureController extends ChangeNotifier {
       );
       await loadAll();
     });
+  }
+
+  Future<bool> registerDriver({
+    required String fullName,
+    String? phone,
+    CommuterType commuterType = CommuterType.college,
+    String? organization,
+    required String originLabel,
+    required String destinationLabel,
+    String preferredDepartureTime = '08:15',
+    String? returnTime,
+    String operatingDays = 'MON,TUE,WED,THU,FRI',
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    required String vehicleMake,
+    required String vehicleModel,
+    required String vehicleColor,
+    required String plateNumber,
+    required int totalSeats,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      profile = await client.ridesureAuth.registerDriver(
+        fullName: fullName,
+        phone: phone,
+        commuterType: commuterType,
+        organization: organization,
+        originLabel: originLabel,
+        originLat: 17.4286,
+        originLng: 78.4126,
+        destinationLabel: destinationLabel,
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
+        preferredDepartureTime: preferredDepartureTime,
+        returnTime: returnTime,
+        operatingDays: operatingDays,
+        emergencyContactName: emergencyContactName,
+        emergencyContactPhone: emergencyContactPhone,
+        vehicleMake: vehicleMake,
+        vehicleModel: vehicleModel,
+        vehicleColor: vehicleColor,
+        plateNumber: plateNumber,
+        totalSeats: totalSeats,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> registerCommuter({
+    required String fullName,
+    String? phone,
+    CommuterType commuterType = CommuterType.college,
+    String? organization,
+    required String pickupLabel,
+    required String destinationLabel,
+    String preferredDepartureTime = '08:15',
+    String operatingDays = 'MON,TUE,WED,THU,FRI',
+    double maxDetourKm = 3.5,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      profile = await client.ridesureAuth.registerCommuter(
+        fullName: fullName,
+        phone: phone,
+        commuterType: commuterType,
+        organization: organization,
+        pickupLabel: pickupLabel,
+        pickupLat: 17.4483,
+        pickupLng: 78.3915,
+        destinationLabel: destinationLabel,
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
+        preferredDepartureTime: preferredDepartureTime,
+        operatingDays: operatingDays,
+        maxDetourKm: maxDetourKm,
+        emergencyContactName: emergencyContactName,
+        emergencyContactPhone: emergencyContactPhone,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> updateAccountSettings({
+    required bool notificationsEnabled,
+    required bool locationSharingConsent,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    double? maxDetourKm,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      profile = await client.ridesureAuth.updateAccountSettings(
+        notificationsEnabled: notificationsEnabled,
+        locationSharingConsent: locationSharingConsent,
+        emergencyContactName: emergencyContactName,
+        emergencyContactPhone: emergencyContactPhone,
+        maxDetourKm: maxDetourKm,
+      );
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> verifyDriver(int userId, bool verified) async {
+    var ok = false;
+    await _run(() async {
+      await client.admin.verifyDriver(userId: userId, verified: verified);
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> setUserStatus(int userId, String status, {String? reason}) async {
+    var ok = false;
+    await _run(() async {
+      await client.admin.setUserStatus(
+        userId: userId,
+        status: status,
+        reason: reason,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> updateSystemConfig({
+    required int cancellationGraceMinutes,
+    required double maxDetourKm,
+    required int recoveryWindowMinutes,
+    required String routingProviderMode,
+    required bool autoRescueFallback,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      systemConfig = await client.admin.updateSystemConfig(
+        cancellationGraceMinutes: cancellationGraceMinutes,
+        maxDetourKm: maxDetourKm,
+        recoveryWindowMinutes: recoveryWindowMinutes,
+        routingProviderMode: routingProviderMode,
+        autoRescueFallback: autoRescueFallback,
+      );
+      ok = true;
+    });
+    return ok;
   }
 
   Future<void> loadAll() async {
@@ -152,6 +315,9 @@ class RideSureController extends ChangeNotifier {
         client.trust.getMyTrustSummary(),
         client.dispute.myDisputes(),
         client.voice.recentHistory(),
+        client.eta.getMapConfig(),
+        client.trust.getDriverPerformance(),
+        client.trust.getRewardsSummary(),
       ]);
 
       dashboard = results[0] as CommuteDashboardSnapshot;
@@ -166,16 +332,33 @@ class RideSureController extends ChangeNotifier {
       trustSummary = results[9] as TrustSummary;
       myDisputes = results[10] as List<RideDispute>;
       voiceHistory = results[11] as List<VoiceInteraction>;
+      mapConfig = results[12] as MapConfigDto;
+      driverPerformance = results[13] as DriverPerformanceSummary;
+      rewardsSummary = results[14] as RewardsSummary;
+
+      // Preload live Hyderabad corridor polyline for Home map.
+      try {
+        activeMapRoute = await client.eta.calculateRoute(
+          originLat: profile?.homeLat ?? 17.4483,
+          originLng: profile?.homeLng ?? 78.3915,
+          destinationLat: profile?.destinationLat ?? 17.4449,
+          destinationLng: profile?.destinationLng ?? 78.3498,
+        );
+      } catch (_) {}
 
       if (profile?.role == UserRole.admin) {
         final adminResults = await Future.wait<dynamic>([
           client.admin.getDashboard(),
           client.admin.listAllDisputes(),
           client.admin.listUsers(),
+          client.admin.listAllRides(),
+          client.admin.getSystemConfig(),
         ]);
         adminDashboard = adminResults[0] as AdminAnalyticsSnapshot;
         adminDisputes = adminResults[1] as List<RideDispute>;
         adminUsers = adminResults[2] as List<UserProfile>;
+        adminAllRides = adminResults[3] as List<Ride>;
+        systemConfig = adminResults[4] as SystemConfig;
       }
     }, showBusy: dashboard == null);
   }
@@ -203,10 +386,10 @@ class RideSureController extends ChangeNotifier {
   Future<void> searchRides({String? corridorCode}) async {
     await _run(() async {
       matchResults = await client.ride.searchRides(
-        pickupLat: profile?.homeLat ?? 12.9784,
-        pickupLng: profile?.homeLng ?? 77.6408,
-        dropLat: profile?.destinationLat ?? 13.1338,
-        dropLng: profile?.destinationLng ?? 77.5678,
+        pickupLat: profile?.homeLat ?? 17.4483,
+        pickupLng: profile?.homeLng ?? 78.3915,
+        dropLat: profile?.destinationLat ?? 17.4449,
+        dropLng: profile?.destinationLng ?? 78.3498,
         corridorCode: corridorCode,
         maxDetourKm: 8.0,
       );
@@ -453,13 +636,14 @@ class RideSureController extends ChangeNotifier {
 
   Future<VoiceCommandResponse?> sendVoiceCommand(
     String transcript, {
+    String locale = 'en-IN',
     bool confirmed = false,
   }) async {
     VoiceCommandResponse? response;
     await _run(() async {
       response = await client.voice.sendCommand(
         transcript: transcript,
-        locale: 'en-IN',
+        locale: locale,
         confirmed: confirmed,
       );
       lastVoiceResponse = response;
@@ -469,6 +653,35 @@ class RideSureController extends ChangeNotifier {
       }
     });
     return response;
+  }
+
+  Future<CalculatedRoute?> calculateRoute({
+    required double originLat,
+    required double originLng,
+    required double destLat,
+    required double destLng,
+  }) async {
+    try {
+      final route = await client.eta.calculateRoute(
+        originLat: originLat,
+        originLng: originLng,
+        destinationLat: destLat,
+        destinationLng: destLng,
+      );
+      activeMapRoute = route;
+      notifyListeners();
+      return route;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<PlaceSuggestion>> searchPlaces(String query) async {
+    try {
+      return await client.eta.searchPlaces(query);
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> markAllNotificationsRead() async {

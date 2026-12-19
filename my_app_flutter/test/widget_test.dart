@@ -28,11 +28,11 @@ void main() {
                 accent: RideSureColors.emerald,
               ),
               RouteCorridorVisual(
-                origin: 'Indiranagar Metro',
-                destination: 'BMSIT Campus',
-                corridorCode: 'UNI-IND-BMS',
+                origin: 'Madhapur Metro',
+                destination: 'IIIT Hyderabad',
+                corridorCode: 'HYD-JUB-IIIT',
                 overlapPct: 92,
-                distanceKm: 23.4,
+                distanceKm: 9.4,
               ),
             ],
           ),
@@ -43,7 +43,7 @@ void main() {
     expect(find.text('LIVE'), findsOneWidget);
     expect(find.text('TrustScore'), findsOneWidget);
     expect(find.text('89.5'), findsOneWidget);
-    expect(find.text('UNI-IND-BMS'), findsOneWidget);
+    expect(find.text('HYD-JUB-IIIT'), findsOneWidget);
     expect(find.text('92% match'), findsOneWidget);
   });
 }
