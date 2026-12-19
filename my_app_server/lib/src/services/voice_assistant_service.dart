@@ -62,10 +62,10 @@ class VoiceAssistantService {
       case VoiceIntent.findRide:
         final rides = await lifecycle.searchCompatibleRides(
           session,
-          pickupLat: user.homeLat ?? 12.9716,
-          pickupLng: user.homeLng ?? 77.5946,
-          dropLat: user.destinationLat ?? 12.9352,
-          dropLng: user.destinationLng ?? 77.6245,
+          pickupLat: user.homeLat ?? 17.4483,
+          pickupLng: user.homeLng ?? 78.3915,
+          dropLat: user.destinationLat ?? 17.4449,
+          dropLng: user.destinationLng ?? 78.3498,
           excludeDriverId: user.id,
         );
         if (rides.isEmpty) {
