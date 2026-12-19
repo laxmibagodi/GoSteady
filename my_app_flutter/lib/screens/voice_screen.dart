@@ -53,7 +53,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('RideSure Voice AI'),
+        title: const Text('GoSteady Voice AI'),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 12),
@@ -321,7 +321,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       controller: _inputCtrl,
                       onSubmitted: (v) => _send(v),
                       decoration: const InputDecoration(
-                        hintText: 'Speak or type a RideSure command...',
+                        hintText: 'Speak or type a GoSteady command...',
                       ),
                     ),
                   ),

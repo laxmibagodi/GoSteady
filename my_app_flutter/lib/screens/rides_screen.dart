@@ -7,6 +7,7 @@ import 'package:my_app_client/my_app_client.dart';
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'ride_detail_screen.dart';
 
 class RidesScreen extends StatefulWidget {
   final RideSureController controller;
@@ -229,6 +230,21 @@ class _RidesScreenState extends State<RidesScreen> {
                       backgroundColor: RideSureColors.surfaceMuted,
                     ),
                     const Spacer(),
+                    OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => RideDetailScreen(
+                              controller: c,
+                              ride: m.ride,
+                              onJumpToRecovery: widget.onJumpToRecovery,
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Details'),
+                    ),
+                    const SizedBox(width: 6),
                     FilledButton(
                       onPressed: c.isBusy
                           ? null

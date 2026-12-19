@@ -123,7 +123,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Your ride has been disrupted. RideSure is finding your alternative commute (${activeRec.request.recoveredPassengers}/${activeRec.request.affectedPassengers} recovered).',
+                      'Your ride has been disrupted. GoSteady is finding your alternative commute (${activeRec.request.recoveredPassengers}/${activeRec.request.affectedPassengers} recovered).',
                       style: const TextStyle(
                         color: Color(0xFFFEE2E2),
                         fontSize: 12.5,
@@ -328,7 +328,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Cancel "Morning College Express" (3 confirmed passengers) and watch RideSure generate ranked backup options in real time.',
+                  'Cancel "Morning College Express" (3 confirmed passengers) and watch GoSteady generate ranked backup options in real time.',
                   style: TextStyle(
                     fontSize: 12,
                     color: RideSureColors.textSecondary,

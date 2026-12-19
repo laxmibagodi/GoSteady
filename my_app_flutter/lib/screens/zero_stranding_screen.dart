@@ -376,7 +376,7 @@ class _RecoveryEventCard extends StatelessWidget {
             child: Text(
               recovered
                   ? req.summaryMessage
-                  : 'Your ride has been disrupted. RideSure is finding your alternative commute.\n${req.summaryMessage}',
+                  : 'Your ride has been disrupted. GoSteady is finding your alternative commute.\n${req.summaryMessage}',
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.4,

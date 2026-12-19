@@ -1,7 +1,6 @@
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app_client/my_app_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart'
     hide UserProfile;
@@ -38,69 +37,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Brand Hero Card
+                  // Official GoSteady Logo Hero Card (preserves full logo & tagline)
                   Container(
-                    padding: const EdgeInsets.all(22),
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
                     decoration: BoxDecoration(
-                      color: RideSureColors.navy,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: RideSureColors.border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: RideSureColors.navy.withValues(alpha: 0.06),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: RideSureColors.mobility,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.shield_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              'RideSure',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const Spacer(),
-                            const StatusPill(
-                              label: 'SDG 11',
-                              color: Color(0xFF6EE7B7),
-                              backgroundColor: Color(0xFF064E3B),
-                              icon: Icons.eco_rounded,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Never Get Stranded.\nCommute Together.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 26,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                        const GoSteadyLogo(height: 170),
+                        const SizedBox(height: 12),
                         const Text(
-                          'AI-powered commuter reliability network with instant Zero-Stranding recovery when a confirmed ride cancels.',
+                          'Instant Zero-Stranding recovery when a confirmed ride cancels — backed by trusted commuter groups.',
                           style: TextStyle(
                             fontSize: 13,
                             height: 1.45,
-                            color: Color(0xFFCBD5E1),
+                            color: RideSureColors.textSecondary,
                           ),
+                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         const Wrap(
+                          alignment: WrapAlignment.center,
                           spacing: 8,
                           runSpacing: 8,
                           children: [
@@ -407,7 +374,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         preferredDepartureTime: _timeCtrl.text,
                       );
                     },
-              child: const Text('Save & Enter RideSure'),
+              child: const Text('Save & Enter GoSteady'),
             ),
           ],
         ),
@@ -427,20 +394,23 @@ class _HeroFeatureChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
+        color: RideSureColors.emeraldSoft,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: RideSureColors.emerald.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: const Color(0xFF7DD3FC)),
+          Icon(icon, size: 13, color: RideSureColors.emerald),
           const SizedBox(width: 5),
           Text(
             label,
             style: const TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              color: RideSureColors.navy,
             ),
           ),
         ],

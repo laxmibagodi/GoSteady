@@ -1,7 +1,6 @@
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
@@ -10,17 +9,23 @@ import '../widgets/common_widgets.dart';
 import 'admin_screen.dart';
 import 'home_screen.dart';
 import 'rescue_network_screen.dart';
+import 'ride_history_screen.dart';
 import 'rides_screen.dart';
 import 'trust_screen.dart';
 import 'voice_screen.dart';
 import 'zero_stranding_screen.dart';
 
-/// Main authenticated navigation shell with live notifications drawer,
-/// role switcher, and floating Voice Assistant button.
+/// Main authenticated navigation shell with GoSteady logo branding, live
+/// notifications drawer, Ride History, Replay Intro, role switcher, and Voice FAB.
 class RideSureShell extends StatefulWidget {
   final RideSureController controller;
+  final VoidCallback? onReplayIntro;
 
-  const RideSureShell({super.key, required this.controller});
+  const RideSureShell({
+    super.key,
+    required this.controller,
+    this.onReplayIntro,
+  });
 
   @override
   State<RideSureShell> createState() => _RideSureShellState();
@@ -52,29 +57,9 @@ class _RideSureShellState extends State<RideSureShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: RideSureColors.navy,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const Icon(
-                Icons.shield_rounded,
-                color: Colors.white,
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'RideSure',
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                color: RideSureColors.navy,
-              ),
-            ),
+            GoSteadyLogo(height: 36),
           ],
         ),
         actions: [
@@ -104,6 +89,10 @@ class _RideSureShellState extends State<RideSureShell> {
             onSelected: (value) async {
               if (value == 'sign_out') {
                 await c.signOut();
+              } else if (value == 'history') {
+                _push(RideHistoryScreen(controller: c));
+              } else if (value == 'replay_intro') {
+                widget.onReplayIntro?.call();
               } else {
                 await c.demoSignIn(value);
                 if (context.mounted) {
@@ -116,6 +105,15 @@ class _RideSureShellState extends State<RideSureShell> {
               }
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'history',
+                child: Text('Ride History'),
+              ),
+              PopupMenuItem(
+                value: 'replay_intro',
+                child: Text('Replay Intro Video'),
+              ),
+              PopupMenuDivider(),
               PopupMenuItem(
                 value: 'passenger',
                 child: Text('Switch: Passenger (Aarav)'),

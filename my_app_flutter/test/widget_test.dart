@@ -6,7 +6,7 @@ import 'package:my_app/theme/ridesure_theme.dart';
 import 'package:my_app/widgets/common_widgets.dart';
 
 void main() {
-  testWidgets('StatusPill and MetricCard render RideSure metrics cleanly', (
+  testWidgets('GoSteadyLogo, StatusPill, and MetricCard render cleanly', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -15,6 +15,7 @@ void main() {
         home: const Scaffold(
           body: Column(
             children: [
+              GoSteadyLogo(height: 60),
               StatusPill(
                 label: 'LIVE',
                 color: RideSureColors.emerald,
