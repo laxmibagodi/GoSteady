@@ -86,10 +86,21 @@ class EtaEndpoint extends Endpoint {
     int rideId,
   ) async {
     await AuthGuard.requireProfile(session);
+    final ride = await Ride.db.findById(session, rideId);
+    List<GeoPointDto>? polyline;
+    if (ride != null) {
+      final route = await ProviderRegistry.routing(session).calculateRoute(
+        originLat: ride.originLat,
+        originLng: ride.originLng,
+        destinationLat: ride.destinationLat,
+        destinationLng: ride.destinationLng,
+      );
+      polyline = route.polyline;
+    }
     return _service.startApproachSimulation(
       session,
       rideId: rideId,
-      activeRouting: ProviderRegistry.routing(session),
+      routePolyline: polyline,
     );
   }
 

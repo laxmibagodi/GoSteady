@@ -908,18 +908,54 @@ class _CommuterMyCommuteTabState extends State<_CommuterMyCommuteTab> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    GoSteadyMap(
-                      mapConfig: c.mapConfig,
-                      height: 145,
-                      pickup: LatLng(ride.originLat, ride.originLng),
-                      destination: LatLng(
-                        ride.destinationLat,
-                        ride.destinationLng,
-                      ),
-                      isDisrupted:
-                          ride.status == RideStatus.cancelled ||
-                          ride.status == RideStatus.emergencyCancelled,
-                      badgeLabel: '${ride.corridorCode} • Live Route',
+                    Builder(
+                      builder: (_) {
+                        final sim =
+                            c.driverSimulation?.rideId == ride.id
+                            ? c.driverSimulation
+                            : null;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GoSteadyMap(
+                              mapConfig: c.mapConfig,
+                              height: 155,
+                              pickup: LatLng(ride.originLat, ride.originLng),
+                              destination: LatLng(
+                                ride.destinationLat,
+                                ride.destinationLng,
+                              ),
+                              nearbyRidePins: sim != null
+                                  ? [LatLng(sim.currentLat, sim.currentLng)]
+                                  : const [],
+                              isDisrupted:
+                                  ride.status == RideStatus.cancelled ||
+                                  ride.status == RideStatus.emergencyCancelled,
+                              badgeLabel: sim != null
+                                  ? 'DEMO SIM • ${sim.statusLabel} • ${sim.estimatedMinutes} min'
+                                  : '${ride.corridorCode} • Live Route',
+                            ),
+                            if (sim != null) ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: RideSureColors.mobilitySoft,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${sim.statusLabel}: ${sim.remainingDistanceKm} km away (~${sim.estimatedMinutes} min, ${sim.progressPct.toStringAsFixed(0)}%) — ${sim.disclaimer}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: RideSureColors.navy,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 10),
                     Wrap(
@@ -930,6 +966,26 @@ class _CommuterMyCommuteTabState extends State<_CommuterMyCommuteTab> {
                             (ride.status == RideStatus.confirmed ||
                                 ride.status == RideStatus.inProgress ||
                                 ride.status == RideStatus.scheduled)) ...[
+                          FilledButton.tonalIcon(
+                            onPressed: () {
+                              if (c.driverSimulation?.rideId == ride.id) {
+                                c.stopDriverApproachSimulation(ride.id!);
+                              } else {
+                                c.startDriverApproachSimulation(ride.id!);
+                              }
+                            },
+                            icon: Icon(
+                              c.driverSimulation?.rideId == ride.id
+                                  ? Icons.stop_rounded
+                                  : Icons.navigation_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              c.driverSimulation?.rideId == ride.id
+                                  ? 'Stop Sim'
+                                  : 'Simulate Approach (DEMO)',
+                            ),
+                          ),
                           FilledButton.tonalIcon(
                             onPressed: c.isBusy
                                 ? null

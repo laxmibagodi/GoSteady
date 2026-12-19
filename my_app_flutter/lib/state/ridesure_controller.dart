@@ -38,6 +38,8 @@ class RideSureController extends ChangeNotifier {
   SystemConfig? systemConfig;
   MapConfigDto? mapConfig;
   CalculatedRoute? activeMapRoute;
+  DriverSimulationState? driverSimulation;
+  Timer? _simTimer;
 
   RealtimeEvent? latestLiveEvent;
   StreamSubscription<RealtimeEvent>? _eventSub;
@@ -746,10 +748,46 @@ class RideSureController extends ChangeNotifier {
   }
 
   void _disconnectEventStream() {
+    _simTimer?.cancel();
     _reconnectTimer?.cancel();
     _eventSub?.cancel();
     _eventSub = null;
     isStreamConnected = false;
+  }
+
+  Future<void> startDriverApproachSimulation(int rideId) async {
+    _simTimer?.cancel();
+    await _run(() async {
+      driverSimulation = await client.eta.startLocationSimulation(rideId);
+    }, showBusy: false);
+    if (driverSimulation != null && !driverSimulation!.isArrived) {
+      _simTimer = Timer.periodic(const Duration(seconds: 2), (t) async {
+        if (_disposed || !isAuthenticated) {
+          t.cancel();
+          return;
+        }
+        try {
+          final next = await client.eta.advanceLocationSimulation(
+            rideId,
+            stepIncrement: 2,
+          );
+          if (next == null || next.isArrived) {
+            t.cancel();
+          }
+          driverSimulation = next;
+          notifyListeners();
+        } catch (_) {
+          t.cancel();
+        }
+      });
+    }
+  }
+
+  Future<void> stopDriverApproachSimulation(int rideId) async {
+    _simTimer?.cancel();
+    await client.eta.stopLocationSimulation(rideId);
+    driverSimulation = null;
+    notifyListeners();
   }
 
   Future<void> _run(

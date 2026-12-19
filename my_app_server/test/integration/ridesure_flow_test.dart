@@ -1,5 +1,7 @@
+import 'package:my_app_server/src/adapters/risk_predictor.dart';
 import 'package:my_app_server/src/generated/protocol.dart';
 import 'package:my_app_server/src/services/seed_service.dart';
+import 'package:my_app_server/src/services/trust_score_service.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
@@ -201,6 +203,132 @@ void main() {
       );
       expect(savedCfg.cancellationGraceMinutes, 45);
       expect(savedCfg.maxDetourKm, 6.0);
+    });
+
+    test('when cancellation penalties and punctuality rewards run then ledger enforces rates, idempotency and reversals', () async {
+      final session = sessionBuilder.build();
+      const trust = TrustScoreService();
+
+      expect(TrustScoreService.penaltyRateForNotice(noticeMinutes: 200), 0.0);
+      expect(TrustScoreService.penaltyRateForNotice(noticeMinutes: 150), 0.10);
+      expect(TrustScoreService.penaltyRateForNotice(noticeMinutes: 90), 0.25);
+      expect(TrustScoreService.penaltyRateForNotice(noticeMinutes: 20), 0.50);
+      expect(
+        TrustScoreService.penaltyRateForNotice(
+          noticeMinutes: 0,
+          isNoShow: true,
+        ),
+        0.75,
+      );
+
+      final driver = (await UserProfile.db.findFirstRow(
+        session,
+        where: (t) => t.email.equals(SeedService.demoDriverEmail),
+      ))!;
+      final startPts = driver.reliabilityPoints;
+
+      // Emergency is waived
+      final waived = await trust.applyCancellationPenaltyLedger(
+        session,
+        userId: driver.id!,
+        rideId: 1,
+        noticeMinutes: 10,
+        isConfirmedRide: true,
+        isEmergency: true,
+      );
+      expect(waived, isNull);
+
+      // 20 min notice => 50% penalty, idempotent, then reversible
+      final entry = await trust.applyCancellationPenaltyLedger(
+        session,
+        userId: driver.id!,
+        rideId: 9991,
+        noticeMinutes: 20,
+        isConfirmedRide: true,
+        isEmergency: false,
+        idempotencyKey: 'test_penalty_9991',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.pointsDelta, -(startPts * 0.50).floor());
+
+      final dup = await trust.applyCancellationPenaltyLedger(
+        session,
+        userId: driver.id!,
+        rideId: 9991,
+        noticeMinutes: 20,
+        isConfirmedRide: true,
+        isEmergency: false,
+        idempotencyKey: 'test_penalty_9991',
+      );
+      expect(dup!.id, entry.id);
+
+      final reversal = await trust.reversePenaltyLedger(
+        session,
+        ledgerId: entry.id!,
+        reason: 'Dispute upheld in test',
+      );
+      expect(reversal, isNotNull);
+      expect(reversal!.pointsDelta, -entry.pointsDelta);
+
+      final afterReversal = (await UserProfile.db.findById(session, driver.id!))!;
+      expect(afterReversal.reliabilityPoints, startPts);
+
+      // Punctuality reward (+10 on-time)
+      final awarded = await trust.awardPunctualityPoints(
+        session,
+        userId: driver.id!,
+        rideId: 9992,
+        delayMinutes: 0,
+      );
+      expect(awarded, greaterThanOrEqualTo(10));
+    });
+
+    test('when map approach simulation runs then advances along route and reaches DRIVER_ARRIVED', () async {
+      final rides = await endpoints.ride.listActiveRides(passengerSession);
+      final rideId = rides.first.id!;
+
+      final simStart = await endpoints.eta.startLocationSimulation(
+        passengerSession,
+        rideId,
+      );
+      expect(simStart.isSimulated, isTrue);
+      expect(simStart.disclaimer, contains('DEMO / SIMULATED'));
+      expect(simStart.statusLabel, 'DRIVER_EN_ROUTE');
+
+      var simEnd = await endpoints.eta.advanceLocationSimulation(
+        passengerSession,
+        rideId,
+        stepIncrement: 50,
+      );
+      var guard = 0;
+      while (simEnd != null && !simEnd.isArrived && guard < 20) {
+        guard++;
+        simEnd = await endpoints.eta.advanceLocationSimulation(
+          passengerSession,
+          rideId,
+          stepIncrement: 50,
+        );
+      }
+      expect(simEnd, isNotNull);
+      expect(simEnd!.isArrived, isTrue);
+      expect(simEnd.statusLabel, 'DRIVER_ARRIVED');
+    });
+
+    test('when external ML predictor is unconfigured then safely falls back to rule-based prediction', () async {
+      const ml = ExternalMLRiskPredictor();
+      expect(ml.isConfigured, isFalse);
+      final out = ml.predict(
+        const RiskPredictorInput(
+          completedRides: 8,
+          lateCancellations: 0,
+          noShows: 0,
+          emergencyWaivers: 0,
+          recentDelaysMinutes: 0,
+          currentTrustScore: 92,
+        ),
+      );
+      expect(out.riskLevel, RiskLevel.low);
+      expect(out.predictorName, contains('fallback'));
     });
   });
 }

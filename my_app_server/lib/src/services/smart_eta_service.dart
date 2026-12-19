@@ -213,7 +213,7 @@ class SmartEtaService {
   Future<DriverSimulationState> startApproachSimulation(
     Session session, {
     required int rideId,
-    IRoutingProvider? activeRouting,
+    List<GeoPointDto>? routePolyline,
   }) async {
     final ride = await Ride.db.findById(session, rideId);
     if (ride == null) {
@@ -232,17 +232,16 @@ class SmartEtaService {
       );
     }
 
-    final router = activeRouting ?? routing;
-    final route = await router.calculateRoute(
-      originLat: ride.originLat,
-      originLng: ride.originLng,
-      destinationLat: ride.destinationLat,
-      destinationLng: ride.destinationLng,
-    );
+    final polyline =
+        routePolyline ??
+        [
+          GeoPointDto(lat: ride.originLat, lng: ride.originLng),
+          GeoPointDto(lat: ride.destinationLat, lng: ride.destinationLng),
+        ];
 
     final state = locationProvider.startSimulation(
       rideId: rideId,
-      routePolyline: route.polyline,
+      routePolyline: polyline,
       targetLat: ride.destinationLat,
       targetLng: ride.destinationLng,
     );
