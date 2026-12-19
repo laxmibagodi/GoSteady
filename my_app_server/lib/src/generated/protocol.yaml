@@ -17,6 +17,11 @@ admin:
   - getDashboard:
   - listUsers:
   - listAllDisputes:
+  - listAllRides:
+  - verifyDriver:
+  - setUserStatus:
+  - getSystemConfig:
+  - updateSystemConfig:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
@@ -73,12 +78,17 @@ ridesureAuth:
   - getMyProfile:
   - upsertMyProfile:
   - registerVehicle:
+  - registerDriver:
+  - registerCommuter:
+  - updateAccountSettings:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
 trust:
   - getMyTrustSummary:
   - getMyRiskAssessment:
+  - getDriverPerformance:
+  - getRewardsSummary:
 voice:
   - sendCommand:
   - transcribeAudio:

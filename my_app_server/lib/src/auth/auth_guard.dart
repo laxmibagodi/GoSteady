@@ -32,7 +32,15 @@ class AuthGuard {
     if (profile == null) {
       throw RideSureException(
         code: 'PROFILE_NOT_FOUND',
-        message: 'Please complete your RideSure commuter profile first.',
+        message: 'Please complete your GoSteady profile first.',
+      );
+    }
+    if (profile.accountStatus == 'suspended') {
+      throw RideSureException(
+        code: 'ACCOUNT_SUSPENDED',
+        message:
+            profile.suspensionReason ??
+            'Your account has been suspended by an administrator.',
       );
     }
     return profile;

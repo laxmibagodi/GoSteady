@@ -47,6 +47,14 @@ class SeedService {
       15,
     );
 
+    // Ensure SystemConfig exists
+    if (await SystemConfig.db.count(session) == 0) {
+      await SystemConfig.db.insertRow(
+        session,
+        SystemConfig(updatedAt: now),
+      );
+    }
+
     // 1. Seed Hyderabad commuter profiles (creating real AuthUser rows when needed).
     final aarav = await _ensureUser(
       session,
@@ -840,6 +848,14 @@ class SeedService {
         notificationsEnabled: true,
         trustScore: trustScore,
         completedRidesCount: completedRides,
+        isVerified: true,
+        reliabilityPoints: (completedRides * 45) + 120,
+        rewardPoints: (completedRides * 40) + 100,
+        tierBadge: trustScore >= 92
+            ? 'Gold ${role == UserRole.driver ? "Driver" : "Commuter"}'
+            : trustScore >= 85
+            ? 'Silver ${role == UserRole.driver ? "Driver" : "Commuter"}'
+            : 'Reliable',
         isDemoAccount: isDemoAccount,
       ),
     );

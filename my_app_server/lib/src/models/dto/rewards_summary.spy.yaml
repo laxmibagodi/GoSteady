@@ -1,0 +1,6 @@
+class: RewardsSummary
+fields:
+  rewardPoints: int
+  tierBadge: String
+  achievements: List<RewardAchievement>
+  leaderboard: List<UserProfile>

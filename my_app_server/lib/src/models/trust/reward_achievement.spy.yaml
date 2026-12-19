@@ -1,0 +1,14 @@
+class: RewardAchievement
+table: reward_achievement
+fields:
+  userId: int, relation(parent=user_profile, onDelete=Cascade)
+  badgeCode: String
+  title: String
+  description: String
+  points: int
+  unlockedAt: DateTime, default=now
+
+indexes:
+  reward_achievement_user_badge_idx:
+    fields: userId, badgeCode
+    unique: true

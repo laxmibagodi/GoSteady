@@ -1,0 +1,15 @@
+class: DriverPerformanceSummary
+fields:
+  onTimePct: double
+  cancellationRatePct: double
+  avgDelayMinutes: double
+  completedRides: int
+  cancelledRides: int
+  seatUtilizationPct: double
+  sharedDistanceKm: double
+  estimatedCo2Kg: double
+  reliabilityPoints: int
+  rewardPoints: int
+  tierBadge: String
+  weeklyCompleted: List<int>
+  recommendations: List<String>

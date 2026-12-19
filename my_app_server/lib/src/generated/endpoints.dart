@@ -471,6 +471,126 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
                   .listAllDisputes(session),
         ),
+        'listAllRides': _is.MethodConnector(
+          name: 'listAllRides',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listAllRides(session),
+        ),
+        'verifyDriver': _is.MethodConnector(
+          name: 'verifyDriver',
+          params: {
+            'userId': _is.ParameterDescription(
+              name: 'userId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'verified': _is.ParameterDescription(
+              name: 'verified',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).verifyDriver(
+                    session,
+                    userId: params['userId'],
+                    verified: params['verified'],
+                  ),
+        ),
+        'setUserStatus': _is.MethodConnector(
+          name: 'setUserStatus',
+          params: {
+            'userId': _is.ParameterDescription(
+              name: 'userId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).setUserStatus(
+                    session,
+                    userId: params['userId'],
+                    status: params['status'],
+                    reason: params['reason'],
+                  ),
+        ),
+        'getSystemConfig': _is.MethodConnector(
+          name: 'getSystemConfig',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .getSystemConfig(session),
+        ),
+        'updateSystemConfig': _is.MethodConnector(
+          name: 'updateSystemConfig',
+          params: {
+            'cancellationGraceMinutes': _is.ParameterDescription(
+              name: 'cancellationGraceMinutes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'maxDetourKm': _is.ParameterDescription(
+              name: 'maxDetourKm',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'recoveryWindowMinutes': _is.ParameterDescription(
+              name: 'recoveryWindowMinutes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'routingProviderMode': _is.ParameterDescription(
+              name: 'routingProviderMode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'autoRescueFallback': _is.ParameterDescription(
+              name: 'autoRescueFallback',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .updateSystemConfig(
+                    session,
+                    cancellationGraceMinutes:
+                        params['cancellationGraceMinutes'],
+                    maxDetourKm: params['maxDetourKm'],
+                    recoveryWindowMinutes: params['recoveryWindowMinutes'],
+                    routingProviderMode: params['routingProviderMode'],
+                    autoRescueFallback: params['autoRescueFallback'],
+                  ),
+        ),
       },
     );
     connectors['analytics'] = _is.EndpointConnector(
@@ -1804,6 +1924,291 @@ class Endpoints extends _is.EndpointDispatch {
                         co2GramsPerKm: params['co2GramsPerKm'],
                       ),
         ),
+        'registerDriver': _is.MethodConnector(
+          name: 'registerDriver',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'commuterType': _is.ParameterDescription(
+              name: 'commuterType',
+              type: _is.getType<_in67j65e.CommuterType>(),
+              nullable: false,
+            ),
+            'organization': _is.ParameterDescription(
+              name: 'organization',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'originLabel': _is.ParameterDescription(
+              name: 'originLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'originLat': _is.ParameterDescription(
+              name: 'originLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'originLng': _is.ParameterDescription(
+              name: 'originLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLabel': _is.ParameterDescription(
+              name: 'destinationLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'destinationLat': _is.ParameterDescription(
+              name: 'destinationLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLng': _is.ParameterDescription(
+              name: 'destinationLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'preferredDepartureTime': _is.ParameterDescription(
+              name: 'preferredDepartureTime',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'returnTime': _is.ParameterDescription(
+              name: 'returnTime',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'operatingDays': _is.ParameterDescription(
+              name: 'operatingDays',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'emergencyContactName': _is.ParameterDescription(
+              name: 'emergencyContactName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'emergencyContactPhone': _is.ParameterDescription(
+              name: 'emergencyContactPhone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'vehicleMake': _is.ParameterDescription(
+              name: 'vehicleMake',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'vehicleModel': _is.ParameterDescription(
+              name: 'vehicleModel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'vehicleColor': _is.ParameterDescription(
+              name: 'vehicleColor',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'plateNumber': _is.ParameterDescription(
+              name: 'plateNumber',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'totalSeats': _is.ParameterDescription(
+              name: 'totalSeats',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .registerDriver(
+                        session,
+                        fullName: params['fullName'],
+                        phone: params['phone'],
+                        commuterType: params['commuterType'],
+                        organization: params['organization'],
+                        originLabel: params['originLabel'],
+                        originLat: params['originLat'],
+                        originLng: params['originLng'],
+                        destinationLabel: params['destinationLabel'],
+                        destinationLat: params['destinationLat'],
+                        destinationLng: params['destinationLng'],
+                        preferredDepartureTime:
+                            params['preferredDepartureTime'],
+                        returnTime: params['returnTime'],
+                        operatingDays: params['operatingDays'],
+                        emergencyContactName: params['emergencyContactName'],
+                        emergencyContactPhone: params['emergencyContactPhone'],
+                        vehicleMake: params['vehicleMake'],
+                        vehicleModel: params['vehicleModel'],
+                        vehicleColor: params['vehicleColor'],
+                        plateNumber: params['plateNumber'],
+                        totalSeats: params['totalSeats'],
+                      ),
+        ),
+        'registerCommuter': _is.MethodConnector(
+          name: 'registerCommuter',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'commuterType': _is.ParameterDescription(
+              name: 'commuterType',
+              type: _is.getType<_in67j65e.CommuterType>(),
+              nullable: false,
+            ),
+            'organization': _is.ParameterDescription(
+              name: 'organization',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'pickupLabel': _is.ParameterDescription(
+              name: 'pickupLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'pickupLat': _is.ParameterDescription(
+              name: 'pickupLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'pickupLng': _is.ParameterDescription(
+              name: 'pickupLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLabel': _is.ParameterDescription(
+              name: 'destinationLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'destinationLat': _is.ParameterDescription(
+              name: 'destinationLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLng': _is.ParameterDescription(
+              name: 'destinationLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'preferredDepartureTime': _is.ParameterDescription(
+              name: 'preferredDepartureTime',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'operatingDays': _is.ParameterDescription(
+              name: 'operatingDays',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'maxDetourKm': _is.ParameterDescription(
+              name: 'maxDetourKm',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'emergencyContactName': _is.ParameterDescription(
+              name: 'emergencyContactName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'emergencyContactPhone': _is.ParameterDescription(
+              name: 'emergencyContactPhone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .registerCommuter(
+                        session,
+                        fullName: params['fullName'],
+                        phone: params['phone'],
+                        commuterType: params['commuterType'],
+                        organization: params['organization'],
+                        pickupLabel: params['pickupLabel'],
+                        pickupLat: params['pickupLat'],
+                        pickupLng: params['pickupLng'],
+                        destinationLabel: params['destinationLabel'],
+                        destinationLat: params['destinationLat'],
+                        destinationLng: params['destinationLng'],
+                        preferredDepartureTime:
+                            params['preferredDepartureTime'],
+                        operatingDays: params['operatingDays'],
+                        maxDetourKm: params['maxDetourKm'],
+                        emergencyContactName: params['emergencyContactName'],
+                        emergencyContactPhone: params['emergencyContactPhone'],
+                      ),
+        ),
+        'updateAccountSettings': _is.MethodConnector(
+          name: 'updateAccountSettings',
+          params: {
+            'notificationsEnabled': _is.ParameterDescription(
+              name: 'notificationsEnabled',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'locationSharingConsent': _is.ParameterDescription(
+              name: 'locationSharingConsent',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'emergencyContactName': _is.ParameterDescription(
+              name: 'emergencyContactName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'emergencyContactPhone': _is.ParameterDescription(
+              name: 'emergencyContactPhone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'maxDetourKm': _is.ParameterDescription(
+              name: 'maxDetourKm',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .updateAccountSettings(
+                        session,
+                        notificationsEnabled: params['notificationsEnabled'],
+                        locationSharingConsent:
+                            params['locationSharingConsent'],
+                        emergencyContactName: params['emergencyContactName'],
+                        emergencyContactPhone: params['emergencyContactPhone'],
+                        maxDetourKm: params['maxDetourKm'],
+                      ),
+        ),
         'listMyVehicles': _is.MethodConnector(
           name: 'listMyVehicles',
           params: {},
@@ -1871,6 +2276,26 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
                   .getMyRiskAssessment(session),
+        ),
+        'getDriverPerformance': _is.MethodConnector(
+          name: 'getDriverPerformance',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .getDriverPerformance(session),
+        ),
+        'getRewardsSummary': _is.MethodConnector(
+          name: 'getRewardsSummary',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .getRewardsSummary(session),
         ),
       },
     );

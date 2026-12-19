@@ -132,4 +132,83 @@ class AdminEndpoint extends Endpoint {
       limit: 50,
     );
   }
+
+  Future<List<Ride>> listAllRides(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    return Ride.db.find(
+      session,
+      orderBy: (t) => t.departureTime.desc(),
+      limit: 60,
+    );
+  }
+
+  Future<UserProfile> verifyDriver(
+    Session session, {
+    required int userId,
+    required bool verified,
+  }) async {
+    await AuthGuard.requireAdmin(session);
+    final target = await UserProfile.db.findById(session, userId);
+    if (target == null) {
+      throw RideSureException(code: 'USER_NOT_FOUND', message: 'User not found.');
+    }
+    return UserProfile.db.updateRow(
+      session,
+      target.copyWith(isVerified: verified, updatedAt: DateTime.now().toUtc()),
+    );
+  }
+
+  Future<UserProfile> setUserStatus(
+    Session session, {
+    required int userId,
+    required String status,
+    String? reason,
+  }) async {
+    await AuthGuard.requireAdmin(session);
+    final target = await UserProfile.db.findById(session, userId);
+    if (target == null) {
+      throw RideSureException(code: 'USER_NOT_FOUND', message: 'User not found.');
+    }
+    return UserProfile.db.updateRow(
+      session,
+      target.copyWith(
+        accountStatus: status,
+        suspensionReason: status == 'suspended' ? reason?.trim() : null,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
+
+  Future<SystemConfig> getSystemConfig(Session session) async {
+    await AuthGuard.requireAdmin(session);
+    final existing = await SystemConfig.db.findFirstRow(session);
+    if (existing != null) return existing;
+    return SystemConfig.db.insertRow(
+      session,
+      SystemConfig(updatedAt: DateTime.now().toUtc()),
+    );
+  }
+
+  Future<SystemConfig> updateSystemConfig(
+    Session session, {
+    required int cancellationGraceMinutes,
+    required double maxDetourKm,
+    required int recoveryWindowMinutes,
+    required String routingProviderMode,
+    required bool autoRescueFallback,
+  }) async {
+    await AuthGuard.requireAdmin(session);
+    final current = await getSystemConfig(session);
+    return SystemConfig.db.updateRow(
+      session,
+      current.copyWith(
+        cancellationGraceMinutes: cancellationGraceMinutes.clamp(10, 240),
+        maxDetourKm: maxDetourKm.clamp(1.0, 15.0),
+        recoveryWindowMinutes: recoveryWindowMinutes.clamp(5, 120),
+        routingProviderMode: routingProviderMode.trim(),
+        autoRescueFallback: autoRescueFallback,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
 }
