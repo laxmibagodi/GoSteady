@@ -12,6 +12,7 @@ import '../client.dart';
 class RideSureController extends ChangeNotifier {
   bool isBusy = false;
   bool isStreamConnected = false;
+  bool preferredDriverRoleOnSignUp = false;
   String? errorMessage;
 
   UserProfile? profile;

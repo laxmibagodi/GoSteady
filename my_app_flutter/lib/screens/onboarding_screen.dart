@@ -36,6 +36,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _openAuthForRole(String roleLabel) {
     setState(() {
       _selectedRoleLabel = roleLabel;
+      if (roleLabel == 'Driver') {
+        widget.controller.preferredDriverRoleOnSignUp = true;
+      } else if (roleLabel == 'Commuter') {
+        widget.controller.preferredDriverRoleOnSignUp = false;
+      }
       _mode = _AuthEntryMode.emailAuth;
     });
   }
@@ -204,7 +209,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Text(
                               _selectedRoleLabel == 'Admin'
                                   ? 'Provisioned Admin Sign-In'
-                                  : '$_selectedRoleLabel Authentication',
+                                  : 'Sign In / Sign Up to GoSteady',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -215,12 +220,59 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Text(
                               _selectedRoleLabel == 'Admin'
                                   ? 'Role authorization is verified server-side via Serverpod Auth.'
-                                  : 'Sign in or register with Serverpod Auth to continue to your $_selectedRoleLabel experience.',
+                                  : 'Select your role below and sign in or register with Serverpod Auth.',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: RideSureColors.textSecondary,
                               ),
                             ),
+                            if (_selectedRoleLabel != 'Admin') ...[
+                              const SizedBox(height: 12),
+                              const Text(
+                                'How would you like to use GoSteady?',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: RideSureColors.navy,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: RideSureColors.surfaceMuted,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: _SegmentButton(
+                                        label: 'Commuter',
+                                        selected: _selectedRoleLabel != 'Driver',
+                                        onTap: () {
+                                          setState(
+                                            () => _selectedRoleLabel = 'Commuter',
+                                          );
+                                          c.preferredDriverRoleOnSignUp = false;
+                                        },
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: _SegmentButton(
+                                        label: 'Driver',
+                                        selected: _selectedRoleLabel == 'Driver',
+                                        onTap: () {
+                                          setState(
+                                            () => _selectedRoleLabel = 'Driver',
+                                          );
+                                          c.preferredDriverRoleOnSignUp = true;
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 12),
                             SignInWidget(
                               client: client,
@@ -468,7 +520,13 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
-  bool _isDriver = false;
+  late bool _isDriver;
+
+  @override
+  void initState() {
+    super.initState();
+    _isDriver = widget.controller.preferredDriverRoleOnSignUp;
+  }
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController(text: '+91-98490-00000');
   final _orgCtrl = TextEditingController(text: 'IIIT Hyderabad');
