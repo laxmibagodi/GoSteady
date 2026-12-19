@@ -343,6 +343,36 @@ class RideSureController extends ChangeNotifier {
     return ok;
   }
 
+  Future<bool> createGroup({
+    required String name,
+    required String corridorCode,
+    required CommuterType commuterType,
+    required String originLabel,
+    required String destinationLabel,
+    required String departureWindow,
+    bool isPrimary = false,
+    bool hasBackupVehicle = false,
+    int seatCapacity = 0,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      await client.rescueNetwork.createGroup(
+        name: name,
+        corridorCode: corridorCode,
+        commuterType: commuterType,
+        originLabel: originLabel,
+        destinationLabel: destinationLabel,
+        departureWindow: departureWindow,
+        isPrimary: isPrimary,
+        hasBackupVehicle: hasBackupVehicle,
+        backupSeatCapacity: seatCapacity,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
   Future<bool> joinGroup(
     int groupId, {
     bool hasBackupVehicle = false,

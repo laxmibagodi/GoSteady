@@ -18,6 +18,11 @@ class RescueNetworkScreen extends StatelessWidget {
     final c = controller;
     return Scaffold(
       appBar: AppBar(title: const Text('Commute Rescue Network')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openCreateGroupSheet(context, c),
+        icon: const Icon(Icons.group_add_rounded),
+        label: const Text('New Group'),
+      ),
       body: RefreshIndicator(
         onRefresh: c.loadAll,
         child: ListView(
@@ -153,6 +158,122 @@ class RescueNetworkScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _openCreateGroupSheet(BuildContext context, RideSureController c) {
+    final nameCtrl = TextEditingController(text: 'Evening Campus Rescue Pod');
+    final originCtrl = TextEditingController(text: 'BMSIT Campus');
+    final destCtrl = TextEditingController(text: 'Indiranagar Metro');
+    final windowCtrl = TextEditingController(text: '17:30 – 18:00');
+    CommuterType type = CommuterType.college;
+    bool hasVehicle = true;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: RideSureColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Create Backup Commute Group',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: RideSureColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Group Name'),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<CommuterType>(
+                  initialValue: type,
+                  decoration: const InputDecoration(labelText: 'Commuter Type'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: CommuterType.college,
+                      child: Text('College'),
+                    ),
+                    DropdownMenuItem(
+                      value: CommuterType.office,
+                      child: Text('Office'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setSheetState(() => type = v);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: originCtrl,
+                  decoration: const InputDecoration(labelText: 'Origin Area'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: destCtrl,
+                  decoration: const InputDecoration(labelText: 'Destination'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: windowCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Departure Window',
+                  ),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: hasVehicle,
+                  onChanged: (v) => setSheetState(() => hasVehicle = v),
+                  title: const Text('Offer backup vehicle seats (3)'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () async {
+                    final ok = await c.createGroup(
+                      name: nameCtrl.text,
+                      corridorCode: type == CommuterType.office
+                          ? 'OFF-KOR-MAN'
+                          : 'UNI-IND-BMS',
+                      commuterType: type,
+                      originLabel: originCtrl.text,
+                      destinationLabel: destCtrl.text,
+                      departureWindow: windowCtrl.text,
+                      hasBackupVehicle: hasVehicle,
+                      seatCapacity: hasVehicle ? 3 : 0,
+                    );
+                    if (!context.mounted) return;
+                    Navigator.pop(ctx);
+                    showRideSureToast(
+                      context,
+                      ok ? 'Backup group created!' : (c.errorMessage ?? 'Failed'),
+                      isSuccess: ok,
+                      isError: !ok,
+                    );
+                  },
+                  child: const Text('Create Group'),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
