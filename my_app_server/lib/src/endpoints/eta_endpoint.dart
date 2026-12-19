@@ -80,4 +80,37 @@ class EtaEndpoint extends Endpoint {
       reason: reason,
     );
   }
+
+  Future<DriverSimulationState> startLocationSimulation(
+    Session session,
+    int rideId,
+  ) async {
+    await AuthGuard.requireProfile(session);
+    return _service.startApproachSimulation(
+      session,
+      rideId: rideId,
+      activeRouting: ProviderRegistry.routing(session),
+    );
+  }
+
+  Future<DriverSimulationState?> advanceLocationSimulation(
+    Session session,
+    int rideId, {
+    int stepIncrement = 2,
+  }) async {
+    await AuthGuard.requireProfile(session);
+    return _service.advanceApproachSimulation(
+      session,
+      rideId: rideId,
+      stepIncrement: stepIncrement,
+    );
+  }
+
+  Future<void> stopLocationSimulation(
+    Session session,
+    int rideId,
+  ) async {
+    await AuthGuard.requireProfile(session);
+    _service.stopApproachSimulation(rideId);
+  }
 }

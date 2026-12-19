@@ -31,6 +31,8 @@ import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
     as _iqydbmjh;
 import 'package:my_app_client/src/protocol/dto/driver_performance_summary.dart'
     as _iaqgy6kn;
+import 'package:my_app_client/src/protocol/dto/driver_simulation_state.dart'
+    as _iucnu045;
 import 'package:my_app_client/src/protocol/dto/map_config_dto.dart'
     as _i7c7u79l;
 import 'package:my_app_client/src/protocol/dto/place_suggestion.dart'
@@ -697,6 +699,33 @@ class EndpointEta extends _isc.EndpointRef {
       'reason': reason,
     },
   );
+
+  _ida.Future<_iucnu045.DriverSimulationState> startLocationSimulation(
+    int rideId,
+  ) => caller.callServerEndpoint<_iucnu045.DriverSimulationState>(
+    'eta',
+    'startLocationSimulation',
+    {'rideId': rideId},
+  );
+
+  _ida.Future<_iucnu045.DriverSimulationState?> advanceLocationSimulation(
+    int rideId, {
+    required int stepIncrement,
+  }) => caller.callServerEndpoint<_iucnu045.DriverSimulationState?>(
+    'eta',
+    'advanceLocationSimulation',
+    {
+      'rideId': rideId,
+      'stepIncrement': stepIncrement,
+    },
+  );
+
+  _ida.Future<void> stopLocationSimulation(int rideId) =>
+      caller.callServerEndpoint<void>(
+        'eta',
+        'stopLocationSimulation',
+        {'rideId': rideId},
+      );
 }
 
 /// In-app notifications and authenticated real-time event streaming endpoint.

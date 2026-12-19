@@ -201,4 +201,297 @@ class TrustScoreService {
       latestPrediction: latestPrediction,
     );
   }
+
+  /// Evaluates the performance badge tier from verified rides + TrustScore.
+  static String evaluateBadgeTier({
+    required double trustScore,
+    required int completedRides,
+  }) {
+    if (completedRides < 3) return 'New Partner';
+    if (trustScore >= 90) return 'Gold Reliable';
+    if (trustScore >= 75) return 'Silver Reliable';
+    if (trustScore >= 60) return 'Bronze Reliable';
+    return 'New Partner';
+  }
+
+  /// Calculates notice-period penalty rate:
+  /// - > 180 min: 0%
+  /// - 120..180 min: 10%
+  /// - 60..119 min: 25%
+  /// - < 60 min: 50%
+  /// - Verified no-show: 75%
+  static double penaltyRateForNotice({
+    required int noticeMinutes,
+    bool isNoShow = false,
+  }) {
+    if (isNoShow) return 0.75;
+    if (noticeMinutes > 180) return 0.0;
+    if (noticeMinutes >= 120) return 0.10;
+    if (noticeMinutes >= 60) return 0.25;
+    return 0.50;
+  }
+
+  /// Immutable ReliabilityPointLedger entry for driver cancellation penalties.
+  /// Never penalizes unconfirmed requests, genuine emergencies, or predictions.
+  Future<ReliabilityPointLedger?> applyCancellationPenaltyLedger(
+    Session session, {
+    required int userId,
+    required int rideId,
+    required int noticeMinutes,
+    required bool isConfirmedRide,
+    required bool isEmergency,
+    bool isNoShow = false,
+    String? idempotencyKey,
+  }) async {
+    if (!isConfirmedRide || isEmergency) {
+      return null;
+    }
+
+    final key = idempotencyKey ?? 'cancel_penalty_r${rideId}_u$userId';
+    final existing = await ReliabilityPointLedger.db.findFirstRow(
+      session,
+      where: (t) => t.idempotencyKey.equals(key),
+    );
+    if (existing != null) {
+      return existing;
+    }
+
+    final profile = await UserProfile.db.findById(session, userId);
+    if (profile == null) return null;
+
+    final rate = penaltyRateForNotice(
+      noticeMinutes: noticeMinutes,
+      isNoShow: isNoShow,
+    );
+    final available = profile.reliabilityPoints;
+    final penaltyPoints = (available * rate).floor().clamp(0, available);
+    final balanceAfter = available - penaltyPoints;
+
+    final breakdown =
+        'Available=$available pts × ${(rate * 100).toStringAsFixed(0)}% '
+        '(${isNoShow ? 'verified no-show' : '$noticeMinutes min notice'}) = -$penaltyPoints pts';
+
+    final entry = await ReliabilityPointLedger.db.insertRow(
+      session,
+      ReliabilityPointLedger(
+        userId: userId,
+        rideId: rideId,
+        eventType: isNoShow ? 'no_show_penalty' : 'cancellation_penalty',
+        pointsDelta: -penaltyPoints,
+        balanceAfter: balanceAfter,
+        policyVersion: 'v1',
+        noticeMinutes: noticeMinutes,
+        penaltyRate: rate,
+        calculationBreakdown: breakdown,
+        idempotencyKey: key,
+        isReversed: false,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    if (penaltyPoints > 0) {
+      await UserProfile.db.updateRow(
+        session,
+        profile.copyWith(
+          reliabilityPoints: balanceAfter,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+
+      await notifications.notifyUser(
+        session,
+        userId: userId,
+        rideId: rideId,
+        type: NotificationType.trustScoreChange,
+        title: 'Cancellation penalty applied (-$penaltyPoints pts)',
+        body: '$breakdown. Balance: $balanceAfter reliability pts.',
+        dedupeKey: key,
+        eventType: 'penalty_applied',
+      );
+    }
+
+    return entry;
+  }
+
+  /// Creates an immutable reversal ledger entry when a dispute is upheld.
+  Future<ReliabilityPointLedger?> reversePenaltyLedger(
+    Session session, {
+    required int ledgerId,
+    required String reason,
+  }) async {
+    final original = await ReliabilityPointLedger.db.findById(
+      session,
+      ledgerId,
+    );
+    if (original == null || original.isReversed || original.pointsDelta >= 0) {
+      return null;
+    }
+
+    final reversalKey = 'reversal_ledger_$ledgerId';
+    final existing = await ReliabilityPointLedger.db.findFirstRow(
+      session,
+      where: (t) => t.idempotencyKey.equals(reversalKey),
+    );
+    if (existing != null) return existing;
+
+    final profile = await UserProfile.db.findById(session, original.userId);
+    if (profile == null) return null;
+
+    final refund = -original.pointsDelta;
+    final balanceAfter = profile.reliabilityPoints + refund;
+
+    await ReliabilityPointLedger.db.updateRow(
+      session,
+      original.copyWith(isReversed: true),
+    );
+
+    final reversal = await ReliabilityPointLedger.db.insertRow(
+      session,
+      ReliabilityPointLedger(
+        userId: original.userId,
+        rideId: original.rideId,
+        eventType: 'penalty_reversal',
+        pointsDelta: refund,
+        balanceAfter: balanceAfter,
+        policyVersion: original.policyVersion,
+        calculationBreakdown: 'Reversal of ledger #$ledgerId: $reason (+$refund pts)',
+        idempotencyKey: reversalKey,
+        isReversed: false,
+        reversedLedgerId: ledgerId,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    await UserProfile.db.updateRow(
+      session,
+      profile.copyWith(
+        reliabilityPoints: balanceAfter,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    return reversal;
+  }
+
+  /// Awards punctuality reliability points & consecutive on-time streak
+  /// bonuses after a ride is verified as completed.
+  Future<int> awardPunctualityPoints(
+    Session session, {
+    required int userId,
+    required int rideId,
+    required int delayMinutes,
+  }) async {
+    final baseKey = 'punctuality_r${rideId}_u$userId';
+    final existing = await ReliabilityPointLedger.db.findFirstRow(
+      session,
+      where: (t) => t.idempotencyKey.equals(baseKey),
+    );
+    if (existing != null) return 0;
+
+    final profile = await UserProfile.db.findById(session, userId);
+    if (profile == null) return 0;
+
+    final int basePoints = delayMinutes <= 0
+        ? 10
+        : delayMinutes <= 10
+        ? 5
+        : 2;
+
+    final int nextStreak = delayMinutes <= 0
+        ? profile.currentOnTimeStreak + 1
+        : 0;
+    final int nextBest = nextStreak > profile.bestOnTimeStreak
+        ? nextStreak
+        : profile.bestOnTimeStreak;
+
+    int totalAwarded = basePoints;
+    int runningBalance = profile.reliabilityPoints + basePoints;
+
+    await ReliabilityPointLedger.db.insertRow(
+      session,
+      ReliabilityPointLedger(
+        userId: userId,
+        rideId: rideId,
+        eventType: 'ride_punctuality_reward',
+        pointsDelta: basePoints,
+        balanceAfter: runningBalance,
+        policyVersion: 'v1',
+        calculationBreakdown: delayMinutes <= 0
+            ? 'On-time ride completion (+10 pts)'
+            : delayMinutes <= 10
+            ? 'Minor delay <=10 min completion (+5 pts)'
+            : 'Completed with delay >10 min (+2 pts)',
+        idempotencyKey: baseKey,
+        isReversed: false,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    // Consecutive on-time streak milestone bonuses (awarded once per milestone).
+    final milestoneBonus = switch (nextStreak) {
+      5 => 20,
+      10 => 50,
+      25 => 100,
+      _ => 0,
+    };
+    if (milestoneBonus > 0) {
+      final streakKey = 'streak_bonus_u${userId}_m$nextStreak';
+      final alreadyAwarded = await ReliabilityPointLedger.db.findFirstRow(
+        session,
+        where: (t) => t.idempotencyKey.equals(streakKey),
+      );
+      if (alreadyAwarded == null) {
+        runningBalance += milestoneBonus;
+        totalAwarded += milestoneBonus;
+        await ReliabilityPointLedger.db.insertRow(
+          session,
+          ReliabilityPointLedger(
+            userId: userId,
+            rideId: rideId,
+            eventType: 'streak_milestone_$nextStreak',
+            pointsDelta: milestoneBonus,
+            balanceAfter: runningBalance,
+            policyVersion: 'v1',
+            calculationBreakdown:
+                '$nextStreak consecutive on-time rides bonus (+$milestoneBonus pts)',
+            idempotencyKey: streakKey,
+            isReversed: false,
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
+      }
+    }
+
+    final nextBadge = evaluateBadgeTier(
+      trustScore: profile.trustScore,
+      completedRides: profile.completedRidesCount,
+    );
+    final badgeChanged = nextBadge != profile.tierBadge;
+
+    await UserProfile.db.updateRow(
+      session,
+      profile.copyWith(
+        reliabilityPoints: runningBalance,
+        currentOnTimeStreak: nextStreak,
+        bestOnTimeStreak: nextBest,
+        tierBadge: nextBadge,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    if (badgeChanged) {
+      await notifications.notifyUser(
+        session,
+        userId: userId,
+        rideId: rideId,
+        type: NotificationType.trustScoreChange,
+        title: 'New Reliability Badge Earned: $nextBadge',
+        body: 'You unlocked $nextBadge with $runningBalance reliability points!',
+        dedupeKey: 'badge_${userId}_$nextBadge',
+        eventType: 'badge_earned',
+      );
+    }
+
+    return totalAwarded;
+  }
 }

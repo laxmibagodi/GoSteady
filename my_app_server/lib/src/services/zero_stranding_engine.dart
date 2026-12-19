@@ -161,6 +161,15 @@ class ZeroStrandingEngine {
           reason: 'Cancelled confirmed ride with $leadTimeMinutes min lead time',
         );
       }
+      await trustScores.applyCancellationPenaltyLedger(
+        session,
+        userId: actor.id!,
+        rideId: rideId,
+        noticeMinutes: leadTimeMinutes,
+        isConfirmedRide:
+            affected.isNotEmpty || ride.status == RideStatus.confirmed,
+        isEmergency: updatedRide.isEmergency,
+      );
     }
 
     // 5. Log audit event.
@@ -199,7 +208,9 @@ class ZeroStrandingEngine {
         passengersWithIndividualMatch++;
       }
 
-      final topMatches = matches.take(3).toList();
+      final ranked = List<RideMatchResult>.from(matches)
+        ..sort((a, b) => _reliabilityRankScore(b).compareTo(_reliabilityRankScore(a)));
+      final topMatches = ranked.take(3).toList();
       for (var i = 0; i < topMatches.length; i++) {
         final m = topMatches[i];
         final rec = await BackupRideRecommendation.db.insertRow(
@@ -561,5 +572,24 @@ class ZeroStrandingEngine {
       snapshots.add(await getRecoverySnapshot(session, r.id!));
     }
     return snapshots;
+  }
+
+  /// Reliability-priority ranking formula:
+  /// 0.50 * DriverReliabilityScore + 0.20 * RouteCompatibilityScore +
+  /// 0.15 * DepartureTimeScore + 0.10 * ETAScore + 0.05 * AvailabilityScore
+  static double _reliabilityRankScore(RideMatchResult m) {
+    final reliability = m.driverTrustScore.clamp(0.0, 100.0);
+    final routeCompat = m.routeOverlapPct.clamp(0.0, 100.0);
+    final timeCompat = (100.0 - (m.timeDiffMinutes.abs() * 0.8)).clamp(
+      0.0,
+      100.0,
+    );
+    final etaCompat = (100.0 - (m.estimatedDetourKm * 10.0)).clamp(0.0, 100.0);
+    final availScore = (m.ride.availableSeats * 25.0).clamp(0.0, 100.0);
+    return (0.50 * reliability) +
+        (0.20 * routeCompat) +
+        (0.15 * timeCompat) +
+        (0.10 * etaCompat) +
+        (0.05 * availScore);
   }
 }

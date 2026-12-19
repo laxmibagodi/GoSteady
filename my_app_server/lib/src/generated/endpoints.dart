@@ -944,6 +944,69 @@ class Endpoints extends _is.EndpointDispatch {
                     reason: params['reason'],
                   ),
         ),
+        'startLocationSimulation': _is.MethodConnector(
+          name: 'startLocationSimulation',
+          params: {
+            'rideId': _is.ParameterDescription(
+              name: 'rideId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eta'] as _ir3fbgyy.EtaEndpoint)
+                  .startLocationSimulation(
+                    session,
+                    params['rideId'],
+                  ),
+        ),
+        'advanceLocationSimulation': _is.MethodConnector(
+          name: 'advanceLocationSimulation',
+          params: {
+            'rideId': _is.ParameterDescription(
+              name: 'rideId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'stepIncrement': _is.ParameterDescription(
+              name: 'stepIncrement',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eta'] as _ir3fbgyy.EtaEndpoint)
+                  .advanceLocationSimulation(
+                    session,
+                    params['rideId'],
+                    stepIncrement: params['stepIncrement'],
+                  ),
+        ),
+        'stopLocationSimulation': _is.MethodConnector(
+          name: 'stopLocationSimulation',
+          params: {
+            'rideId': _is.ParameterDescription(
+              name: 'rideId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eta'] as _ir3fbgyy.EtaEndpoint)
+                  .stopLocationSimulation(
+                    session,
+                    params['rideId'],
+                  ),
+        ),
       },
     );
     connectors['notification'] = _is.EndpointConnector(
