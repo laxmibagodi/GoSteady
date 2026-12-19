@@ -22,6 +22,8 @@ admin:
   - setUserStatus:
   - getSystemConfig:
   - updateSystemConfig:
+  - getIntegrationStatuses:
+  - listRecentAuditEvents:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
@@ -87,11 +89,14 @@ ridesureAuth:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
+  - setDriverAvailability:
 trust:
   - getMyTrustSummary:
   - getMyRiskAssessment:
   - getDriverPerformance:
   - getRewardsSummary:
+  - getDriverDashboardSummary:
+  - getMyReliabilityLedger:
 voice:
   - sendCommand:
   - transcribeAudio:

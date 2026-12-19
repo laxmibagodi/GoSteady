@@ -7,12 +7,13 @@ import 'package:my_app_client/my_app_client.dart';
 
 import '../state/ridesure_controller.dart';
 import '../theme/gosteady_themes.dart';
+import '../widgets/admin_layout.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/gosteady_map.dart';
 import '../widgets/gosteady_widgets.dart';
 
-/// Responsive Dark Navy Admin Command Center:
-/// Overview | Live Operations | Recovery | Intelligence | Users | Trust & Disputes | Analytics | Configuration
+/// Complete 21-Page Dark Navy Admin Command Center using persistent
+/// [AdminSidebar] & [AdminLayout].
 class AdminScreen extends StatefulWidget {
   final RideSureController controller;
   final VoidCallback? onReplayIntro;
@@ -28,18 +29,7 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  int _section = 0;
-
-  static const _sections = [
-    (Icons.dashboard_rounded, 'Overview'),
-    (Icons.radar_rounded, 'Live Operations'),
-    (Icons.bolt_rounded, 'Recovery'),
-    (Icons.psychology_alt_rounded, 'Intelligence'),
-    (Icons.people_alt_rounded, 'Users'),
-    (Icons.gavel_rounded, 'Trust & Disputes'),
-    (Icons.eco_rounded, 'SDG 11 Analytics'),
-    (Icons.tune_rounded, 'Configuration'),
-  ];
+  AdminNavItem _selected = AdminNavItem.commandCenter;
 
   @override
   Widget build(BuildContext context) {
@@ -48,221 +38,91 @@ class _AdminScreenState extends State<AdminScreen> {
       animation: c,
       builder: (context, _) {
         final data = c.adminDashboard;
-        final isDesktop = MediaQuery.of(context).size.width >= 900;
-
-        final content = data == null
+        final Widget content = data == null
             ? const Center(
                 child: EmptyStateCard(
                   icon: Icons.admin_panel_settings_rounded,
                   title: 'Administrator access required',
                   message:
-                      'Sign in as a provisioned Admin (Rohan Nair) to inspect live PostgreSQL operations and SDG 11 analytics.',
+                      'Sign in as a provisioned Admin to inspect live PostgreSQL operations and SDG 11 analytics.',
                 ),
               )
-            : switch (_section) {
-                0 => _OverviewSection(
+            : switch (_selected) {
+                AdminNavItem.commandCenter => _OverviewSection(
                   controller: c,
                   data: data,
-                  onNavigate: (i) => setState(() => _section = i),
+                  onNavigate: (item) => setState(() => _selected = item),
                 ),
-                1 => _LiveOperationsSection(controller: c),
-                2 => _RecoveryControlSection(controller: c),
-                3 => _IntelligenceSection(controller: c, data: data),
-                4 => _UsersSection(controller: c),
-                5 => _TrustDisputesSection(controller: c, data: data),
-                6 => _SdgAnalyticsSection(data: data),
-                _ => _SystemConfigSection(controller: c),
+                AdminNavItem.userManagement => _UsersSection(
+                  controller: c,
+                  initialRole: 'all',
+                ),
+                AdminNavItem.driverManagement => _UsersSection(
+                  controller: c,
+                  initialRole: 'driver',
+                ),
+                AdminNavItem.commuterManagement => _UsersSection(
+                  controller: c,
+                  initialRole: 'passenger',
+                ),
+                AdminNavItem.rideOperations => _LiveOperationsSection(
+                  controller: c,
+                ),
+                AdminNavItem.bookingManagement => _BookingsSection(
+                  controller: c,
+                ),
+                AdminNavItem.liveMobilityMap => _MobilityMapSection(
+                  controller: c,
+                ),
+                AdminNavItem.disruptionMonitoring => _LiveOperationsSection(
+                  controller: c,
+                  initialFilter: 'disrupted',
+                ),
+                AdminNavItem.zeroStranding => _RecoveryControlSection(
+                  controller: c,
+                ),
+                AdminNavItem.rescueNetwork => _RescueNetworkAdminSection(
+                  controller: c,
+                ),
+                AdminNavItem.predictiveIntelligence => _IntelligenceSection(
+                  controller: c,
+                  data: data,
+                ),
+                AdminNavItem.trustMonitoring => _IntelligenceSection(
+                  controller: c,
+                  data: data,
+                ),
+                AdminNavItem.penaltiesRewards => _RewardsAdminSection(
+                  controller: c,
+                ),
+                AdminNavItem.emergencySos => _EmergencyAdminSection(
+                  controller: c,
+                ),
+                AdminNavItem.disputeResolution => _TrustDisputesSection(
+                  controller: c,
+                  data: data,
+                ),
+                AdminNavItem.notifications => _NotificationsAdminSection(
+                  controller: c,
+                ),
+                AdminNavItem.analyticsReports => _SdgAnalyticsSection(
+                  data: data,
+                ),
+                AdminNavItem.sdgImpact => _SdgAnalyticsSection(data: data),
+                AdminNavItem.systemIntegrations => _IntegrationsSection(
+                  controller: c,
+                ),
+                AdminNavItem.auditLogs => _AuditLogsSection(controller: c),
+                AdminNavItem.adminSettings => _SystemConfigSection(
+                  controller: c,
+                ),
               };
 
-        return Scaffold(
-          backgroundColor: GoSteadyThemes.adminBg,
-          appBar: AppBar(
-            backgroundColor: GoSteadyThemes.adminSurface,
-            foregroundColor: GoSteadyThemes.adminTextPrimary,
-            title: Row(
-              children: [
-                const GoSteadyLogo(height: 26),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _sections[_section].$2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: GoSteadyThemes.adminTextPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: StatusPill(
-                  label: c.isStreamConnected ? 'LIVE' : 'SYNCED',
-                  color: GoSteadyThemes.adminGreen,
-                  backgroundColor: GoSteadyThemes.adminGreen.withValues(
-                    alpha: 0.14,
-                  ),
-                  icon: Icons.circle,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Refresh live DB',
-                onPressed: c.loadAll,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Switch Role / Account',
-                icon: const Icon(Icons.swap_horiz_rounded),
-                onSelected: (v) async {
-                  if (v == 'sign_out') {
-                    await c.signOut();
-                  } else if (v == 'replay_intro') {
-                    widget.onReplayIntro?.call();
-                  } else {
-                    await c.demoSignIn(v);
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'driver',
-                    child: Text('Switch to Driver (Priya)'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'passenger',
-                    child: Text('Switch to Commuter (Aarav)'),
-                  ),
-                  if (widget.onReplayIntro != null)
-                    const PopupMenuItem(
-                      value: 'replay_intro',
-                      child: Text('Replay GoSteady Intro'),
-                    ),
-                  const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'sign_out', child: Text('Sign out')),
-                ],
-              ),
-            ],
-          ),
-          drawer: isDesktop
-              ? null
-              : Drawer(
-                  backgroundColor: GoSteadyThemes.adminSurface,
-                  child: SafeArea(
-                    child: ListView(
-                      padding: const EdgeInsets.all(12),
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Text(
-                            'GOSTEADY ADMIN',
-                            style: TextStyle(
-                              color: GoSteadyThemes.adminCyan,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                        ),
-                        for (var i = 0; i < _sections.length; i++)
-                          ListTile(
-                            selected: _section == i,
-                            selectedTileColor: GoSteadyThemes.adminCyan
-                                .withValues(alpha: 0.14),
-                            leading: Icon(
-                              _sections[i].$1,
-                              color: _section == i
-                                  ? GoSteadyThemes.adminCyan
-                                  : GoSteadyThemes.adminTextSecondary,
-                            ),
-                            title: Text(
-                              _sections[i].$2,
-                              style: TextStyle(
-                                color: _section == i
-                                    ? GoSteadyThemes.adminTextPrimary
-                                    : GoSteadyThemes.adminTextSecondary,
-                                fontWeight: _section == i
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                            onTap: () {
-                              setState(() => _section = i);
-                              Navigator.pop(context);
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-          body: isDesktop
-              ? Row(
-                  children: [
-                    NavigationRail(
-                      extended: true,
-                      backgroundColor: GoSteadyThemes.adminSurface,
-                      selectedIndex: _section,
-                      onDestinationSelected: (i) =>
-                          setState(() => _section = i),
-                      selectedIconTheme: const IconThemeData(
-                        color: GoSteadyThemes.adminCyan,
-                      ),
-                      unselectedIconTheme: const IconThemeData(
-                        color: GoSteadyThemes.adminTextSecondary,
-                      ),
-                      selectedLabelTextStyle: const TextStyle(
-                        color: GoSteadyThemes.adminTextPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      unselectedLabelTextStyle: const TextStyle(
-                        color: GoSteadyThemes.adminTextSecondary,
-                      ),
-                      destinations: _sections
-                          .map(
-                            (s) => NavigationRailDestination(
-                              icon: Icon(s.$1),
-                              label: Text(s.$2),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    const VerticalDivider(
-                      width: 1,
-                      color: GoSteadyThemes.adminBorder,
-                    ),
-                    Expanded(child: content),
-                  ],
-                )
-              : content,
-          bottomNavigationBar: isDesktop
-              ? null
-              : NavigationBar(
-                  backgroundColor: GoSteadyThemes.adminSurface,
-                  selectedIndex: _section < 4 ? _section : 0,
-                  onDestinationSelected: (i) => setState(() => _section = i),
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.dashboard_outlined),
-                      selectedIcon: Icon(Icons.dashboard_rounded),
-                      label: 'Overview',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.radar_outlined),
-                      selectedIcon: Icon(Icons.radar_rounded),
-                      label: 'Live Ops',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.bolt_outlined),
-                      selectedIcon: Icon(Icons.bolt_rounded),
-                      label: 'Recovery',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.people_outline_rounded),
-                      selectedIcon: Icon(Icons.people_rounded),
-                      label: 'Users',
-                    ),
-                  ],
-                ),
+        return AdminLayout(
+          controller: c,
+          selected: _selected,
+          onSelect: (item) => setState(() => _selected = item),
+          child: content,
         );
       },
     );
@@ -272,7 +132,7 @@ class _AdminScreenState extends State<AdminScreen> {
 class _OverviewSection extends StatelessWidget {
   final RideSureController controller;
   final AdminAnalyticsSnapshot data;
-  final ValueChanged<int> onNavigate;
+  final ValueChanged<AdminNavItem> onNavigate;
 
   const _OverviewSection({
     required this.controller,
@@ -299,7 +159,7 @@ class _OverviewSection extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: c.loadAll,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         children: [
           GridView.count(
             crossAxisCount: MediaQuery.of(context).size.width >= 720 ? 4 : 2,
@@ -344,16 +204,15 @@ class _OverviewSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-
           _AdminPanel(
             title: 'Hyderabad City-Wide Operational Map',
             trailing: TextButton(
-              onPressed: () => onNavigate(1),
-              child: const Text('Open Live Ops →'),
+              onPressed: () => onNavigate(AdminNavItem.liveMobilityMap),
+              child: const Text('Full Map →'),
             ),
             child: GoSteadyMap(
               mapConfig: c.mapConfig,
-              height: 210,
+              height: 220,
               pickup: const LatLng(17.4326, 78.4071),
               destination: const LatLng(17.4449, 78.3498),
               nearbyRidePins: pins,
@@ -362,12 +221,11 @@ class _OverviewSection extends StatelessWidget {
                   '${c.adminAllRides.length} rides • ${incidents.length} disrupted',
             ),
           ),
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 12),
           _AdminPanel(
             title: 'Live Incident Feed',
             trailing: TextButton(
-              onPressed: () => onNavigate(2),
+              onPressed: () => onNavigate(AdminNavItem.zeroStranding),
               child: const Text('Recovery Queue →'),
             ),
             child: incidents.isEmpty
@@ -408,16 +266,83 @@ class _OverviewSection extends StatelessWidget {
   }
 }
 
+class _MobilityMapSection extends StatefulWidget {
+  final RideSureController controller;
+  const _MobilityMapSection({required this.controller});
+
+  @override
+  State<_MobilityMapSection> createState() => _MobilityMapSectionState();
+}
+
+class _MobilityMapSectionState extends State<_MobilityMapSection> {
+  String _layer = 'all';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    final filtered = c.adminAllRides.where((r) {
+      if (_layer == 'active') {
+        return r.status == RideStatus.scheduled ||
+            r.status == RideStatus.confirmed ||
+            r.status == RideStatus.inProgress;
+      }
+      if (_layer == 'disrupted') {
+        return r.status == RideStatus.cancelled ||
+            r.status == RideStatus.emergencyCancelled ||
+            r.status == RideStatus.delayed;
+      }
+      return true;
+    }).toList();
+
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'all', label: Text('All Corridors')),
+            ButtonSegment(value: 'active', label: Text('Active Rides')),
+            ButtonSegment(value: 'disrupted', label: Text('Disruptions')),
+          ],
+          selected: {_layer},
+          onSelectionChanged: (s) => setState(() => _layer = s.first),
+        ),
+        const SizedBox(height: 12),
+        GoSteadyMap(
+          mapConfig: c.mapConfig,
+          height: 360,
+          pickup: const LatLng(17.4326, 78.4071),
+          destination: const LatLng(17.4449, 78.3498),
+          nearbyRidePins: filtered
+              .map((r) => LatLng(r.originLat, r.originLng))
+              .toList(),
+          isDisrupted: _layer == 'disrupted',
+          badgeLabel: 'Hyderabad Operations • ${filtered.length} rides shown',
+        ),
+      ],
+    );
+  }
+}
+
 class _LiveOperationsSection extends StatefulWidget {
   final RideSureController controller;
-  const _LiveOperationsSection({required this.controller});
+  final String initialFilter;
+  const _LiveOperationsSection({
+    required this.controller,
+    this.initialFilter = 'all',
+  });
 
   @override
   State<_LiveOperationsSection> createState() => _LiveOperationsSectionState();
 }
 
 class _LiveOperationsSectionState extends State<_LiveOperationsSection> {
-  String _statusFilter = 'all';
+  late String _statusFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    _statusFilter = widget.initialFilter;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +363,7 @@ class _LiveOperationsSectionState extends State<_LiveOperationsSection> {
     }).toList();
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         SegmentedButton<String>(
           segments: const [
@@ -482,6 +407,34 @@ class _LiveOperationsSectionState extends State<_LiveOperationsSection> {
   }
 }
 
+class _BookingsSection extends StatelessWidget {
+  final RideSureController controller;
+  const _BookingsSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final rides = controller.adminAllRides;
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'Seat Capacity & Bookings Overview (${rides.length} rides)',
+          child: Column(
+            children: rides
+                .map(
+                  (r) => _DarkMetricRow(
+                    '${r.title} (${r.status.name})',
+                    '${r.totalSeats - r.availableSeats}/${r.totalSeats} booked',
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _RecoveryControlSection extends StatelessWidget {
   final RideSureController controller;
   const _RecoveryControlSection({required this.controller});
@@ -490,7 +443,7 @@ class _RecoveryControlSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         _AdminPanel(
           title: 'Zero-Stranding Control Center',
@@ -504,7 +457,6 @@ class _RecoveryControlSection extends StatelessWidget {
             style: const TextStyle(color: GoSteadyThemes.adminTextSecondary),
           ),
         ),
-        const SizedBox(height: 12),
         for (final rec in c.activeRecoveries)
           _AdminPanel(
             title: 'Recovery #${rec.request.id ?? '-'}',
@@ -515,6 +467,34 @@ class _RecoveryControlSection extends StatelessWidget {
             ),
             child: Text(
               'Disrupted Ride #${rec.request.originalRideId} • ${rec.recommendations.length} recommendations generated',
+              style: const TextStyle(color: GoSteadyThemes.adminTextSecondary),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _RescueNetworkAdminSection extends StatelessWidget {
+  final RideSureController controller;
+  const _RescueNetworkAdminSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = controller.backupGroups;
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        for (final g in groups)
+          _AdminPanel(
+            title: g.name,
+            trailing: StatusPill(
+              label: g.corridorCode,
+              color: GoSteadyThemes.adminGreen,
+              backgroundColor: GoSteadyThemes.adminGreen.withValues(alpha: 0.14),
+            ),
+            child: Text(
+              '${g.originLabel} → ${g.destinationLabel} • ${g.departureWindow} • Capacity ${g.maxMembers}',
               style: const TextStyle(color: GoSteadyThemes.adminTextSecondary),
             ),
           ),
@@ -535,7 +515,7 @@ class _IntelligenceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         const _AdminPanel(
           title: 'Predictive Intelligence Policy',
@@ -544,7 +524,6 @@ class _IntelligenceSection extends StatelessWidget {
             style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
           ),
         ),
-        const SizedBox(height: 12),
         _AdminPanel(
           title: 'TrustScore Distribution Bands',
           child: Column(
@@ -591,17 +570,102 @@ class _IntelligenceSection extends StatelessWidget {
   }
 }
 
+class _RewardsAdminSection extends StatelessWidget {
+  final RideSureController controller;
+  const _RewardsAdminSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final users = controller.adminUsers;
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'Reliability & Reward Points Leaderboard',
+          child: Column(
+            children: users
+                .map(
+                  (u) => _DarkMetricRow(
+                    '${u.fullName} (${u.tierBadge})',
+                    '${u.reliabilityPoints} rel • ${u.rewardPoints} rew',
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmergencyAdminSection extends StatelessWidget {
+  final RideSureController controller;
+  const _EmergencyAdminSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final emergencies = controller.adminAllRides
+        .where((r) => r.isEmergency || r.status == RideStatus.emergencyCancelled)
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'Emergency / SOS Incidents (${emergencies.length})',
+          child: emergencies.isEmpty
+              ? const Text(
+                  'No active emergency breakdowns or SOS events.',
+                  style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
+                )
+              : Column(
+                  children: emergencies
+                      .map(
+                        (e) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.sos_rounded,
+                            color: GoSteadyThemes.adminRed,
+                          ),
+                          title: Text(
+                            e.title,
+                            style: const TextStyle(
+                              color: GoSteadyThemes.adminTextPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            e.cancellationReason ?? 'Emergency exemption logged',
+                            style: const TextStyle(
+                              color: GoSteadyThemes.adminTextSecondary,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class _UsersSection extends StatefulWidget {
   final RideSureController controller;
-  const _UsersSection({required this.controller});
+  final String initialRole;
+  const _UsersSection({required this.controller, this.initialRole = 'all'});
 
   @override
   State<_UsersSection> createState() => _UsersSectionState();
 }
 
 class _UsersSectionState extends State<_UsersSection> {
-  String _roleFilter = 'all';
+  late String _roleFilter;
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _roleFilter = widget.initialRole;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -617,7 +681,7 @@ class _UsersSectionState extends State<_UsersSection> {
     }).toList();
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         TextField(
           style: const TextStyle(color: GoSteadyThemes.adminTextPrimary),
@@ -726,7 +790,7 @@ class _TrustDisputesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         _AdminPanel(
           title: 'Disputes & Appeals Queue (${c.adminDisputes.length})',
@@ -793,6 +857,39 @@ class _TrustDisputesSection extends StatelessWidget {
   }
 }
 
+class _NotificationsAdminSection extends StatelessWidget {
+  final RideSureController controller;
+  const _NotificationsAdminSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final list = controller.notifications;
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'Notification Delivery Log (${list.length})',
+          child: list.isEmpty
+              ? const Text(
+                  'No notifications recorded.',
+                  style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
+                )
+              : Column(
+                  children: list
+                      .map(
+                        (n) => _DarkMetricRow(
+                          n.title,
+                          n.isRead ? 'READ' : 'DELIVERED',
+                        ),
+                      )
+                      .toList(),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SdgAnalyticsSection extends StatelessWidget {
   final AdminAnalyticsSnapshot data;
   const _SdgAnalyticsSection({required this.data});
@@ -801,7 +898,7 @@ class _SdgAnalyticsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = data.sdgImpact;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
         _AdminPanel(
           title: 'UN SDG 11 Sustainable Mobility Impact (ESTIMATE)',
@@ -848,6 +945,67 @@ class _SdgAnalyticsSection extends StatelessWidget {
   }
 }
 
+class _IntegrationsSection extends StatelessWidget {
+  final RideSureController controller;
+  const _IntegrationsSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = controller.integrationStatuses.entries.toList();
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'Truthful System & External Integration Status',
+          child: entries.isEmpty
+              ? const Text(
+                  'Refresh to load integration status checks.',
+                  style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
+                )
+              : Column(
+                  children: entries
+                      .map((e) => _DarkMetricRow(e.key, e.value))
+                      .toList(),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AuditLogsSection extends StatelessWidget {
+  final RideSureController controller;
+  const _AuditLogsSection({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final events = controller.adminAuditEvents;
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        _AdminPanel(
+          title: 'PostgreSQL Audit Trail (${events.length})',
+          child: events.isEmpty
+              ? const Text(
+                  'No audit events logged yet.',
+                  style: TextStyle(color: GoSteadyThemes.adminTextSecondary),
+                )
+              : Column(
+                  children: events
+                      .map(
+                        (e) => _DarkMetricRow(
+                          '${e.eventType}: ${e.summary}',
+                          formatShortDate(e.createdAt),
+                        ),
+                      )
+                      .toList(),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SystemConfigSection extends StatefulWidget {
   final RideSureController controller;
   const _SystemConfigSection({required this.controller});
@@ -878,20 +1036,8 @@ class _SystemConfigSectionState extends State<_SystemConfigSection> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       children: [
-        const _AdminPanel(
-          title: 'System Health',
-          child: Column(
-            children: [
-              _DarkMetricRow('Serverpod 4.2.0 API', 'OPERATIONAL'),
-              _DarkMetricRow('PostgreSQL Database', 'CONNECTED'),
-              _DarkMetricRow('Geoapify + OSRM Routing', 'ACTIVE'),
-              _DarkMetricRow('Gnani Vachana v3 Voice', 'CONFIGURED'),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         _AdminPanel(
           title: 'Operational Policy Configuration',
           child: Column(

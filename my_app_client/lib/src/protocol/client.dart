@@ -29,6 +29,8 @@ import 'package:my_app_client/src/protocol/dto/calculated_route.dart'
     as _i71dxgvj;
 import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
     as _iqydbmjh;
+import 'package:my_app_client/src/protocol/dto/driver_dashboard_summary.dart'
+    as _ihsueavx;
 import 'package:my_app_client/src/protocol/dto/driver_performance_summary.dart'
     as _iaqgy6kn;
 import 'package:my_app_client/src/protocol/dto/driver_simulation_state.dart'
@@ -68,12 +70,16 @@ import 'package:my_app_client/src/protocol/recovery/commute_backup_group.dart'
     as _irql5sxo;
 import 'package:my_app_client/src/protocol/recovery/ride_check_in.dart'
     as _ietj0pl4;
+import 'package:my_app_client/src/protocol/recovery/ride_event.dart'
+    as _ioqmkobz;
 import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
     as _idub65m3;
 import 'package:my_app_client/src/protocol/trust/prediction_record.dart'
     as _iezvbrzc;
+import 'package:my_app_client/src/protocol/trust/reliability_point_ledger.dart'
+    as _il00ybk4;
 import 'package:my_app_client/src/protocol/trust/ride_dispute.dart'
     as _i6sal1n5;
 import 'package:my_app_client/src/protocol/trust/voice_interaction.dart'
@@ -503,6 +509,22 @@ class EndpointAdmin extends _isc.EndpointRef {
       'autoRescueFallback': autoRescueFallback,
     },
   );
+
+  /// Truthful integration status checks for Admin System Integrations page.
+  _ida.Future<Map<String, String>> getIntegrationStatuses() =>
+      caller.callServerEndpoint<Map<String, String>>(
+        'admin',
+        'getIntegrationStatuses',
+        {},
+      );
+
+  /// Returns recent operational audit events from PostgreSQL.
+  _ida.Future<List<_ioqmkobz.RideEvent>> listRecentAuditEvents() =>
+      caller.callServerEndpoint<List<_ioqmkobz.RideEvent>>(
+        'admin',
+        'listRecentAuditEvents',
+        {},
+      );
 }
 
 /// SDG 11 Sustainable Mobility Analytics endpoint (Targets 11.2 & 11.6).
@@ -1322,6 +1344,14 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
         'demoSignIn',
         {'roleKey': roleKey},
       );
+
+  /// Updates the authenticated driver's online/offline availability in PostgreSQL.
+  _ida.Future<_iv4zf48g.UserProfile> setDriverAvailability(bool isOnline) =>
+      caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+        'ridesureAuth',
+        'setDriverAvailability',
+        {'isOnline': isOnline},
+      );
 }
 
 /// TrustScore (M6), Predictive Reliability Intelligence (M1), Driver
@@ -1360,6 +1390,23 @@ class EndpointTrust extends _isc.EndpointRef {
       caller.callServerEndpoint<_ibvz1n9x.RewardsSummary>(
         'trust',
         'getRewardsSummary',
+        {},
+      );
+
+  /// Real PostgreSQL Driver Dashboard summary for Phase 1 Driver Portal.
+  _ida.Future<_ihsueavx.DriverDashboardSummary> getDriverDashboardSummary() =>
+      caller.callServerEndpoint<_ihsueavx.DriverDashboardSummary>(
+        'trust',
+        'getDriverDashboardSummary',
+        {},
+      );
+
+  /// Returns the authenticated user's immutable ReliabilityPointLedger entries.
+  _ida.Future<List<_il00ybk4.ReliabilityPointLedger>>
+  getMyReliabilityLedger() =>
+      caller.callServerEndpoint<List<_il00ybk4.ReliabilityPointLedger>>(
+        'trust',
+        'getMyReliabilityLedger',
         {},
       );
 }

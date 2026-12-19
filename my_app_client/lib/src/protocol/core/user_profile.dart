@@ -47,6 +47,7 @@ abstract class UserProfile
     this.returnTime,
     String? operatingDays,
     bool? locationSharingConsent,
+    bool? isDriverOnline,
     String? accountStatus,
     this.suspensionReason,
     bool? isDemoAccount,
@@ -66,6 +67,7 @@ abstract class UserProfile
        tierBadge = tierBadge ?? 'Reliable',
        operatingDays = operatingDays ?? 'MON,TUE,WED,THU,FRI',
        locationSharingConsent = locationSharingConsent ?? true,
+       isDriverOnline = isDriverOnline ?? true,
        accountStatus = accountStatus ?? 'active',
        isDemoAccount = isDemoAccount ?? false,
        createdAt = createdAt ?? DateTime.now(),
@@ -102,6 +104,7 @@ abstract class UserProfile
     String? returnTime,
     String? operatingDays,
     bool? locationSharingConsent,
+    bool? isDriverOnline,
     String? accountStatus,
     String? suspensionReason,
     bool? isDemoAccount,
@@ -162,6 +165,11 @@ abstract class UserProfile
           ? null
           : _isc.BoolJsonExtension.fromJson(
               jsonSerialization['locationSharingConsent'],
+            ),
+      isDriverOnline: jsonSerialization['isDriverOnline'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(
+              jsonSerialization['isDriverOnline'],
             ),
       accountStatus: jsonSerialization['accountStatus'] as String?,
       suspensionReason: jsonSerialization['suspensionReason'] as String?,
@@ -240,6 +248,8 @@ abstract class UserProfile
 
   bool locationSharingConsent;
 
+  bool isDriverOnline;
+
   String accountStatus;
 
   String? suspensionReason;
@@ -284,6 +294,7 @@ abstract class UserProfile
     String? returnTime,
     String? operatingDays,
     bool? locationSharingConsent,
+    bool? isDriverOnline,
     String? accountStatus,
     String? suspensionReason,
     bool? isDemoAccount,
@@ -327,6 +338,7 @@ abstract class UserProfile
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
       'locationSharingConsent': locationSharingConsent,
+      'isDriverOnline': isDriverOnline,
       'accountStatus': accountStatus,
       if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
@@ -372,6 +384,7 @@ abstract class UserProfile
       if (returnTime != null) 'returnTime': returnTime,
       'operatingDays': operatingDays,
       'locationSharingConsent': locationSharingConsent,
+      'isDriverOnline': isDriverOnline,
       'accountStatus': accountStatus,
       if (suspensionReason != null) 'suspensionReason': suspensionReason,
       'isDemoAccount': isDemoAccount,
@@ -420,6 +433,7 @@ class _UserProfileImpl extends UserProfile {
     String? returnTime,
     String? operatingDays,
     bool? locationSharingConsent,
+    bool? isDriverOnline,
     String? accountStatus,
     String? suspensionReason,
     bool? isDemoAccount,
@@ -456,6 +470,7 @@ class _UserProfileImpl extends UserProfile {
          returnTime: returnTime,
          operatingDays: operatingDays,
          locationSharingConsent: locationSharingConsent,
+         isDriverOnline: isDriverOnline,
          accountStatus: accountStatus,
          suspensionReason: suspensionReason,
          isDemoAccount: isDemoAccount,
@@ -498,6 +513,7 @@ class _UserProfileImpl extends UserProfile {
     Object? returnTime = _Undefined,
     String? operatingDays,
     bool? locationSharingConsent,
+    bool? isDriverOnline,
     String? accountStatus,
     Object? suspensionReason = _Undefined,
     bool? isDemoAccount,
@@ -548,6 +564,7 @@ class _UserProfileImpl extends UserProfile {
       operatingDays: operatingDays ?? this.operatingDays,
       locationSharingConsent:
           locationSharingConsent ?? this.locationSharingConsent,
+      isDriverOnline: isDriverOnline ?? this.isDriverOnline,
       accountStatus: accountStatus ?? this.accountStatus,
       suspensionReason: suspensionReason is String?
           ? suspensionReason

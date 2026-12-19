@@ -591,6 +591,26 @@ class Endpoints extends _is.EndpointDispatch {
                     autoRescueFallback: params['autoRescueFallback'],
                   ),
         ),
+        'getIntegrationStatuses': _is.MethodConnector(
+          name: 'getIntegrationStatuses',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .getIntegrationStatuses(session),
+        ),
+        'listRecentAuditEvents': _is.MethodConnector(
+          name: 'listRecentAuditEvents',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listRecentAuditEvents(session),
+        ),
       },
     );
     connectors['analytics'] = _is.EndpointConnector(
@@ -2314,6 +2334,26 @@ class Endpoints extends _is.EndpointDispatch {
                         roleKey: params['roleKey'],
                       ),
         ),
+        'setDriverAvailability': _is.MethodConnector(
+          name: 'setDriverAvailability',
+          params: {
+            'isOnline': _is.ParameterDescription(
+              name: 'isOnline',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .setDriverAvailability(
+                        session,
+                        params['isOnline'],
+                      ),
+        ),
       },
     );
     connectors['trust'] = _is.EndpointConnector(
@@ -2359,6 +2399,26 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
                   .getRewardsSummary(session),
+        ),
+        'getDriverDashboardSummary': _is.MethodConnector(
+          name: 'getDriverDashboardSummary',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .getDriverDashboardSummary(session),
+        ),
+        'getMyReliabilityLedger': _is.MethodConnector(
+          name: 'getMyReliabilityLedger',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .getMyReliabilityLedger(session),
         ),
       },
     );

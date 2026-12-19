@@ -330,5 +330,38 @@ void main() {
       expect(out.riskLevel, RiskLevel.low);
       expect(out.predictorName, contains('fallback'));
     });
+
+    test('when non-owner or non-admin attempts privileged ride or admin action then backend rejects with exception', () async {
+      final rides = await endpoints.ride.listActiveRides(driverSession);
+      final ride = rides.first;
+
+      await expectLater(
+        () => endpoints.ride.cancelRide(
+          passengerSession,
+          rideId: ride.id!,
+          reason: 'Unauthorized cancel attempt',
+        ),
+        throwsA(anything),
+      );
+
+      await expectLater(
+        () => endpoints.ride.completeRide(passengerSession, ride.id!),
+        throwsA(anything),
+      );
+
+      await expectLater(
+        () => endpoints.admin.listAllRides(passengerSession),
+        throwsA(anything),
+      );
+
+      await expectLater(
+        () => endpoints.admin.setUserStatus(
+          driverSession,
+          userId: 1,
+          status: 'suspended',
+        ),
+        throwsA(anything),
+      );
+    });
   });
 }

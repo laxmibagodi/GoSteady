@@ -30,6 +30,7 @@ fields:
   returnTime: String?
   operatingDays: String, default='MON,TUE,WED,THU,FRI'
   locationSharingConsent: bool, default=true
+  isDriverOnline: bool, default=true
   accountStatus: String, default='active'
   suspensionReason: String?
   isDemoAccount: bool, default=false

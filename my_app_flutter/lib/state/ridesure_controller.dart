@@ -12,6 +12,7 @@ import '../client.dart';
 class RideSureController extends ChangeNotifier {
   bool isBusy = false;
   bool isStreamConnected = false;
+  bool preferredDriverRoleOnSignUp = false;
   String? errorMessage;
 
   UserProfile? profile;
@@ -26,6 +27,8 @@ class RideSureController extends ChangeNotifier {
   List<CommuteBackupGroup> backupGroups = [];
   List<AppNotification> notifications = [];
   TrustSummary? trustSummary;
+  List<ReliabilityPointLedger> reliabilityLedger = [];
+  DriverDashboardSummary? driverDashboardSummary;
   DriverPerformanceSummary? driverPerformance;
   RewardsSummary? rewardsSummary;
   List<RideDispute> myDisputes = [];
@@ -36,6 +39,8 @@ class RideSureController extends ChangeNotifier {
   List<UserProfile> adminUsers = [];
   List<Ride> adminAllRides = [];
   SystemConfig? systemConfig;
+  Map<String, String> integrationStatuses = {};
+  List<RideEvent> adminAuditEvents = [];
   MapConfigDto? mapConfig;
   CalculatedRoute? activeMapRoute;
   DriverSimulationState? driverSimulation;
@@ -277,6 +282,34 @@ class RideSureController extends ChangeNotifier {
     return ok;
   }
 
+  Future<bool> setDriverAvailability(bool isOnline) async {
+    var ok = false;
+    await _run(() async {
+      profile = await client.ridesureAuth.setDriverAvailability(isOnline);
+      if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {
+        driverDashboardSummary = await client.trust.getDriverDashboardSummary();
+      }
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> respondToPassengerRequest({
+    required int participantId,
+    required bool approve,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      await client.ride.respondToRequest(
+        participantId: participantId,
+        approve: approve,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
   Future<bool> updateSystemConfig({
     required int cancellationGraceMinutes,
     required double maxDetourKm,
@@ -338,6 +371,16 @@ class RideSureController extends ChangeNotifier {
       driverPerformance = results[13] as DriverPerformanceSummary;
       rewardsSummary = results[14] as RewardsSummary;
 
+      try {
+        reliabilityLedger = await client.trust.getMyReliabilityLedger();
+      } catch (_) {}
+
+      try {
+        if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {
+          driverDashboardSummary = await client.trust.getDriverDashboardSummary();
+        }
+      } catch (_) {}
+
       // Preload live Hyderabad corridor polyline for Home map.
       try {
         activeMapRoute = await client.eta.calculateRoute(
@@ -355,12 +398,16 @@ class RideSureController extends ChangeNotifier {
           client.admin.listUsers(),
           client.admin.listAllRides(),
           client.admin.getSystemConfig(),
+          client.admin.getIntegrationStatuses(),
+          client.admin.listRecentAuditEvents(),
         ]);
         adminDashboard = adminResults[0] as AdminAnalyticsSnapshot;
         adminDisputes = adminResults[1] as List<RideDispute>;
         adminUsers = adminResults[2] as List<UserProfile>;
         adminAllRides = adminResults[3] as List<Ride>;
         systemConfig = adminResults[4] as SystemConfig;
+        integrationStatuses = adminResults[5] as Map<String, String>;
+        adminAuditEvents = adminResults[6] as List<RideEvent>;
       }
     }, showBusy: dashboard == null);
   }
@@ -385,15 +432,22 @@ class RideSureController extends ChangeNotifier {
     }
   }
 
-  Future<void> searchRides({String? corridorCode}) async {
+  Future<void> searchRides({
+    String? corridorCode,
+    double? pickupLat,
+    double? pickupLng,
+    double? dropLat,
+    double? dropLng,
+    double maxDetourKm = 8.0,
+  }) async {
     await _run(() async {
       matchResults = await client.ride.searchRides(
-        pickupLat: profile?.homeLat ?? 17.4483,
-        pickupLng: profile?.homeLng ?? 78.3915,
-        dropLat: profile?.destinationLat ?? 17.4449,
-        dropLng: profile?.destinationLng ?? 78.3498,
+        pickupLat: pickupLat ?? profile?.homeLat ?? 17.4483,
+        pickupLng: pickupLng ?? profile?.homeLng ?? 78.3915,
+        dropLat: dropLat ?? profile?.destinationLat ?? 17.4449,
+        dropLng: dropLng ?? profile?.destinationLng ?? 78.3498,
         corridorCode: corridorCode,
-        maxDetourKm: 8.0,
+        maxDetourKm: maxDetourKm,
       );
     });
   }
@@ -497,6 +551,16 @@ class RideSureController extends ChangeNotifier {
       await loadAll();
     });
     return snap;
+  }
+
+  Future<bool> cancelMySeat(int rideId) async {
+    var ok = false;
+    await _run(() async {
+      await client.ride.cancelMySeat(rideId);
+      await loadAll();
+      ok = true;
+    });
+    return ok;
   }
 
   Future<RecoverySnapshot?> runCancellationDemo({

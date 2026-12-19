@@ -479,4 +479,25 @@ class RidesureAuthEndpoint extends Endpoint {
       scopes: profile.role == UserRole.admin ? {Scope.admin} : const {},
     );
   }
+
+  /// Updates the authenticated driver's online/offline availability in PostgreSQL.
+  Future<UserProfile> setDriverAvailability(
+    Session session,
+    bool isOnline,
+  ) async {
+    final user = await AuthGuard.requireProfile(session);
+    if (user.role != UserRole.driver && user.role != UserRole.admin) {
+      throw RideSureException(
+        code: 'DRIVER_ROLE_REQUIRED',
+        message: 'Only drivers can toggle driver availability.',
+      );
+    }
+    return UserProfile.db.updateRow(
+      session,
+      user.copyWith(
+        isDriverOnline: isOnline,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
 }

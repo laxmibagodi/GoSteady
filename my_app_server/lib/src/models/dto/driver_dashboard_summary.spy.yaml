@@ -1,0 +1,19 @@
+class: DriverDashboardSummary
+fields:
+  activeRides: int
+  completedRides: int
+  availableSeats: int
+  upcomingPassengers: int
+  trustScore: double
+  rewardPoints: int
+  reliabilityPoints: int
+  tierBadge: String
+  isOnline: bool
+  onTimePct: double
+  onTimeRidesCount: int
+  nextRide: Ride?
+  pendingRequests: List<RideParticipant>
+  recentEvents: List<TrustScoreHistory>
+  weeklyCompleted: List<int>
+  weeklyCancelled: List<int>
+  weeklyBookings: List<int>
