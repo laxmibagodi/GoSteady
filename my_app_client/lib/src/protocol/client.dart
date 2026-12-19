@@ -78,6 +78,8 @@ import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
     as _idub65m3;
 import 'package:my_app_client/src/protocol/trust/prediction_record.dart'
     as _iezvbrzc;
+import 'package:my_app_client/src/protocol/trust/reliability_point_ledger.dart'
+    as _il00ybk4;
 import 'package:my_app_client/src/protocol/trust/ride_dispute.dart'
     as _i6sal1n5;
 import 'package:my_app_client/src/protocol/trust/voice_interaction.dart'
@@ -1396,6 +1398,15 @@ class EndpointTrust extends _isc.EndpointRef {
       caller.callServerEndpoint<_ihsueavx.DriverDashboardSummary>(
         'trust',
         'getDriverDashboardSummary',
+        {},
+      );
+
+  /// Returns the authenticated user's immutable ReliabilityPointLedger entries.
+  _ida.Future<List<_il00ybk4.ReliabilityPointLedger>>
+  getMyReliabilityLedger() =>
+      caller.callServerEndpoint<List<_il00ybk4.ReliabilityPointLedger>>(
+        'trust',
+        'getMyReliabilityLedger',
         {},
       );
 }

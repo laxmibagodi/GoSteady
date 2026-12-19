@@ -11,8 +11,9 @@ import '../widgets/common_widgets.dart';
 import '../widgets/driver_layout.dart';
 import '../widgets/gosteady_widgets.dart';
 import 'driver_dashboard_page.dart';
+import 'driver_pages.dart';
+import 'ride_history_screen.dart';
 import 'rides_screen.dart';
-import 'trust_screen.dart';
 
 /// Driver Portal Shell using the persistent [DriverSidebar] & [DriverLayout].
 class DriverShell extends StatefulWidget {
@@ -44,22 +45,35 @@ class _DriverShellState extends State<DriverShell> {
             controller: c,
             onNavigate: (item) => setState(() => _selected = item),
           ),
+          DriverNavItem.publishRide => DriverPublishRidePage(
+            controller: c,
+            onPublished: () =>
+                setState(() => _selected = DriverNavItem.myRides),
+          ),
           DriverNavItem.myRides => RidesScreen(
             controller: c,
             onJumpToRecovery: () =>
                 setState(() => _selected = DriverNavItem.dashboard),
           ),
-          DriverNavItem.trustReliability => TrustScreen(controller: c),
+          DriverNavItem.passengerRequests => DriverPassengerRequestsPage(
+            controller: c,
+          ),
+          DriverNavItem.confirmedPassengers => DriverConfirmedPassengersPage(
+            controller: c,
+          ),
+          DriverNavItem.liveTracking => DriverLiveTrackingPage(
+            controller: c,
+            onNavigate: (item) => setState(() => _selected = item),
+          ),
+          DriverNavItem.etaDelays => DriverEtaDelaysPage(controller: c),
+          DriverNavItem.emergencySos => DriverEmergencySosPage(controller: c),
+          DriverNavItem.trustReliability => DriverTrustPassPage(controller: c),
           DriverNavItem.rewardsBadges => _DriverRewardsTab(controller: c),
+          DriverNavItem.notifications => _DriverNotificationsView(controller: c),
+          DriverNavItem.rideHistory => RideHistoryScreen(controller: c),
           DriverNavItem.profileSettings => _DriverProfileTab(
             controller: c,
             onReplayIntro: widget.onReplayIntro,
-          ),
-          DriverNavItem.notifications => _DriverNotificationsView(controller: c),
-          _ => _DriverPhasePlaceholder(
-            item: _selected,
-            onBackToDashboard: () =>
-                setState(() => _selected = DriverNavItem.dashboard),
           ),
         };
 
@@ -127,36 +141,6 @@ class _DriverNotificationsView extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _DriverPhasePlaceholder extends StatelessWidget {
-  final DriverNavItem item;
-  final VoidCallback onBackToDashboard;
-
-  const _DriverPhasePlaceholder({
-    required this.item,
-    required this.onBackToDashboard,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: EmptyStateCard(
-            icon: item.icon,
-            title: '${item.label} — Coming Next',
-            message:
-                'This Driver Portal page will be implemented in the next phase using the same persistent DriverSidebar & DriverLayout.',
-            actionLabel: 'Back to Dashboard',
-            onAction: onBackToDashboard,
-          ),
-        ),
-      ),
     );
   }
 }

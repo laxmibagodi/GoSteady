@@ -96,6 +96,7 @@ trust:
   - getDriverPerformance:
   - getRewardsSummary:
   - getDriverDashboardSummary:
+  - getMyReliabilityLedger:
 voice:
   - sendCommand:
   - transcribeAudio:

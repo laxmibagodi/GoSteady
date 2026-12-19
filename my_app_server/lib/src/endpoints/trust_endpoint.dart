@@ -335,4 +335,17 @@ class TrustEndpoint extends Endpoint {
       weeklyBookings: weeklyBookings,
     );
   }
+
+  /// Returns the authenticated user's immutable ReliabilityPointLedger entries.
+  Future<List<ReliabilityPointLedger>> getMyReliabilityLedger(
+    Session session,
+  ) async {
+    final user = await AuthGuard.requireProfile(session);
+    return ReliabilityPointLedger.db.find(
+      session,
+      where: (t) => t.userId.equals(user.id!),
+      orderBy: (t) => t.createdAt.desc(),
+      limit: 50,
+    );
+  }
 }

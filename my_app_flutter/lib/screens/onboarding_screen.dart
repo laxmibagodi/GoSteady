@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -120,48 +118,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           children: [
                             Expanded(
                               flex: 6,
-                              child: _HeroCopyAndEntries(
-                                isWide: true,
+                              child: _LandingHeroAndCtas(
                                 isBusy: c.isBusy,
-                                onCommuter: () => _openAuthForRole('Commuter'),
-                                onDriver: () => _openAuthForRole('Driver'),
+                                onSignUp: () => _openAuthForRole('Sign Up'),
+                                onLogIn: () => _openAuthForRole('Log In'),
                               ),
                             ),
                             const SizedBox(width: 28),
                             const Expanded(
                               flex: 5,
-                              child: CinematicRouteHero(height: 410),
+                              child: CinematicRouteHero(height: 400),
                             ),
                           ],
                         )
                       else ...[
                         _HeroCopyBlock(),
                         const SizedBox(height: 16),
-                        const CinematicRouteHero(height: 195),
+                        const CinematicRouteHero(height: 205),
                         const SizedBox(height: 18),
-                        _RoleGlassPanel(
-                          eyebrow: 'COMMUTER',
-                          heading: 'Find your ride.',
-                          description:
-                              'Discover verified commute partners, track your journey and recover when plans change.',
-                          ctaLabel: 'Continue as Commuter',
-                          accent: const Color(0xFF22D3EE),
-                          icon: Icons.people_alt_rounded,
+                        _LandingActionButtons(
                           isBusy: c.isBusy,
-                          onTap: () => _openAuthForRole('Commuter'),
+                          onSignUp: () => _openAuthForRole('Sign Up'),
+                          onLogIn: () => _openAuthForRole('Log In'),
                         ),
-                        const SizedBox(height: 12),
-                        _RoleGlassPanel(
-                          eyebrow: 'DRIVER',
-                          heading: 'Share your journey.',
-                          description:
-                              'Publish your daily route, find reliable commuters and earn recognition for showing up.',
-                          ctaLabel: 'Continue as Driver',
-                          accent: const Color(0xFF10B981),
-                          icon: Icons.directions_car_filled_rounded,
-                          isBusy: c.isBusy,
-                          onTap: () => _openAuthForRole('Driver'),
-                        ),
+                        const SizedBox(height: 16),
+                        const _FeatureHighlightsStrip(),
                       ],
                       const SizedBox(height: 20),
                       // Understated Footer: Admin Access only
@@ -339,17 +320,15 @@ class _HeroCopyBlock extends StatelessWidget {
   }
 }
 
-class _HeroCopyAndEntries extends StatelessWidget {
-  final bool isWide;
+class _LandingHeroAndCtas extends StatelessWidget {
   final bool isBusy;
-  final VoidCallback onCommuter;
-  final VoidCallback onDriver;
+  final VoidCallback onSignUp;
+  final VoidCallback onLogIn;
 
-  const _HeroCopyAndEntries({
-    required this.isWide,
+  const _LandingHeroAndCtas({
     required this.isBusy,
-    required this.onCommuter,
-    required this.onDriver,
+    required this.onSignUp,
+    required this.onLogIn,
   });
 
   @override
@@ -358,140 +337,121 @@ class _HeroCopyAndEntries extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _HeroCopyBlock(),
-        const SizedBox(height: 24),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _RoleGlassPanel(
-                eyebrow: 'COMMUTER',
-                heading: 'Find your ride.',
-                description:
-                    'Discover verified commute partners, track your journey and recover when plans change.',
-                ctaLabel: 'Continue as Commuter',
-                accent: const Color(0xFF22D3EE),
-                icon: Icons.people_alt_rounded,
-                isBusy: isBusy,
-                onTap: onCommuter,
+        const SizedBox(height: 22),
+        _LandingActionButtons(
+          isBusy: isBusy,
+          onSignUp: onSignUp,
+          onLogIn: onLogIn,
+        ),
+        const SizedBox(height: 20),
+        const _FeatureHighlightsStrip(),
+      ],
+    );
+  }
+}
+
+class _LandingActionButtons extends StatelessWidget {
+  final bool isBusy;
+  final VoidCallback onSignUp;
+  final VoidCallback onLogIn;
+
+  const _LandingActionButtons({
+    required this.isBusy,
+    required this.onSignUp,
+    required this.onLogIn,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: const Color(0xFF041410),
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: _RoleGlassPanel(
-                eyebrow: 'DRIVER',
-                heading: 'Share your journey.',
-                description:
-                    'Publish your daily route, find reliable commuters and earn recognition for showing up.',
-                ctaLabel: 'Continue as Driver',
-                accent: const Color(0xFF10B981),
-                icon: Icons.directions_car_filled_rounded,
-                isBusy: isBusy,
-                onTap: onDriver,
+            onPressed: isBusy ? null : onSignUp,
+            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+            label: const Text(
+              'Sign Up',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF22D3EE),
+              side: const BorderSide(color: Color(0xFF22D3EE), width: 1.4),
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-          ],
+            onPressed: isBusy ? null : onLogIn,
+            icon: const Icon(Icons.login_rounded, size: 18),
+            label: const Text(
+              'Log In',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
-class _RoleGlassPanel extends StatelessWidget {
-  final String eyebrow;
-  final String heading;
-  final String description;
-  final String ctaLabel;
-  final Color accent;
-  final IconData icon;
-  final bool isBusy;
-  final VoidCallback onTap;
+class _FeatureHighlightsStrip extends StatelessWidget {
+  const _FeatureHighlightsStrip();
 
-  const _RoleGlassPanel({
-    required this.eyebrow,
-    required this.heading,
-    required this.description,
-    required this.ctaLabel,
-    required this.accent,
-    required this.icon,
-    required this.isBusy,
-    required this.onTap,
-  });
+  static const _items = [
+    (Icons.auto_awesome_rounded, 'Smart Ride Matching'),
+    (Icons.psychology_alt_rounded, 'Predictive No-Show Intelligence'),
+    (Icons.bolt_rounded, 'Zero-Stranding Engine'),
+    (Icons.verified_user_rounded, 'TrustPass'),
+    (Icons.my_location_rounded, 'Live Ride Coordination'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0E1D3B).withValues(alpha: 0.72),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: accent.withValues(alpha: 0.28),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: _items
+          .map(
+            (item) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E1D3B).withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(
+                  color: const Color(0xFF22D3EE).withValues(alpha: 0.22),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: accent, size: 18),
-                  const SizedBox(width: 8),
+                  Icon(item.$1, size: 14, color: const Color(0xFF22D3EE)),
+                  const SizedBox(width: 6),
                   Text(
-                    eyebrow,
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
-                      color: accent,
+                    item.$2,
+                    style: const TextStyle(
+                      color: Color(0xFFE2E8F0),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                heading,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                description,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  height: 1.45,
-                  color: Color(0xFF94A3B8),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: const Color(0xFF061021),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: isBusy ? null : onTap,
-                  icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                  label: Text(
-                    ctaLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
+          )
+          .toList(),
     );
   }
 }

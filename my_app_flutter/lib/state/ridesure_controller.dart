@@ -26,6 +26,7 @@ class RideSureController extends ChangeNotifier {
   List<CommuteBackupGroup> backupGroups = [];
   List<AppNotification> notifications = [];
   TrustSummary? trustSummary;
+  List<ReliabilityPointLedger> reliabilityLedger = [];
   DriverDashboardSummary? driverDashboardSummary;
   DriverPerformanceSummary? driverPerformance;
   RewardsSummary? rewardsSummary;
@@ -368,6 +369,10 @@ class RideSureController extends ChangeNotifier {
       mapConfig = results[12] as MapConfigDto;
       driverPerformance = results[13] as DriverPerformanceSummary;
       rewardsSummary = results[14] as RewardsSummary;
+
+      try {
+        reliabilityLedger = await client.trust.getMyReliabilityLedger();
+      } catch (_) {}
 
       try {
         if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {

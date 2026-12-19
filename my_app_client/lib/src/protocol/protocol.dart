@@ -36,6 +36,8 @@ import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
     as _idub65m3;
+import 'package:my_app_client/src/protocol/trust/reliability_point_ledger.dart'
+    as _il00ybk4;
 import 'package:my_app_client/src/protocol/trust/ride_dispute.dart'
     as _i6sal1n5;
 import 'package:my_app_client/src/protocol/trust/voice_interaction.dart'
@@ -313,6 +315,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ibf7d6kj.RideParticipant>>,
           _isc.getType<List<_ietj0pl4.RideCheckIn>>,
           _isc.getType<List<_i4ga3i59.Vehicle>>,
+          _isc.getType<List<_il00ybk4.ReliabilityPointLedger>>,
           _isc.getType<List<_ilij71q5.VoiceInteraction>>,
         ],
         modules: const [
@@ -961,6 +964,12 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_i4ga3i59.Vehicle>) {
       return (data as List)
               .map((e) => deserialize<_i4ga3i59.Vehicle>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_il00ybk4.ReliabilityPointLedger>) {
+      return (data as List)
+              .map((e) => deserialize<_il00ybk4.ReliabilityPointLedger>(e))
               .toList()
           as T;
     }

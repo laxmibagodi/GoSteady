@@ -2410,6 +2410,16 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
                   .getDriverDashboardSummary(session),
         ),
+        'getMyReliabilityLedger': _is.MethodConnector(
+          name: 'getMyReliabilityLedger',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .getMyReliabilityLedger(session),
+        ),
       },
     );
     connectors['voice'] = _is.EndpointConnector(
