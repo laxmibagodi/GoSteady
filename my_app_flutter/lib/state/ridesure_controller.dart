@@ -499,6 +499,16 @@ class RideSureController extends ChangeNotifier {
     return snap;
   }
 
+  Future<bool> cancelMySeat(int rideId) async {
+    var ok = false;
+    await _run(() async {
+      await client.ride.cancelMySeat(rideId);
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
   Future<RecoverySnapshot?> runCancellationDemo({
     bool emergencyBreakdown = false,
   }) async {

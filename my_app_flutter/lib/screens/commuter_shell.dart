@@ -10,6 +10,8 @@ import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/gosteady_map.dart';
 import '../widgets/gosteady_widgets.dart';
+import 'rescue_network_screen.dart';
+import 'ride_detail_screen.dart';
 import 'trust_screen.dart';
 import 'voice_screen.dart';
 import 'zero_stranding_screen.dart';
@@ -962,6 +964,19 @@ class _CommuterMyCommuteTabState extends State<_CommuterMyCommuteTab> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
+                        if (ride.id != null)
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => RideDetailScreen(
+                                  controller: c,
+                                  ride: ride,
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.info_outline_rounded, size: 16),
+                            label: const Text('View Details'),
+                          ),
                         if (ride.id != null &&
                             (ride.status == RideStatus.confirmed ||
                                 ride.status == RideStatus.inProgress ||
@@ -1010,6 +1025,17 @@ class _CommuterMyCommuteTabState extends State<_CommuterMyCommuteTab> {
                               color: RideSureColors.emergency,
                             ),
                             label: const Text('Emergency'),
+                          ),
+                          TextButton.icon(
+                            onPressed: c.isBusy
+                                ? null
+                                : () => c.cancelMySeat(ride.id!),
+                            icon: const Icon(
+                              Icons.cancel_outlined,
+                              size: 16,
+                              color: RideSureColors.emergency,
+                            ),
+                            label: const Text('Cancel Seat'),
                           ),
                         ],
                       ],
@@ -1115,6 +1141,21 @@ class _CommuterProfileTab extends StatelessWidget {
           ),
           child: Column(
             children: [
+              ListTile(
+                leading: const Icon(Icons.groups_rounded, color: RideSureColors.mobility),
+                title: const Text('Dynamic Commute Rescue Groups'),
+                subtitle: Text('${c.backupGroups.length} corridor group(s) available'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('Rescue Network Groups')),
+                      body: RescueNetworkScreen(controller: c),
+                    ),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
               SwitchListTile(
                 title: const Text('Share live location during active rides'),
                 subtitle: const Text(
