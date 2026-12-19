@@ -1,0 +1,14 @@
+enum: VoiceIntent
+values:
+  - findRide
+  - checkUpcoming
+  - checkDriverEta
+  - cancelRide
+  - requestBackup
+  - checkRecoveryStatus
+  - showBackupGroup
+  - reportBreakdown
+  - checkTrustScore
+  - checkCarbonImpact
+  - listNotifications
+  - unknown

@@ -1,0 +1,9 @@
+enum: RecoveryStatus
+values:
+  - pending
+  - searching
+  - recommendationsSent
+  - partiallyRecovered
+  - recovered
+  - rescueFallback
+  - failed

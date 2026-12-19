@@ -1,0 +1,4 @@
+exception: RideSureException
+fields:
+  code: String
+  message: String

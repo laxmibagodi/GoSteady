@@ -1,0 +1,10 @@
+enum: ParticipantStatus
+values:
+  - requested
+  - confirmed
+  - checkedIn
+  - completed
+  - cancelled
+  - noShow
+  - disrupted
+  - recovered
