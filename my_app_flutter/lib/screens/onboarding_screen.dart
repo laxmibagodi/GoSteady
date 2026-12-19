@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app_client/my_app_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart'
     hide UserProfile;
@@ -9,14 +12,16 @@ import '../client.dart';
 import '../state/ridesure_controller.dart';
 import '../theme/gosteady_themes.dart';
 import '../theme/ridesure_theme.dart';
+import '../widgets/cinematic_route_hero.dart';
 import '../widgets/common_widgets.dart';
 
 enum _AuthEntryMode { landing, emailAuth }
 
-/// Role-based GoSteady Entry Screen:
-/// - Driver Login / Registration
-/// - Commuter Login / Registration
-/// - Admin Login (provisioned accounts only; no public self-registration)
+/// Cinematic GoSteady Landing & Role-Based Authentication Screen:
+/// - Deep midnight-navy urban mobility hero
+/// - Illustrated animated corridor preview
+/// - Commuter & Driver entry panels connected to Serverpod Auth
+/// - Understated Admin Access & Dev/Demo Access in footer
 class OnboardingScreen extends StatefulWidget {
   final RideSureController controller;
 
@@ -30,237 +35,575 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   _AuthEntryMode _mode = _AuthEntryMode.landing;
   String _selectedRoleLabel = 'Commuter';
 
+  void _openAuthForRole(String roleLabel) {
+    setState(() {
+      _selectedRoleLabel = roleLabel;
+      _mode = _AuthEntryMode.emailAuth;
+    });
+  }
+
+  void _openDemoSheet(BuildContext context, RideSureController c) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0C1832),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.science_rounded,
+                  color: Color(0xFF22D3EE),
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Development / Hackathon Demo Access',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Instant seeded sign-in for local evaluation only. Production users authenticate via Serverpod Auth.',
+              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF0284C7),
+                  ),
+                  onPressed: c.isBusy
+                      ? null
+                      : () {
+                          Navigator.pop(ctx);
+                          c.demoSignIn('passenger');
+                        },
+                  icon: const Icon(Icons.people_rounded, size: 17),
+                  label: const Text('Commuter (Aarav)'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF059669),
+                  ),
+                  onPressed: c.isBusy
+                      ? null
+                      : () {
+                          Navigator.pop(ctx);
+                          c.demoSignIn('driver');
+                        },
+                  icon: const Icon(Icons.directions_car_rounded, size: 17),
+                  label: const Text('Driver (Priya)'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF22D3EE),
+                    side: const BorderSide(color: Color(0xFF22D3EE)),
+                  ),
+                  onPressed: c.isBusy
+                      ? null
+                      : () {
+                          Navigator.pop(ctx);
+                          c.demoSignIn('admin');
+                        },
+                  icon: const Icon(Icons.shield_rounded, size: 17),
+                  label: const Text('Admin (Rohan)'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
+    final width = MediaQuery.of(context).size.width;
+    final isWide = width >= 860;
 
     return Scaffold(
-      backgroundColor: RideSureColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      backgroundColor: const Color(0xFF060D1E),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF060D1E),
+              Color(0xFF0B1835),
+              Color(0xFF07132A),
+            ],
+          ),
+        ),
+        child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Official GoSteady Logo Hero
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: RideSureColors.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: RideSureColors.navy.withValues(alpha: 0.06),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: const Column(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 40 : 18,
+                vertical: isWide ? 28 : 18,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: isWide ? 1140 : 520),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Top Brand Bar
+                    Row(
                       children: [
-                        GoSteadyLogo(height: 155),
-                        SizedBox(height: 10),
-                        Text(
-                          'Same route. Same time. Reliable squad.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: RideSureColors.navy,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
                           ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Reliability-first shared commuting powered by the Zero-Stranding Engine.',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: RideSureColors.textSecondary,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          textAlign: TextAlign.center,
+                          child: const GoSteadyLogo(height: 30),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
-                  if (_mode == _AuthEntryMode.landing) ...[
-                    _RoleEntryCard(
-                      title: 'Driver Experience',
-                      subtitle:
-                          'Share your daily Hyderabad commute, earn TrustScore & rewards.',
-                      demoName: 'Priya Sharma (Gold Driver)',
-                      accent: RideSureColors.emerald,
-                      icon: Icons.directions_car_rounded,
-                      primaryLabel: 'Demo Driver Login',
-                      secondaryLabel: 'Register / Email Sign-In',
-                      isBusy: c.isBusy,
-                      onPrimary: () => c.demoSignIn('driver'),
-                      onSecondary: () => setState(() {
-                        _selectedRoleLabel = 'Driver';
-                        _mode = _AuthEntryMode.emailAuth;
-                      }),
-                    ),
-                    const SizedBox(height: 12),
-                    _RoleEntryCard(
-                      title: 'Commuter Experience',
-                      subtitle:
-                          'Find verified rides, track live ETA, and recover instantly if cancelled.',
-                      demoName: 'Aarav Kulkarni (Reliable Commuter)',
-                      accent: RideSureColors.mobility,
-                      icon: Icons.people_rounded,
-                      primaryLabel: 'Demo Commuter Login',
-                      secondaryLabel: 'Register / Email Sign-In',
-                      isBusy: c.isBusy,
-                      onPrimary: () => c.demoSignIn('passenger'),
-                      onSecondary: () => setState(() {
-                        _selectedRoleLabel = 'Commuter';
-                        _mode = _AuthEntryMode.emailAuth;
-                      }),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: GoSteadyThemes.adminBg,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: GoSteadyThemes.adminBorder),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(9),
-                                decoration: BoxDecoration(
-                                  color: GoSteadyThemes.adminCyan.withValues(
-                                    alpha: 0.16,
-                                  ),
-                                  borderRadius: BorderRadius.circular(11),
-                                ),
-                                child: const Icon(
-                                  Icons.admin_panel_settings_rounded,
-                                  color: GoSteadyThemes.adminCyan,
-                                  size: 20,
+                              Text(
+                                'GoSteady',
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              const Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Admin Command Center',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Provisioned accounts only • Server-enforced RBAC',
-                                      style: TextStyle(
-                                        color: GoSteadyThemes.adminTextSecondary,
-                                        fontSize: 11.5,
-                                      ),
-                                    ),
-                                  ],
+                              const Text(
+                                'Same route. Same time. Reliable squad.',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Color(0xFF94A3B8),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: GoSteadyThemes.adminCyan,
-                                foregroundColor: GoSteadyThemes.adminBg,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+
+                    if (_mode == _AuthEntryMode.landing) ...[
+                      if (isWide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              flex: 6,
+                              child: _HeroCopyAndEntries(
+                                isWide: true,
+                                isBusy: c.isBusy,
+                                onCommuter: () => _openAuthForRole('Commuter'),
+                                onDriver: () => _openAuthForRole('Driver'),
                               ),
-                              onPressed: c.isBusy
-                                  ? null
-                                  : () => c.demoSignIn('admin'),
-                              icon: const Icon(Icons.shield_rounded, size: 17),
-                              label: const Text('Admin Login (Rohan Nair)'),
+                            ),
+                            const SizedBox(width: 28),
+                            const Expanded(
+                              flex: 5,
+                              child: CinematicRouteHero(height: 410),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        _HeroCopyBlock(),
+                        const SizedBox(height: 16),
+                        const CinematicRouteHero(height: 195),
+                        const SizedBox(height: 18),
+                        _RoleGlassPanel(
+                          eyebrow: 'COMMUTER',
+                          heading: 'Find your ride.',
+                          description:
+                              'Discover verified commute partners, track your journey and recover when plans change.',
+                          ctaLabel: 'Continue as Commuter',
+                          accent: const Color(0xFF22D3EE),
+                          icon: Icons.people_alt_rounded,
+                          isBusy: c.isBusy,
+                          onTap: () => _openAuthForRole('Commuter'),
+                        ),
+                        const SizedBox(height: 12),
+                        _RoleGlassPanel(
+                          eyebrow: 'DRIVER',
+                          heading: 'Share your journey.',
+                          description:
+                              'Publish your daily route, find reliable commuters and earn recognition for showing up.',
+                          ctaLabel: 'Continue as Driver',
+                          accent: const Color(0xFF10B981),
+                          icon: Icons.directions_car_filled_rounded,
+                          isBusy: c.isBusy,
+                          onTap: () => _openAuthForRole('Driver'),
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      // Understated Footer: Admin Access + Dev/Demo Access
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => _openAuthForRole('Admin'),
+                            icon: const Icon(
+                              Icons.shield_outlined,
+                              size: 15,
+                              color: Color(0xFF64748B),
+                            ),
+                            label: const Text(
+                              'Admin Access',
+                              style: TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _openDemoSheet(context, c),
+                            icon: const Icon(
+                              Icons.science_outlined,
+                              size: 15,
+                              color: Color(0xFF22D3EE),
+                            ),
+                            label: const Text(
+                              'Dev / Demo Access',
+                              style: TextStyle(
+                                color: Color(0xFF22D3EE),
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ] else ...[
-                    Row(
-                      children: [
-                        TextButton.icon(
-                          onPressed: () =>
-                              setState(() => _mode = _AuthEntryMode.landing),
-                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: const Text('All Roles'),
-                        ),
-                        const Spacer(),
-                        StatusPill(
-                          label: '$_selectedRoleLabel AUTH',
-                          color: _selectedRoleLabel == 'Driver'
-                              ? RideSureColors.emerald
-                              : RideSureColors.mobility,
-                          backgroundColor: Colors.white,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: RideSureColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: RideSureColors.border),
+                    ] else ...[
+                      Row(
+                        children: [
+                          TextButton.icon(
+                            onPressed: () =>
+                                setState(() => _mode = _AuthEntryMode.landing),
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 18,
+                              color: Color(0xFFE2E8F0),
+                            ),
+                            label: const Text(
+                              'Back',
+                              style: TextStyle(color: Color(0xFFE2E8F0)),
+                            ),
+                          ),
+                          const Spacer(),
+                          StatusPill(
+                            label: '${_selectedRoleLabel.toUpperCase()} SIGN IN',
+                            color: _selectedRoleLabel == 'Driver'
+                                ? const Color(0xFF10B981)
+                                : _selectedRoleLabel == 'Admin'
+                                ? GoSteadyThemes.adminCyan
+                                : const Color(0xFF38BDF8),
+                            backgroundColor: const Color(0xFF0F2145),
+                          ),
+                        ],
                       ),
-                      child: SignInWidget(
-                        client: client,
-                        onAuthenticated: () {
-                          showRideSureToast(
-                            context,
-                            'Signed in with Serverpod Auth.',
-                            isSuccess: true,
-                          );
-                        },
-                        onError: (err) {
-                          showRideSureToast(
-                            context,
-                            'Sign-in failed: $err',
-                            isError: true,
-                          );
-                        },
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _selectedRoleLabel == 'Admin'
+                                  ? 'Provisioned Admin Sign-In'
+                                  : '$_selectedRoleLabel Authentication',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: RideSureColors.navy,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _selectedRoleLabel == 'Admin'
+                                  ? 'Role authorization is verified server-side via Serverpod Auth.'
+                                  : 'Sign in or register with Serverpod Auth to continue to your $_selectedRoleLabel experience.',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: RideSureColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            SignInWidget(
+                              client: client,
+                              onAuthenticated: () {
+                                showRideSureToast(
+                                  context,
+                                  'Signed in with Serverpod Auth.',
+                                  isSuccess: true,
+                                );
+                              },
+                              onError: (err) {
+                                showRideSureToast(
+                                  context,
+                                  'Sign-in failed: $err',
+                                  isError: true,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
 
-                  if (c.errorMessage != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: RideSureColors.emergencySoft,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: RideSureColors.emergency.withValues(alpha: 0.3),
+                    if (c.errorMessage != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: RideSureColors.emergency.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: RideSureColors.emergency.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Text(
+                          c.errorMessage!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFFFCA5A5),
+                          ),
                         ),
                       ),
-                      child: Text(
-                        c.errorMessage!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: RideSureColors.emergency,
-                        ),
-                      ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCopyBlock extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, (1 - t) * 16),
+            child: child,
+          ),
+        );
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your daily commute.\nReimagined.',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 32,
+              height: 1.08,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.9,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Find your people. Share your route. Never get stranded.',
+            style: TextStyle(
+              fontSize: 14.5,
+              height: 1.45,
+              color: Color(0xFFCBD5E1),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroCopyAndEntries extends StatelessWidget {
+  final bool isWide;
+  final bool isBusy;
+  final VoidCallback onCommuter;
+  final VoidCallback onDriver;
+
+  const _HeroCopyAndEntries({
+    required this.isWide,
+    required this.isBusy,
+    required this.onCommuter,
+    required this.onDriver,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _HeroCopyBlock(),
+        const SizedBox(height: 24),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _RoleGlassPanel(
+                eyebrow: 'COMMUTER',
+                heading: 'Find your ride.',
+                description:
+                    'Discover verified commute partners, track your journey and recover when plans change.',
+                ctaLabel: 'Continue as Commuter',
+                accent: const Color(0xFF22D3EE),
+                icon: Icons.people_alt_rounded,
+                isBusy: isBusy,
+                onTap: onCommuter,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _RoleGlassPanel(
+                eyebrow: 'DRIVER',
+                heading: 'Share your journey.',
+                description:
+                    'Publish your daily route, find reliable commuters and earn recognition for showing up.',
+                ctaLabel: 'Continue as Driver',
+                accent: const Color(0xFF10B981),
+                icon: Icons.directions_car_filled_rounded,
+                isBusy: isBusy,
+                onTap: onDriver,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RoleGlassPanel extends StatelessWidget {
+  final String eyebrow;
+  final String heading;
+  final String description;
+  final String ctaLabel;
+  final Color accent;
+  final IconData icon;
+  final bool isBusy;
+  final VoidCallback onTap;
+
+  const _RoleGlassPanel({
+    required this.eyebrow,
+    required this.heading,
+    required this.description,
+    required this.ctaLabel,
+    required this.accent,
+    required this.icon,
+    required this.isBusy,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1D3B).withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.28),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: accent, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    eyebrow,
+                    style: GoogleFonts.jetBrainsMono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                      color: accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                heading,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                description,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  height: 1.45,
+                  color: Color(0xFF94A3B8),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: const Color(0xFF061021),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: isBusy ? null : onTap,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                  label: Text(
+                    ctaLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -582,109 +925,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 }
 
-class _RoleEntryCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String demoName;
-  final Color accent;
-  final IconData icon;
-  final String primaryLabel;
-  final String secondaryLabel;
-  final bool isBusy;
-  final VoidCallback onPrimary;
-  final VoidCallback onSecondary;
 
-  const _RoleEntryCard({
-    required this.title,
-    required this.subtitle,
-    required this.demoName,
-    required this.accent,
-    required this.icon,
-    required this.primaryLabel,
-    required this.secondaryLabel,
-    required this.isBusy,
-    required this.onPrimary,
-    required this.onSecondary,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: RideSureColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: RideSureColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: accent, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: RideSureColors.navy,
-                      ),
-                    ),
-                    Text(
-                      demoName,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: accent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: RideSureColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: accent),
-                  onPressed: isBusy ? null : onPrimary,
-                  child: Text(primaryLabel),
-                ),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: isBusy ? null : onSecondary,
-                child: Text(secondaryLabel),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _SegmentButton extends StatelessWidget {
   final String label;
