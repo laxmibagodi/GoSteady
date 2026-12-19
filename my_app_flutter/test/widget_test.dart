@@ -1,15 +1,48 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter_test/flutter_test.dart';
-//
-// import 'package:my_app/main.dart';
+// Serverpod's Flutter packages still build on package:flutter/material.dart.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/theme/ridesure_theme.dart';
+import 'package:my_app/widgets/common_widgets.dart';
 
 void main() {
-  // Add your app tests here
+  testWidgets('StatusPill and MetricCard render RideSure metrics cleanly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: RideSureTheme.light(),
+        home: const Scaffold(
+          body: Column(
+            children: [
+              StatusPill(
+                label: 'LIVE',
+                color: RideSureColors.emerald,
+                backgroundColor: RideSureColors.emeraldSoft,
+              ),
+              MetricCard(
+                label: 'TrustScore',
+                value: '89.5',
+                icon: Icons.verified_user_rounded,
+                accent: RideSureColors.emerald,
+              ),
+              RouteCorridorVisual(
+                origin: 'Indiranagar Metro',
+                destination: 'BMSIT Campus',
+                corridorCode: 'UNI-IND-BMS',
+                overlapPct: 92,
+                distanceKm: 23.4,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('TrustScore'), findsOneWidget);
+    expect(find.text('89.5'), findsOneWidget);
+    expect(find.text('UNI-IND-BMS'), findsOneWidget);
+    expect(find.text('92% match'), findsOneWidget);
+  });
 }
