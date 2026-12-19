@@ -678,6 +678,72 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'eta',
       endpoint: endpoints['eta']!,
       methodConnectors: {
+        'getMapConfig': _is.MethodConnector(
+          name: 'getMapConfig',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eta'] as _ir3fbgyy.EtaEndpoint)
+                  .getMapConfig(session),
+        ),
+        'calculateRoute': _is.MethodConnector(
+          name: 'calculateRoute',
+          params: {
+            'originLat': _is.ParameterDescription(
+              name: 'originLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'originLng': _is.ParameterDescription(
+              name: 'originLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLat': _is.ParameterDescription(
+              name: 'destinationLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'destinationLng': _is.ParameterDescription(
+              name: 'destinationLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['eta'] as _ir3fbgyy.EtaEndpoint).calculateRoute(
+                    session,
+                    originLat: params['originLat'],
+                    originLng: params['originLng'],
+                    destinationLat: params['destinationLat'],
+                    destinationLng: params['destinationLng'],
+                  ),
+        ),
+        'searchPlaces': _is.MethodConnector(
+          name: 'searchPlaces',
+          params: {
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['eta'] as _ir3fbgyy.EtaEndpoint).searchPlaces(
+                    session,
+                    params['query'],
+                  ),
+        ),
         'getRideEta': _is.MethodConnector(
           name: 'getRideEta',
           params: {
@@ -1841,6 +1907,62 @@ class Endpoints extends _is.EndpointDispatch {
                     transcript: params['transcript'],
                     locale: params['locale'],
                     confirmed: params['confirmed'],
+                  ),
+        ),
+        'transcribeAudio': _is.MethodConnector(
+          name: 'transcribeAudio',
+          params: {
+            'audioBase64': _is.ParameterDescription(
+              name: 'audioBase64',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fileName': _is.ParameterDescription(
+              name: 'fileName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'locale': _is.ParameterDescription(
+              name: 'locale',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['voice'] as _iq0gswfc.VoiceEndpoint)
+                  .transcribeAudio(
+                    session,
+                    audioBase64: params['audioBase64'],
+                    fileName: params['fileName'],
+                    locale: params['locale'],
+                  ),
+        ),
+        'synthesizeSpeech': _is.MethodConnector(
+          name: 'synthesizeSpeech',
+          params: {
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'locale': _is.ParameterDescription(
+              name: 'locale',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['voice'] as _iq0gswfc.VoiceEndpoint)
+                  .synthesizeSpeech(
+                    session,
+                    text: params['text'],
+                    locale: params['locale'],
                   ),
         ),
         'recentHistory': _is.MethodConnector(

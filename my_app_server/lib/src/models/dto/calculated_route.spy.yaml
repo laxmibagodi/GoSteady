@@ -1,0 +1,10 @@
+class: CalculatedRoute
+fields:
+  distanceKm: double
+  estimatedMinutes: int
+  polyline: List<GeoPointDto>
+  providerName: String
+  attribution: String
+  isLiveRoute: bool
+  tileUrlTemplate: String
+  isGeoapifyTiles: bool

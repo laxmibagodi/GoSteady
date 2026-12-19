@@ -1,0 +1,4 @@
+class: GeoPointDto
+fields:
+  lat: double
+  lng: double

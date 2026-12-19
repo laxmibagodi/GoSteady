@@ -23,8 +23,14 @@ import 'package:my_app_client/src/protocol/dto/admin_analytics_snapshot.dart'
     as _ilp1yxlb;
 import 'package:my_app_client/src/protocol/dto/backup_group_detail.dart'
     as _imfl3121;
+import 'package:my_app_client/src/protocol/dto/calculated_route.dart'
+    as _i71dxgvj;
 import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
     as _iqydbmjh;
+import 'package:my_app_client/src/protocol/dto/map_config_dto.dart'
+    as _i7c7u79l;
+import 'package:my_app_client/src/protocol/dto/place_suggestion.dart'
+    as _i2ma9t6l;
 import 'package:my_app_client/src/protocol/dto/realtime_event.dart'
     as _iw0merjo;
 import 'package:my_app_client/src/protocol/dto/recovery_snapshot.dart'
@@ -552,13 +558,46 @@ class EndpointDispute extends _isc.EndpointRef {
   );
 }
 
-/// Smart ETA & Delay Tracking endpoint (M4).
+/// Smart ETA, Map Config, Geoapify/OSRM Routing & Geocoding endpoint (M4).
 /// {@category Endpoint}
 class EndpointEta extends _isc.EndpointRef {
   EndpointEta(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'eta';
+
+  /// Returns active tile URL template & required attribution for `flutter_map`.
+  _ida.Future<_i7c7u79l.MapConfigDto> getMapConfig() =>
+      caller.callServerEndpoint<_i7c7u79l.MapConfigDto>(
+        'eta',
+        'getMapConfig',
+        {},
+      );
+
+  /// Calculates road polyline, distance, and duration via Geoapify → OSRM → Mock.
+  _ida.Future<_i71dxgvj.CalculatedRoute> calculateRoute({
+    required double originLat,
+    required double originLng,
+    required double destinationLat,
+    required double destinationLng,
+  }) => caller.callServerEndpoint<_i71dxgvj.CalculatedRoute>(
+    'eta',
+    'calculateRoute',
+    {
+      'originLat': originLat,
+      'originLng': originLng,
+      'destinationLat': destinationLat,
+      'destinationLng': destinationLng,
+    },
+  );
+
+  /// Searches addresses via Geoapify Autocomplete → throttled Nominatim fallback.
+  _ida.Future<List<_i2ma9t6l.PlaceSuggestion>> searchPlaces(String query) =>
+      caller.callServerEndpoint<List<_i2ma9t6l.PlaceSuggestion>>(
+        'eta',
+        'searchPlaces',
+        {'query': query},
+      );
 
   _ida.Future<_ig9bn7it.RouteEtaInfo> getRideEta(int rideId) =>
       caller.callServerEndpoint<_ig9bn7it.RouteEtaInfo>(
@@ -1106,8 +1145,8 @@ class EndpointTrust extends _isc.EndpointRef {
       );
 }
 
-/// Authenticated Voice Assistant endpoint backed by the replaceable Gnani AI
-/// provider adapter (`gnani-dev-fallback` when live credentials are absent).
+/// Authenticated Voice Assistant endpoint backed by the live Gnani Vachana v3
+/// adapter (with automatic `gnani-dev-fallback` when credentials are absent).
 /// {@category Endpoint}
 class EndpointVoice extends _isc.EndpointRef {
   EndpointVoice(_isc.EndpointCaller caller) : super(caller);
@@ -1126,6 +1165,34 @@ class EndpointVoice extends _isc.EndpointRef {
       'transcript': transcript,
       'locale': locale,
       'confirmed': confirmed,
+    },
+  );
+
+  /// Transcribes short audio clips (≤ 30s) via Gnani Prisma v3.0 STT.
+  _ida.Future<String?> transcribeAudio({
+    required String audioBase64,
+    required String fileName,
+    required String locale,
+  }) => caller.callServerEndpoint<String?>(
+    'voice',
+    'transcribeAudio',
+    {
+      'audioBase64': audioBase64,
+      'fileName': fileName,
+      'locale': locale,
+    },
+  );
+
+  /// Synthesizes text to speech via Gnani Timbre v3.0 TTS.
+  _ida.Future<String?> synthesizeSpeech({
+    required String text,
+    required String locale,
+  }) => caller.callServerEndpoint<String?>(
+    'voice',
+    'synthesizeSpeech',
+    {
+      'text': text,
+      'locale': locale,
     },
   );
 

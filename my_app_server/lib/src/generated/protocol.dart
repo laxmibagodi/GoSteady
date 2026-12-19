@@ -19,6 +19,8 @@ import 'package:my_app_server/src/generated/core/ride_participant.dart'
 import 'package:my_app_server/src/generated/core/user_profile.dart'
     as _idtxx1oo;
 import 'package:my_app_server/src/generated/core/vehicle.dart' as _i6pi6rvy;
+import 'package:my_app_server/src/generated/dto/place_suggestion.dart'
+    as _i9krdne5;
 import 'package:my_app_server/src/generated/dto/recovery_snapshot.dart'
     as _iar7kaen;
 import 'package:my_app_server/src/generated/dto/ride_match_result.dart'
@@ -50,7 +52,11 @@ import 'core/user_profile.dart' as _ixbhs9p2;
 import 'core/vehicle.dart' as _i2am077r;
 import 'dto/admin_analytics_snapshot.dart' as _ijjokvv7;
 import 'dto/backup_group_detail.dart' as _iyx4d063;
+import 'dto/calculated_route.dart' as _i0nflcpb;
 import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
+import 'dto/geo_point_dto.dart' as _ikhaaj3a;
+import 'dto/map_config_dto.dart' as _ic3nn7qu;
+import 'dto/place_suggestion.dart' as _ifu60vml;
 import 'dto/realtime_event.dart' as _ihomujf8;
 import 'dto/recovery_snapshot.dart' as _ih5ddaqp;
 import 'dto/ride_match_result.dart' as _imlkyakt;
@@ -95,7 +101,11 @@ export 'core/user_profile.dart';
 export 'core/vehicle.dart';
 export 'dto/admin_analytics_snapshot.dart';
 export 'dto/backup_group_detail.dart';
+export 'dto/calculated_route.dart';
 export 'dto/commute_dashboard_snapshot.dart';
+export 'dto/geo_point_dto.dart';
+export 'dto/map_config_dto.dart';
+export 'dto/place_suggestion.dart';
 export 'dto/realtime_event.dart';
 export 'dto/recovery_snapshot.dart';
 export 'dto/ride_match_result.dart';
@@ -154,7 +164,11 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i2am077r.Vehicle>,
           _is.getType<_ijjokvv7.AdminAnalyticsSnapshot>,
           _is.getType<_iyx4d063.BackupGroupDetail>,
+          _is.getType<_i0nflcpb.CalculatedRoute>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot>,
+          _is.getType<_ikhaaj3a.GeoPointDto>,
+          _is.getType<_ic3nn7qu.MapConfigDto>,
+          _is.getType<_ifu60vml.PlaceSuggestion>,
           _is.getType<_ihomujf8.RealtimeEvent>,
           _is.getType<_ih5ddaqp.RecoverySnapshot>,
           _is.getType<_imlkyakt.RideMatchResult>,
@@ -199,7 +213,11 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i2am077r.Vehicle?>,
           _is.getType<_ijjokvv7.AdminAnalyticsSnapshot?>,
           _is.getType<_iyx4d063.BackupGroupDetail?>,
+          _is.getType<_i0nflcpb.CalculatedRoute?>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
+          _is.getType<_ikhaaj3a.GeoPointDto?>,
+          _is.getType<_ic3nn7qu.MapConfigDto?>,
+          _is.getType<_ifu60vml.PlaceSuggestion?>,
           _is.getType<_ihomujf8.RealtimeEvent?>,
           _is.getType<_ih5ddaqp.RecoverySnapshot?>,
           _is.getType<_imlkyakt.RideMatchResult?>,
@@ -241,6 +259,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i4c4mnx2.CommuteBackupGroupMember>>,
           _is.getType<Map<int, String>>,
           _is.getType<List<_ibrap2cn.Ride>>,
+          _is.getType<List<_ikhaaj3a.GeoPointDto>>,
           _is.getType<List<_i4ufuc15.RideParticipant>>,
           _is.getType<List<_i1dfulij.AppNotification>>,
           _is.getType<List<_ismw4s6u.BackupRideRecommendation>>,
@@ -250,6 +269,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iley74vc.RideDispute>>,
           _is.getType<Map<String, String>>,
           _is.getType<List<_i3tz6tue.DisputeAuditEvent>>,
+          _is.getType<List<_i9krdne5.PlaceSuggestion>>,
           _is.getType<List<_ifoicphr.AppNotification>>,
           _is.getType<List<_iar7kaen.RecoverySnapshot>>,
           _is.getType<List<_iydy15mv.BackupRideRecommendation>>,
@@ -275,7 +295,11 @@ class Protocol extends _is.DatabaseSerializationManager
           'Vehicle',
           'AdminAnalyticsSnapshot',
           'BackupGroupDetail',
+          'CalculatedRoute',
           'CommuteDashboardSnapshot',
+          'GeoPointDto',
+          'MapConfigDto',
+          'PlaceSuggestion',
           'RealtimeEvent',
           'RecoverySnapshot',
           'RideMatchResult',
@@ -2981,8 +3005,20 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iyx4d063.BackupGroupDetail) {
       return _iyx4d063.BackupGroupDetail.fromJson(data) as T;
     }
+    if (t == _i0nflcpb.CalculatedRoute) {
+      return _i0nflcpb.CalculatedRoute.fromJson(data) as T;
+    }
     if (t == _i1ag69cg.CommuteDashboardSnapshot) {
       return _i1ag69cg.CommuteDashboardSnapshot.fromJson(data) as T;
+    }
+    if (t == _ikhaaj3a.GeoPointDto) {
+      return _ikhaaj3a.GeoPointDto.fromJson(data) as T;
+    }
+    if (t == _ic3nn7qu.MapConfigDto) {
+      return _ic3nn7qu.MapConfigDto.fromJson(data) as T;
+    }
+    if (t == _ifu60vml.PlaceSuggestion) {
+      return _ifu60vml.PlaceSuggestion.fromJson(data) as T;
     }
     if (t == _ihomujf8.RealtimeEvent) {
       return _ihomujf8.RealtimeEvent.fromJson(data) as T;
@@ -3121,10 +3157,24 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _iyx4d063.BackupGroupDetail.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_i0nflcpb.CalculatedRoute?>()) {
+      return (data != null ? _i0nflcpb.CalculatedRoute.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_i1ag69cg.CommuteDashboardSnapshot?>()) {
       return (data != null
               ? _i1ag69cg.CommuteDashboardSnapshot.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _is.getType<_ikhaaj3a.GeoPointDto?>()) {
+      return (data != null ? _ikhaaj3a.GeoPointDto.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ic3nn7qu.MapConfigDto?>()) {
+      return (data != null ? _ic3nn7qu.MapConfigDto.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ifu60vml.PlaceSuggestion?>()) {
+      return (data != null ? _ifu60vml.PlaceSuggestion.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_ihomujf8.RealtimeEvent?>()) {
@@ -3297,6 +3347,12 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List).map((e) => deserialize<_ibrap2cn.Ride>(e)).toList()
           as T;
     }
+    if (t == List<_ikhaaj3a.GeoPointDto>) {
+      return (data as List)
+              .map((e) => deserialize<_ikhaaj3a.GeoPointDto>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i4ufuc15.RideParticipant>) {
       return (data as List)
               .map((e) => deserialize<_i4ufuc15.RideParticipant>(e))
@@ -3345,6 +3401,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_i3tz6tue.DisputeAuditEvent>) {
       return (data as List)
               .map((e) => deserialize<_i3tz6tue.DisputeAuditEvent>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i9krdne5.PlaceSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_i9krdne5.PlaceSuggestion>(e))
               .toList()
           as T;
     }
@@ -3434,7 +3496,11 @@ class Protocol extends _is.DatabaseSerializationManager
       _i2am077r.Vehicle => 'Vehicle',
       _ijjokvv7.AdminAnalyticsSnapshot => 'AdminAnalyticsSnapshot',
       _iyx4d063.BackupGroupDetail => 'BackupGroupDetail',
+      _i0nflcpb.CalculatedRoute => 'CalculatedRoute',
       _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
+      _ikhaaj3a.GeoPointDto => 'GeoPointDto',
+      _ic3nn7qu.MapConfigDto => 'MapConfigDto',
+      _ifu60vml.PlaceSuggestion => 'PlaceSuggestion',
       _ihomujf8.RealtimeEvent => 'RealtimeEvent',
       _ih5ddaqp.RecoverySnapshot => 'RecoverySnapshot',
       _imlkyakt.RideMatchResult => 'RideMatchResult',
@@ -3500,8 +3566,16 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'AdminAnalyticsSnapshot';
       case _iyx4d063.BackupGroupDetail():
         return 'BackupGroupDetail';
+      case _i0nflcpb.CalculatedRoute():
+        return 'CalculatedRoute';
       case _i1ag69cg.CommuteDashboardSnapshot():
         return 'CommuteDashboardSnapshot';
+      case _ikhaaj3a.GeoPointDto():
+        return 'GeoPointDto';
+      case _ic3nn7qu.MapConfigDto():
+        return 'MapConfigDto';
+      case _ifu60vml.PlaceSuggestion():
+        return 'PlaceSuggestion';
       case _ihomujf8.RealtimeEvent():
         return 'RealtimeEvent';
       case _ih5ddaqp.RecoverySnapshot():
@@ -3623,8 +3697,20 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'BackupGroupDetail') {
       return deserialize<_iyx4d063.BackupGroupDetail>(data['data']);
     }
+    if (dataClassName == 'CalculatedRoute') {
+      return deserialize<_i0nflcpb.CalculatedRoute>(data['data']);
+    }
     if (dataClassName == 'CommuteDashboardSnapshot') {
       return deserialize<_i1ag69cg.CommuteDashboardSnapshot>(data['data']);
+    }
+    if (dataClassName == 'GeoPointDto') {
+      return deserialize<_ikhaaj3a.GeoPointDto>(data['data']);
+    }
+    if (dataClassName == 'MapConfigDto') {
+      return deserialize<_ic3nn7qu.MapConfigDto>(data['data']);
+    }
+    if (dataClassName == 'PlaceSuggestion') {
+      return deserialize<_ifu60vml.PlaceSuggestion>(data['data']);
     }
     if (dataClassName == 'RealtimeEvent') {
       return deserialize<_ihomujf8.RealtimeEvent>(data['data']);

@@ -25,8 +25,14 @@ import 'package:my_app_server/src/generated/dto/admin_analytics_snapshot.dart'
     as _i86p1stn;
 import 'package:my_app_server/src/generated/dto/backup_group_detail.dart'
     as _iazn1c4q;
+import 'package:my_app_server/src/generated/dto/calculated_route.dart'
+    as _idg3gj77;
 import 'package:my_app_server/src/generated/dto/commute_dashboard_snapshot.dart'
     as _i2c8npd1;
+import 'package:my_app_server/src/generated/dto/map_config_dto.dart'
+    as _i3fi4pbs;
+import 'package:my_app_server/src/generated/dto/place_suggestion.dart'
+    as _i9krdne5;
 import 'package:my_app_server/src/generated/dto/realtime_event.dart'
     as _i53bpq04;
 import 'package:my_app_server/src/generated/dto/recovery_snapshot.dart'
@@ -1199,6 +1205,106 @@ class _EtaEndpoint {
   final _is.EndpointDispatch _endpointDispatch;
 
   final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i3fi4pbs.MapConfigDto> getMapConfig(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eta',
+            method: 'getMapConfig',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eta',
+          methodName: 'getMapConfig',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i3fi4pbs.MapConfigDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_idg3gj77.CalculatedRoute> calculateRoute(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required double originLat,
+    required double originLng,
+    required double destinationLat,
+    required double destinationLng,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eta',
+            method: 'calculateRoute',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eta',
+          methodName: 'calculateRoute',
+          parameters: _ist.testObjectToJson({
+            'originLat': originLat,
+            'originLng': originLng,
+            'destinationLat': destinationLat,
+            'destinationLng': destinationLng,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_idg3gj77.CalculatedRoute>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i9krdne5.PlaceSuggestion>> searchPlaces(
+    _ist.TestSessionBuilder sessionBuilder,
+    String query,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eta',
+            method: 'searchPlaces',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eta',
+          methodName: 'searchPlaces',
+          parameters: _ist.testObjectToJson({'query': query}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9krdne5.PlaceSuggestion>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 
   _ida.Future<_irfy1hkt.RouteEtaInfo> getRideEta(
     _ist.TestSessionBuilder sessionBuilder,
@@ -2711,6 +2817,78 @@ class _VoiceEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_idkj8bfz.VoiceCommandResponse>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String?> transcribeAudio(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String audioBase64,
+    required String fileName,
+    required String locale,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'voice',
+            method: 'transcribeAudio',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'voice',
+          methodName: 'transcribeAudio',
+          parameters: _ist.testObjectToJson({
+            'audioBase64': audioBase64,
+            'fileName': fileName,
+            'locale': locale,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<String?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String?> synthesizeSpeech(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String text,
+    required String locale,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'voice',
+            method: 'synthesizeSpeech',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'voice',
+          methodName: 'synthesizeSpeech',
+          parameters: _ist.testObjectToJson({
+            'text': text,
+            'locale': locale,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<String?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

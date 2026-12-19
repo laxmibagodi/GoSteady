@@ -1,0 +1,6 @@
+class: MapConfigDto
+fields:
+  tileUrlTemplate: String
+  attribution: String
+  providerName: String
+  isGeoapify: bool

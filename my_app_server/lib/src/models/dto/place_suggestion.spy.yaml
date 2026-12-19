@@ -1,0 +1,7 @@
+class: PlaceSuggestion
+fields:
+  label: String
+  subtitle: String?
+  lat: double
+  lng: double
+  providerName: String

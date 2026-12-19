@@ -24,6 +24,8 @@ abstract class VoiceCommandResponse
     required this.requiresConfirmation,
     this.confirmationAction,
     this.payloadJson,
+    this.ttsAudioBase64,
+    this.ttsMimeType,
     required this.timestamp,
   });
 
@@ -36,6 +38,8 @@ abstract class VoiceCommandResponse
     required bool requiresConfirmation,
     String? confirmationAction,
     String? payloadJson,
+    String? ttsAudioBase64,
+    String? ttsMimeType,
     required DateTime timestamp,
   }) = _VoiceCommandResponseImpl;
 
@@ -57,6 +61,8 @@ abstract class VoiceCommandResponse
       ),
       confirmationAction: jsonSerialization['confirmationAction'] as String?,
       payloadJson: jsonSerialization['payloadJson'] as String?,
+      ttsAudioBase64: jsonSerialization['ttsAudioBase64'] as String?,
+      ttsMimeType: jsonSerialization['ttsMimeType'] as String?,
       timestamp: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['timestamp'],
       ),
@@ -79,6 +85,10 @@ abstract class VoiceCommandResponse
 
   String? payloadJson;
 
+  String? ttsAudioBase64;
+
+  String? ttsMimeType;
+
   DateTime timestamp;
 
   /// Returns a shallow copy of this [VoiceCommandResponse]
@@ -93,6 +103,8 @@ abstract class VoiceCommandResponse
     bool? requiresConfirmation,
     String? confirmationAction,
     String? payloadJson,
+    String? ttsAudioBase64,
+    String? ttsMimeType,
     DateTime? timestamp,
   });
   @override
@@ -107,6 +119,8 @@ abstract class VoiceCommandResponse
       'requiresConfirmation': requiresConfirmation,
       if (confirmationAction != null) 'confirmationAction': confirmationAction,
       if (payloadJson != null) 'payloadJson': payloadJson,
+      if (ttsAudioBase64 != null) 'ttsAudioBase64': ttsAudioBase64,
+      if (ttsMimeType != null) 'ttsMimeType': ttsMimeType,
       'timestamp': timestamp.toJson(),
     };
   }
@@ -123,6 +137,8 @@ abstract class VoiceCommandResponse
       'requiresConfirmation': requiresConfirmation,
       if (confirmationAction != null) 'confirmationAction': confirmationAction,
       if (payloadJson != null) 'payloadJson': payloadJson,
+      if (ttsAudioBase64 != null) 'ttsAudioBase64': ttsAudioBase64,
+      if (ttsMimeType != null) 'ttsMimeType': ttsMimeType,
       'timestamp': timestamp.toJson(),
     };
   }
@@ -145,6 +161,8 @@ class _VoiceCommandResponseImpl extends VoiceCommandResponse {
     required bool requiresConfirmation,
     String? confirmationAction,
     String? payloadJson,
+    String? ttsAudioBase64,
+    String? ttsMimeType,
     required DateTime timestamp,
   }) : super._(
          providerName: providerName,
@@ -155,6 +173,8 @@ class _VoiceCommandResponseImpl extends VoiceCommandResponse {
          requiresConfirmation: requiresConfirmation,
          confirmationAction: confirmationAction,
          payloadJson: payloadJson,
+         ttsAudioBase64: ttsAudioBase64,
+         ttsMimeType: ttsMimeType,
          timestamp: timestamp,
        );
 
@@ -171,6 +191,8 @@ class _VoiceCommandResponseImpl extends VoiceCommandResponse {
     bool? requiresConfirmation,
     Object? confirmationAction = _Undefined,
     Object? payloadJson = _Undefined,
+    Object? ttsAudioBase64 = _Undefined,
+    Object? ttsMimeType = _Undefined,
     DateTime? timestamp,
   }) {
     return VoiceCommandResponse(
@@ -184,6 +206,10 @@ class _VoiceCommandResponseImpl extends VoiceCommandResponse {
           ? confirmationAction
           : this.confirmationAction,
       payloadJson: payloadJson is String? ? payloadJson : this.payloadJson,
+      ttsAudioBase64: ttsAudioBase64 is String?
+          ? ttsAudioBase64
+          : this.ttsAudioBase64,
+      ttsMimeType: ttsMimeType is String? ? ttsMimeType : this.ttsMimeType,
       timestamp: timestamp ?? this.timestamp,
     );
   }

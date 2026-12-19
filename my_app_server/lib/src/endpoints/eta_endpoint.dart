@@ -1,15 +1,48 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../adapters/provider_registry.dart';
 import '../auth/auth_guard.dart';
 import '../generated/protocol.dart';
 import '../services/smart_eta_service.dart';
 
-/// Smart ETA & Delay Tracking endpoint (M4).
+/// Smart ETA, Map Config, Geoapify/OSRM Routing & Geocoding endpoint (M4).
 class EtaEndpoint extends Endpoint {
   final SmartEtaService _service = const SmartEtaService();
 
   @override
   bool get requireLogin => true;
+
+  /// Returns active tile URL template & required attribution for `flutter_map`.
+  Future<MapConfigDto> getMapConfig(Session session) async {
+    await AuthGuard.requireProfile(session);
+    return ProviderRegistry.routing(session).getMapConfig();
+  }
+
+  /// Calculates road polyline, distance, and duration via Geoapify → OSRM → Mock.
+  Future<CalculatedRoute> calculateRoute(
+    Session session, {
+    required double originLat,
+    required double originLng,
+    required double destinationLat,
+    required double destinationLng,
+  }) async {
+    await AuthGuard.requireProfile(session);
+    return ProviderRegistry.routing(session).calculateRoute(
+      originLat: originLat,
+      originLng: originLng,
+      destinationLat: destinationLat,
+      destinationLng: destinationLng,
+    );
+  }
+
+  /// Searches addresses via Geoapify Autocomplete → throttled Nominatim fallback.
+  Future<List<PlaceSuggestion>> searchPlaces(
+    Session session,
+    String query,
+  ) async {
+    await AuthGuard.requireProfile(session);
+    return ProviderRegistry.routing(session).searchPlaces(query);
+  }
 
   Future<RouteEtaInfo> getRideEta(Session session, int rideId) async {
     await AuthGuard.requireProfile(session);

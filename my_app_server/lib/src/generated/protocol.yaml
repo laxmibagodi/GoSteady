@@ -30,6 +30,9 @@ dispute:
   - getAuditTrail:
   - resolveDispute:
 eta:
+  - getMapConfig:
+  - calculateRoute:
+  - searchPlaces:
   - getRideEta:
   - updateDriverLocation:
   - reportDelay:
@@ -78,6 +81,8 @@ trust:
   - getMyRiskAssessment:
 voice:
   - sendCommand:
+  - transcribeAudio:
+  - synthesizeSpeech:
   - recentHistory:
 greeting:
   - hello:
