@@ -89,6 +89,8 @@ ridesureAuth:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
+  - registerWithEmailPassword:
+  - loginWithEmailPassword:
   - setDriverAvailability:
 trust:
   - getMyTrustSummary:

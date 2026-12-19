@@ -20,6 +20,7 @@ abstract class UserProfile
     this.id,
     required this.authUserId,
     required this.email,
+    this.username,
     required this.fullName,
     this.phone,
     _ifev4lwy.UserRole? role,
@@ -77,6 +78,7 @@ abstract class UserProfile
     int? id,
     required _isc.UuidValue authUserId,
     required String email,
+    String? username,
     required String fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -119,6 +121,7 @@ abstract class UserProfile
         jsonSerialization['authUserId'],
       ),
       email: jsonSerialization['email'] as String,
+      username: jsonSerialization['username'] as String?,
       fullName: jsonSerialization['fullName'] as String,
       phone: jsonSerialization['phone'] as String?,
       role: jsonSerialization['role'] == null
@@ -194,6 +197,8 @@ abstract class UserProfile
 
   String email;
 
+  String? username;
+
   String fullName;
 
   String? phone;
@@ -267,6 +272,7 @@ abstract class UserProfile
     int? id,
     _isc.UuidValue? authUserId,
     String? email,
+    String? username,
     String? fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -308,6 +314,7 @@ abstract class UserProfile
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       'email': email,
+      if (username != null) 'username': username,
       'fullName': fullName,
       if (phone != null) 'phone': phone,
       'role': role.toJson(),
@@ -354,6 +361,7 @@ abstract class UserProfile
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       'email': email,
+      if (username != null) 'username': username,
       'fullName': fullName,
       if (phone != null) 'phone': phone,
       'role': role.toJson(),
@@ -406,6 +414,7 @@ class _UserProfileImpl extends UserProfile {
     int? id,
     required _isc.UuidValue authUserId,
     required String email,
+    String? username,
     required String fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -443,6 +452,7 @@ class _UserProfileImpl extends UserProfile {
          id: id,
          authUserId: authUserId,
          email: email,
+         username: username,
          fullName: fullName,
          phone: phone,
          role: role,
@@ -486,6 +496,7 @@ class _UserProfileImpl extends UserProfile {
     Object? id = _Undefined,
     _isc.UuidValue? authUserId,
     String? email,
+    Object? username = _Undefined,
     String? fullName,
     Object? phone = _Undefined,
     _ifev4lwy.UserRole? role,
@@ -524,6 +535,7 @@ class _UserProfileImpl extends UserProfile {
       id: id is int? ? id : this.id,
       authUserId: authUserId ?? this.authUserId,
       email: email ?? this.email,
+      username: username is String? ? username : this.username,
       fullName: fullName ?? this.fullName,
       phone: phone is String? ? phone : this.phone,
       role: role ?? this.role,

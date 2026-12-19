@@ -3,6 +3,8 @@ table: user_profile
 fields:
   authUserId: UuidValue, unique
   email: String, unique
+  username: String?, unique
+  passwordHash: String?, scope=serverOnly
   fullName: String
   phone: String?
   role: UserRole, default=passenger

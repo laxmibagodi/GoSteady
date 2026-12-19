@@ -363,5 +363,40 @@ void main() {
         throwsA(anything),
       );
     });
+
+    test('when user registers with email, username & password then persists in DB and logs in with either username or email', () async {
+      final authReg = await endpoints.ridesureAuth.registerWithEmailPassword(
+        sessionBuilder,
+        email: 'kiran.hyd@gosteady.test',
+        username: 'kiranhyd',
+        password: 'Password123!',
+        roleKey: 'driver',
+        fullName: 'Kiran Reddy',
+      );
+      expect(authReg.token, isNotEmpty);
+
+      final loginByUsername = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: 'kiranhyd',
+        password: 'Password123!',
+      );
+      expect(loginByUsername.authUserId, authReg.authUserId);
+
+      final loginByEmail = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: 'kiran.hyd@gosteady.test',
+        password: 'Password123!',
+      );
+      expect(loginByEmail.authUserId, authReg.authUserId);
+
+      await expectLater(
+        () => endpoints.ridesureAuth.loginWithEmailPassword(
+          sessionBuilder,
+          identifier: 'kiranhyd',
+          password: 'WrongPassword',
+        ),
+        throwsA(anything),
+      );
+    });
   });
 }

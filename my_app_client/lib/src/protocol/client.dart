@@ -1345,6 +1345,42 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
         {'roleKey': roleKey},
       );
 
+  /// Public Email + Username + Password registration (no OTP code).
+  /// Never allows self-assigning `admin` role.
+  _ida.Future<_iacc.AuthSuccess> registerWithEmailPassword({
+    required String email,
+    required String username,
+    required String password,
+    required String roleKey,
+    String? fullName,
+    String? phone,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'ridesureAuth',
+    'registerWithEmailPassword',
+    {
+      'email': email,
+      'username': username,
+      'password': password,
+      'roleKey': roleKey,
+      'fullName': fullName,
+      'phone': phone,
+    },
+  );
+
+  /// Authenticates a registered user by email OR username and password.
+  /// Role is always read from PostgreSQL, never trusted from client.
+  _ida.Future<_iacc.AuthSuccess> loginWithEmailPassword({
+    required String identifier,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'ridesureAuth',
+    'loginWithEmailPassword',
+    {
+      'identifier': identifier,
+      'password': password,
+    },
+  );
+
   /// Updates the authenticated driver's online/offline availability in PostgreSQL.
   _ida.Future<_iv4zf48g.UserProfile> setDriverAvailability(bool isOnline) =>
       caller.callServerEndpoint<_iv4zf48g.UserProfile>(

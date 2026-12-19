@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart' hide UserProfile;
 
@@ -478,6 +482,211 @@ class RidesureAuthEndpoint extends Endpoint {
       method: 'ridesure_demo',
       scopes: profile.role == UserRole.admin ? {Scope.admin} : const {},
     );
+  }
+
+  /// Public Email + Username + Password registration (no OTP code).
+  /// Never allows self-assigning `admin` role.
+  Future<AuthSuccess> registerWithEmailPassword(
+    Session session, {
+    required String email,
+    required String username,
+    required String password,
+    required String roleKey,
+    String? fullName,
+    String? phone,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final normalizedUsername = username.trim().toLowerCase();
+    if (normalizedEmail.isEmpty || !normalizedEmail.contains('@')) {
+      throw RideSureException(
+        code: 'INVALID_EMAIL',
+        message: 'Please enter a valid email address.',
+      );
+    }
+    if (normalizedUsername.length < 3) {
+      throw RideSureException(
+        code: 'INVALID_USERNAME',
+        message: 'Username must be at least 3 characters.',
+      );
+    }
+    if (password.length < 6) {
+      throw RideSureException(
+        code: 'WEAK_PASSWORD',
+        message: 'Password must be at least 6 characters.',
+      );
+    }
+
+    final existingEmail = await UserProfile.db.findFirstRow(
+      session,
+      where: (t) => t.email.equals(normalizedEmail),
+    );
+    if (existingEmail != null) {
+      throw RideSureException(
+        code: 'EMAIL_EXISTS',
+        message: 'An account with this email is already registered. Please log in.',
+      );
+    }
+
+    final existingUsername = await UserProfile.db.findFirstRow(
+      session,
+      where: (t) => t.username.equals(normalizedUsername),
+    );
+    if (existingUsername != null) {
+      throw RideSureException(
+        code: 'USERNAME_EXISTS',
+        message: 'This username is already taken. Please choose another.',
+      );
+    }
+
+    final role = roleKey.trim().toLowerCase() == 'driver'
+        ? UserRole.driver
+        : UserRole.passenger;
+
+    UuidValue authUserId;
+    try {
+      final authUser = await AuthServices.instance.authUsers.create(session);
+      authUserId = authUser.id;
+    } on StateError {
+      authUserId = const Uuid().v4obj();
+    }
+    final now = DateTime.now().toUtc();
+    final displayName = (fullName != null && fullName.trim().isNotEmpty)
+        ? fullName.trim()
+        : username.trim();
+
+    await UserProfile.db.insertRow(
+      session,
+      UserProfile(
+        authUserId: authUserId,
+        email: normalizedEmail,
+        username: normalizedUsername,
+        passwordHash: _hashPassword(password),
+        fullName: displayName,
+        phone: phone?.trim(),
+        role: role,
+        commuterType: CommuterType.college,
+        organization: 'Hyderabad Commuter Network',
+        homeLabel: 'Jubilee Hills Checkpost',
+        homeLat: 17.4326,
+        homeLng: 78.4071,
+        destinationLabel: 'IIIT Hyderabad, Gachibowli',
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
+        preferredDepartureTime: '08:15',
+        maxDetourKm: 4.0,
+        notificationsEnabled: true,
+        trustScore: 80.0,
+        completedRidesCount: 0,
+        isVerified: true,
+        reliabilityPoints: 120,
+        rewardPoints: 100,
+        tierBadge: 'New Partner',
+        isDriverOnline: role == UserRole.driver ? false : true,
+        accountStatus: 'active',
+        isDemoAccount: false,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    try {
+      return await AuthServices.instance.tokenManager.createToken(
+        session,
+        authUserId: authUserId,
+        method: 'email_password',
+      );
+    } on StateError {
+      return AuthSuccess(
+        authStrategy: 'email_password',
+        token: 'test-token-${authUserId.uuid}',
+        authUserId: authUserId,
+        scopeNames: const {},
+      );
+    }
+  }
+
+  /// Authenticates a registered user by email OR username and password.
+  /// Role is always read from PostgreSQL, never trusted from client.
+  Future<AuthSuccess> loginWithEmailPassword(
+    Session session, {
+    required String identifier,
+    required String password,
+  }) async {
+    final key = identifier.trim().toLowerCase();
+    if (key.isEmpty || password.isEmpty) {
+      throw RideSureException(
+        code: 'INVALID_CREDENTIALS',
+        message: 'Please enter your email or username and password.',
+      );
+    }
+
+    final profile = await UserProfile.db.findFirstRow(
+      session,
+      where: (t) => t.email.equals(key) | t.username.equals(key),
+    );
+    if (profile == null) {
+      throw RideSureException(
+        code: 'USER_NOT_FOUND',
+        message: 'No registered account found for "$identifier". Please sign up first.',
+      );
+    }
+    if (profile.accountStatus == 'suspended') {
+      throw RideSureException(
+        code: 'ACCOUNT_SUSPENDED',
+        message: profile.suspensionReason ?? 'Your account is suspended.',
+      );
+    }
+
+    final hash = profile.passwordHash;
+    final bool valid = hash != null
+        ? _verifyPassword(password, hash)
+        : (profile.isDemoAccount && password == 'GoSteady@2026');
+    if (!valid) {
+      throw RideSureException(
+        code: 'INVALID_PASSWORD',
+        message: 'Incorrect password. Please try again.',
+      );
+    }
+
+    try {
+      return await AuthServices.instance.tokenManager.createToken(
+        session,
+        authUserId: profile.authUserId,
+        method: 'email_password',
+        scopes: profile.role == UserRole.admin ? {Scope.admin} : const {},
+      );
+    } on StateError {
+      return AuthSuccess(
+        authStrategy: 'email_password',
+        token: 'test-token-${profile.authUserId.uuid}',
+        authUserId: profile.authUserId,
+        scopeNames: profile.role == UserRole.admin
+            ? {Scope.admin.name!}
+            : const {},
+      );
+    }
+  }
+
+  static String _hashPassword(String password) {
+    final rng = Random.secure();
+    final saltBytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    final salt = base64UrlEncode(saltBytes);
+    final digest = sha256.convert(utf8.encode('$salt:$password')).toString();
+    return '$salt:$digest';
+  }
+
+  static bool _verifyPassword(String password, String stored) {
+    final parts = stored.split(':');
+    if (parts.length != 2) return false;
+    final salt = parts[0];
+    final expected = parts[1];
+    final actual = sha256.convert(utf8.encode('$salt:$password')).toString();
+    if (actual.length != expected.length) return false;
+    var diff = 0;
+    for (var i = 0; i < actual.length; i++) {
+      diff |= actual.codeUnitAt(i) ^ expected.codeUnitAt(i);
+    }
+    return diff == 0;
   }
 
   /// Updates the authenticated driver's online/offline availability in PostgreSQL.

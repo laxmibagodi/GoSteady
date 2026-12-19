@@ -108,6 +108,56 @@ class RideSureController extends ChangeNotifier {
     });
   }
 
+  Future<bool> registerWithEmailPassword({
+    required String email,
+    required String username,
+    required String password,
+    required String roleKey,
+    String? fullName,
+    String? phone,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      if (isAuthenticated) {
+        await client.auth.signOutDevice();
+      }
+      final authSuccess = await client.ridesureAuth.registerWithEmailPassword(
+        email: email,
+        username: username,
+        password: password,
+        roleKey: roleKey,
+        fullName: fullName,
+        phone: phone,
+      );
+      await client.auth.updateSignedInUser(authSuccess);
+      await loadAll();
+      _connectEventStream();
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> loginWithEmailPassword({
+    required String identifier,
+    required String password,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      if (isAuthenticated) {
+        await client.auth.signOutDevice();
+      }
+      final authSuccess = await client.ridesureAuth.loginWithEmailPassword(
+        identifier: identifier,
+        password: password,
+      );
+      await client.auth.updateSignedInUser(authSuccess);
+      await loadAll();
+      _connectEventStream();
+      ok = true;
+    });
+    return ok;
+  }
+
   Future<void> signOut() async {
     _disconnectEventStream();
     await client.auth.signOutDevice();

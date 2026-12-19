@@ -21,6 +21,8 @@ abstract class UserProfile
     this.id,
     required this.authUserId,
     required this.email,
+    this.username,
+    this.passwordHash,
     required this.fullName,
     this.phone,
     _ifev4lwy.UserRole? role,
@@ -78,6 +80,8 @@ abstract class UserProfile
     int? id,
     required _is.UuidValue authUserId,
     required String email,
+    String? username,
+    String? passwordHash,
     required String fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -120,6 +124,8 @@ abstract class UserProfile
         jsonSerialization['authUserId'],
       ),
       email: jsonSerialization['email'] as String,
+      username: jsonSerialization['username'] as String?,
+      passwordHash: jsonSerialization['passwordHash'] as String?,
       fullName: jsonSerialization['fullName'] as String,
       phone: jsonSerialization['phone'] as String?,
       role: jsonSerialization['role'] == null
@@ -194,6 +200,10 @@ abstract class UserProfile
   _is.UuidValue authUserId;
 
   String email;
+
+  String? username;
+
+  String? passwordHash;
 
   String fullName;
 
@@ -271,6 +281,8 @@ abstract class UserProfile
     int? id,
     _is.UuidValue? authUserId,
     String? email,
+    String? username,
+    String? passwordHash,
     String? fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -312,6 +324,8 @@ abstract class UserProfile
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       'email': email,
+      if (username != null) 'username': username,
+      if (passwordHash != null) 'passwordHash': passwordHash,
       'fullName': fullName,
       if (phone != null) 'phone': phone,
       'role': role.toJson(),
@@ -358,6 +372,7 @@ abstract class UserProfile
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       'email': email,
+      if (username != null) 'username': username,
       'fullName': fullName,
       if (phone != null) 'phone': phone,
       'role': role.toJson(),
@@ -432,6 +447,8 @@ class _UserProfileImpl extends UserProfile {
     int? id,
     required _is.UuidValue authUserId,
     required String email,
+    String? username,
+    String? passwordHash,
     required String fullName,
     String? phone,
     _ifev4lwy.UserRole? role,
@@ -469,6 +486,8 @@ class _UserProfileImpl extends UserProfile {
          id: id,
          authUserId: authUserId,
          email: email,
+         username: username,
+         passwordHash: passwordHash,
          fullName: fullName,
          phone: phone,
          role: role,
@@ -512,6 +531,8 @@ class _UserProfileImpl extends UserProfile {
     Object? id = _Undefined,
     _is.UuidValue? authUserId,
     String? email,
+    Object? username = _Undefined,
+    Object? passwordHash = _Undefined,
     String? fullName,
     Object? phone = _Undefined,
     _ifev4lwy.UserRole? role,
@@ -550,6 +571,8 @@ class _UserProfileImpl extends UserProfile {
       id: id is int? ? id : this.id,
       authUserId: authUserId ?? this.authUserId,
       email: email ?? this.email,
+      username: username is String? ? username : this.username,
+      passwordHash: passwordHash is String? ? passwordHash : this.passwordHash,
       fullName: fullName ?? this.fullName,
       phone: phone is String? ? phone : this.phone,
       role: role ?? this.role,
@@ -616,6 +639,17 @@ class UserProfileUpdateTable extends _is.UpdateTable<UserProfileTable> {
     table.email,
     value,
   );
+
+  _is.ColumnValue<String, String> username(String? value) => _is.ColumnValue(
+    table.username,
+    value,
+  );
+
+  _is.ColumnValue<String, String> passwordHash(String? value) =>
+      _is.ColumnValue(
+        table.passwordHash,
+        value,
+      );
 
   _is.ColumnValue<String, String> fullName(String value) => _is.ColumnValue(
     table.fullName,
@@ -812,6 +846,14 @@ class UserProfileTable extends _is.Table<int?> {
       'email',
       this,
     );
+    username = _is.ColumnString(
+      'username',
+      this,
+    );
+    passwordHash = _is.ColumnString(
+      'passwordHash',
+      this,
+    );
     fullName = _is.ColumnString(
       'fullName',
       this,
@@ -973,6 +1015,10 @@ class UserProfileTable extends _is.Table<int?> {
 
   late final _is.ColumnString email;
 
+  late final _is.ColumnString username;
+
+  late final _is.ColumnString passwordHash;
+
   late final _is.ColumnString fullName;
 
   late final _is.ColumnString phone;
@@ -1044,6 +1090,8 @@ class UserProfileTable extends _is.Table<int?> {
     id,
     authUserId,
     email,
+    username,
+    passwordHash,
     fullName,
     phone,
     role,

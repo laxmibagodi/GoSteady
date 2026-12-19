@@ -2334,6 +2334,82 @@ class Endpoints extends _is.EndpointDispatch {
                         roleKey: params['roleKey'],
                       ),
         ),
+        'registerWithEmailPassword': _is.MethodConnector(
+          name: 'registerWithEmailPassword',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'username': _is.ParameterDescription(
+              name: 'username',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'roleKey': _is.ParameterDescription(
+              name: 'roleKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .registerWithEmailPassword(
+                        session,
+                        email: params['email'],
+                        username: params['username'],
+                        password: params['password'],
+                        roleKey: params['roleKey'],
+                        fullName: params['fullName'],
+                        phone: params['phone'],
+                      ),
+        ),
+        'loginWithEmailPassword': _is.MethodConnector(
+          name: 'loginWithEmailPassword',
+          params: {
+            'identifier': _is.ParameterDescription(
+              name: 'identifier',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .loginWithEmailPassword(
+                        session,
+                        identifier: params['identifier'],
+                        password: params['password'],
+                      ),
+        ),
         'setDriverAvailability': _is.MethodConnector(
           name: 'setDriverAvailability',
           params: {
