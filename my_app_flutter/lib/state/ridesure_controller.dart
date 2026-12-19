@@ -26,6 +26,7 @@ class RideSureController extends ChangeNotifier {
   List<CommuteBackupGroup> backupGroups = [];
   List<AppNotification> notifications = [];
   TrustSummary? trustSummary;
+  DriverDashboardSummary? driverDashboardSummary;
   DriverPerformanceSummary? driverPerformance;
   RewardsSummary? rewardsSummary;
   List<RideDispute> myDisputes = [];
@@ -277,6 +278,34 @@ class RideSureController extends ChangeNotifier {
     return ok;
   }
 
+  Future<bool> setDriverAvailability(bool isOnline) async {
+    var ok = false;
+    await _run(() async {
+      profile = await client.ridesureAuth.setDriverAvailability(isOnline);
+      if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {
+        driverDashboardSummary = await client.trust.getDriverDashboardSummary();
+      }
+      ok = true;
+    });
+    return ok;
+  }
+
+  Future<bool> respondToPassengerRequest({
+    required int participantId,
+    required bool approve,
+  }) async {
+    var ok = false;
+    await _run(() async {
+      await client.ride.respondToRequest(
+        participantId: participantId,
+        approve: approve,
+      );
+      await loadAll();
+      ok = true;
+    });
+    return ok;
+  }
+
   Future<bool> updateSystemConfig({
     required int cancellationGraceMinutes,
     required double maxDetourKm,
@@ -337,6 +366,12 @@ class RideSureController extends ChangeNotifier {
       mapConfig = results[12] as MapConfigDto;
       driverPerformance = results[13] as DriverPerformanceSummary;
       rewardsSummary = results[14] as RewardsSummary;
+
+      try {
+        if (profile?.role == UserRole.driver || profile?.role == UserRole.admin) {
+          driverDashboardSummary = await client.trust.getDriverDashboardSummary();
+        }
+      } catch (_) {}
 
       // Preload live Hyderabad corridor polyline for Home map.
       try {

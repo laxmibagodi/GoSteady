@@ -2,21 +2,19 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../client.dart';
 import '../state/ridesure_controller.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
-import '../widgets/gosteady_map.dart';
+import '../widgets/driver_layout.dart';
 import '../widgets/gosteady_widgets.dart';
-import 'ride_detail_screen.dart';
+import 'driver_dashboard_page.dart';
 import 'rides_screen.dart';
-import 'voice_screen.dart';
+import 'trust_screen.dart';
 
-/// Complete 5-tab Driver Experience:
-/// Home | My Rides | Performance | Rewards | Profile
+/// Driver Portal Shell using the persistent [DriverSidebar] & [DriverLayout].
 class DriverShell extends StatefulWidget {
   final RideSureController controller;
   final VoidCallback? onReplayIntro;
@@ -32,563 +30,132 @@ class DriverShell extends StatefulWidget {
 }
 
 class _DriverShellState extends State<DriverShell> {
-  int _index = 0;
+  DriverNavItem _selected = DriverNavItem.dashboard;
 
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final unread = c.dashboard?.unreadNotificationsCount ?? 0;
 
-    final pages = [
-      _DriverDashboardTab(
-        controller: c,
-        onOpenMyRides: () => setState(() => _index = 1),
-        onOpenPerformance: () => setState(() => _index = 2),
-      ),
-      RidesScreen(
-        controller: c,
-        onJumpToRecovery: () => setState(() => _index = 1),
-      ),
-      _DriverPerformanceTab(controller: c),
-      _DriverRewardsTab(controller: c),
-      _DriverProfileTab(controller: c, onReplayIntro: widget.onReplayIntro),
-    ];
+    return AnimatedBuilder(
+      animation: c,
+      builder: (context, _) {
+        final Widget content = switch (_selected) {
+          DriverNavItem.dashboard => DriverDashboardPage(
+            controller: c,
+            onNavigate: (item) => setState(() => _selected = item),
+          ),
+          DriverNavItem.myRides => RidesScreen(
+            controller: c,
+            onJumpToRecovery: () =>
+                setState(() => _selected = DriverNavItem.dashboard),
+          ),
+          DriverNavItem.trustReliability => TrustScreen(controller: c),
+          DriverNavItem.rewardsBadges => _DriverRewardsTab(controller: c),
+          DriverNavItem.profileSettings => _DriverProfileTab(
+            controller: c,
+            onReplayIntro: widget.onReplayIntro,
+          ),
+          DriverNavItem.notifications => _DriverNotificationsView(controller: c),
+          _ => _DriverPhasePlaceholder(
+            item: _selected,
+            onBackToDashboard: () =>
+                setState(() => _selected = DriverNavItem.dashboard),
+          ),
+        };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const GoSteadyLogo(height: 32),
-            const SizedBox(width: 8),
-            StatusPill(
-              label: 'DRIVER',
-              color: RideSureColors.emerald,
-              backgroundColor: RideSureColors.emeraldSoft,
-            ),
-          ],
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: RideSureColors.border),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () => _openNotifications(context, c),
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              backgroundColor: RideSureColors.emergency,
-              child: const Icon(Icons.notifications_rounded),
-            ),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.swap_horiz_rounded),
-            tooltip: 'Switch Role / Account',
-            onSelected: (v) async {
-              if (v == 'sign_out') {
-                await c.signOut();
-              } else {
-                await c.demoSignIn(v);
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'passenger',
-                child: Text('Switch to Commuter (Aarav)'),
-              ),
-              PopupMenuItem(
-                value: 'admin',
-                child: Text('Switch to Admin (Rohan)'),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(value: 'sign_out', child: Text('Sign out')),
-            ],
-          ),
-        ],
-      ),
-      body: IndexedStack(index: _index, children: pages),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: RideSureColors.aiViolet,
-        foregroundColor: Colors.white,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => VoiceScreen(controller: c)),
-        ),
-        icon: const Icon(Icons.mic_rounded),
-        label: const Text('Voice AI'),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded, color: RideSureColors.emerald),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(
-              Icons.directions_car_rounded,
-              color: RideSureColors.emerald,
-            ),
-            label: 'My Rides',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(
-              Icons.analytics_rounded,
-              color: RideSureColors.emerald,
-            ),
-            label: 'Performance',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(
-              Icons.emoji_events_rounded,
-              color: RideSureColors.emerald,
-            ),
-            label: 'Rewards',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(
-              Icons.person_rounded,
-              color: RideSureColors.emerald,
-            ),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _openNotifications(BuildContext context, RideSureController c) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: RideSureColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                const Text(
-                  'Driver Notifications',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () async {
-                    await c.markAllNotificationsRead();
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                  child: const Text('Mark all read'),
-                ),
-              ],
-            ),
-            if (c.notifications.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: Text('No alerts yet.'),
-              )
-            else
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: c.notifications.length,
-                  itemBuilder: (_, i) {
-                    final n = c.notifications[i];
-                    return ListTile(
-                      dense: true,
-                      leading: const Icon(
-                        Icons.notifications_active_rounded,
-                        color: RideSureColors.emerald,
-                      ),
-                      title: Text(n.title),
-                      subtitle: Text(n.body),
-                    );
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
+        return DriverLayout(
+          controller: c,
+          selected: _selected,
+          onSelect: (item) => setState(() => _selected = item),
+          onOpenNotifications: () =>
+              setState(() => _selected = DriverNavItem.notifications),
+          child: content,
+        );
+      },
     );
   }
 }
 
-class _DriverDashboardTab extends StatelessWidget {
+class _DriverNotificationsView extends StatelessWidget {
   final RideSureController controller;
-  final VoidCallback onOpenMyRides;
-  final VoidCallback onOpenPerformance;
+  const _DriverNotificationsView({required this.controller});
 
-  const _DriverDashboardTab({
-    required this.controller,
-    required this.onOpenMyRides,
-    required this.onOpenPerformance,
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Row(
+          children: [
+            const Expanded(child: SectionHeader(title: 'Notifications')),
+            if (c.notifications.any((n) => !n.isRead))
+              TextButton(
+                onPressed: c.markAllNotificationsRead,
+                child: const Text('Mark all read'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (c.notifications.isEmpty)
+          const EmptyStateCard(
+            icon: Icons.notifications_none_rounded,
+            title: 'No notifications yet',
+            message: 'Seat requests, arrival alerts and badge updates appear here.',
+          )
+        else
+          ...c.notifications.map(
+            (n) => Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: RideSureColors.border),
+              ),
+              child: ListTile(
+                leading: Icon(
+                  n.isRead
+                      ? Icons.notifications_none_rounded
+                      : Icons.notifications_active_rounded,
+                  color: n.isRead
+                      ? RideSureColors.textSecondary
+                      : RideSureColors.emerald,
+                ),
+                title: Text(n.title),
+                subtitle: Text(n.body),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DriverPhasePlaceholder extends StatelessWidget {
+  final DriverNavItem item;
+  final VoidCallback onBackToDashboard;
+
+  const _DriverPhasePlaceholder({
+    required this.item,
+    required this.onBackToDashboard,
   });
 
   @override
   Widget build(BuildContext context) {
-    final profile = controller.profile;
-    final perf = controller.driverPerformance;
-    if (profile == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    final upcoming = controller.myDriverRides
-        .where(
-          (r) =>
-              r.status == RideStatus.scheduled ||
-              r.status == RideStatus.confirmed ||
-              r.status == RideStatus.inProgress ||
-              r.status == RideStatus.delayed,
-        )
-        .toList();
-    final todayRide = upcoming.isNotEmpty ? upcoming.first : null;
-
-    return RefreshIndicator(
-      onRefresh: controller.loadAll,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-        children: [
-          GoSteadyHeader(
-            title: 'Good day, ${profile.fullName.split(' ').first}',
-            subtitle:
-                '${profile.organization ?? "Hyderabad"} • ${profile.isVerified ? "Verified Driver" : "Pending Verification"}',
-            roleLabel: 'DRIVER',
-            roleColor: RideSureColors.emerald,
-            isLive: controller.isStreamConnected,
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: EmptyStateCard(
+            icon: item.icon,
+            title: '${item.label} — Coming Next',
+            message:
+                'This Driver Portal page will be implemented in the next phase using the same persistent DriverSidebar & DriverLayout.',
+            actionLabel: 'Back to Dashboard',
+            onAction: onBackToDashboard,
           ),
-          const SizedBox(height: 14),
-
-          TrustScoreCard(
-            score: profile.trustScore,
-            reliabilityPoints: profile.reliabilityPoints,
-            badgeTier: profile.tierBadge,
-            completedRides: perf?.completedRides ?? profile.completedRidesCount,
-            onTap: onOpenPerformance,
-          ),
-          const SizedBox(height: 14),
-
-          Row(
-            children: [
-              Expanded(
-                child: AnalyticsCard(
-                  label: 'On-Time %',
-                  value: '${(perf?.onTimePct ?? 100).toStringAsFixed(0)}%',
-                  icon: Icons.schedule_rounded,
-                  accent: RideSureColors.emerald,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AnalyticsCard(
-                  label: 'Cancel Rate',
-                  value:
-                      '${(perf?.cancellationRatePct ?? 0).toStringAsFixed(0)}%',
-                  icon: Icons.cancel_outlined,
-                  accent: RideSureColors.amber,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Live Driver Route Map
-          GoSteadyMap(
-            mapConfig: controller.mapConfig,
-            height: 195,
-            pickup: LatLng(
-              todayRide?.originLat ?? profile.homeLat ?? 17.4286,
-              todayRide?.originLng ?? profile.homeLng ?? 78.4126,
-            ),
-            destination: LatLng(
-              todayRide?.destinationLat ?? profile.destinationLat ?? 17.4449,
-              todayRide?.destinationLng ?? profile.destinationLng ?? 78.3498,
-            ),
-            routePoints: controller.activeMapRoute?.polyline ?? const [],
-            badgeLabel: todayRide != null
-                ? 'NEXT: ${todayRide.title}'
-                : 'HYDERABAD DRIVER CORRIDOR',
-          ),
-          const SizedBox(height: 14),
-
-          if (todayRide != null) ...[
-            SectionHeader(
-              title: "Today's Scheduled Ride",
-              actionLabel: 'Manage',
-              onAction: onOpenMyRides,
-            ),
-            const SizedBox(height: 8),
-            RideCard(
-              ride: todayRide,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => RideDetailScreen(
-                    controller: controller,
-                    ride: todayRide,
-                  ),
-                ),
-              ),
-              trailingAction: FilledButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => RideDetailScreen(
-                      controller: controller,
-                      ride: todayRide,
-                    ),
-                  ),
-                ),
-                child: const Text('View Ride'),
-              ),
-            ),
-          ] else
-            EmptyStateCard(
-              icon: Icons.add_road_rounded,
-              title: 'No active ride scheduled',
-              message: 'Publish a Hyderabad commute to pick up passengers.',
-              actionLabel: 'Create Ride',
-              onAction: onOpenMyRides,
-            ),
-
-          const SizedBox(height: 8),
-          // Demo Zero-Stranding Driver Cancellation Trigger
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: RideSureColors.aiVioletSoft,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: RideSureColors.aiViolet.withValues(alpha: 0.25),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Demo: Test Zero-Stranding Recovery',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
-                    color: RideSureColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Trigger a cancellation or breakdown on Morning College Express to notify all 3 confirmed passengers.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: RideSureColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: RideSureColors.navy,
-                        ),
-                        onPressed: controller.isBusy
-                            ? null
-                            : () async {
-                                final snap = await controller
-                                    .runCancellationDemo();
-                                if (context.mounted && snap != null) {
-                                  showRideSureToast(
-                                    context,
-                                    'Recovery active for ${snap.request.affectedPassengers} passenger(s).',
-                                    isSuccess: true,
-                                  );
-                                }
-                              },
-                        icon: const Icon(Icons.bolt_rounded, size: 16),
-                        label: const Text('Cancel Demo'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: RideSureColors.emergency,
-                        ),
-                        onPressed: controller.isBusy
-                            ? null
-                            : () async {
-                                final snap = await controller
-                                    .runCancellationDemo(
-                                      emergencyBreakdown: true,
-                                    );
-                                if (context.mounted && snap != null) {
-                                  showRideSureToast(
-                                    context,
-                                    'Emergency breakdown waived — zero TrustScore penalty.',
-                                    isSuccess: true,
-                                  );
-                                }
-                              },
-                        icon: const Icon(Icons.car_crash_rounded, size: 16),
-                        label: const Text('Breakdown'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DriverPerformanceTab extends StatelessWidget {
-  final RideSureController controller;
-  const _DriverPerformanceTab({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    final perf = controller.driverPerformance;
-    if (perf == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return RefreshIndicator(
-      onRefresh: controller.loadAll,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-        children: [
-          const SectionHeader(title: 'Punctuality & Ride Analytics'),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.5,
-            children: [
-              AnalyticsCard(
-                label: 'On-Time Arrival',
-                value: '${perf.onTimePct.toStringAsFixed(0)}%',
-                icon: Icons.check_circle_rounded,
-                accent: RideSureColors.emerald,
-              ),
-              AnalyticsCard(
-                label: 'Avg Delay',
-                value: '${perf.avgDelayMinutes.toStringAsFixed(1)} min',
-                icon: Icons.schedule_rounded,
-                accent: RideSureColors.mobility,
-              ),
-              AnalyticsCard(
-                label: 'Seat Utilization',
-                value: '${perf.seatUtilizationPct.toStringAsFixed(0)}%',
-                icon: Icons.event_seat_rounded,
-                accent: RideSureColors.cyan,
-              ),
-              AnalyticsCard(
-                label: 'CO2 Avoided (est.)',
-                value: '${perf.estimatedCo2Kg.toStringAsFixed(1)} kg',
-                icon: Icons.eco_rounded,
-                accent: RideSureColors.emerald,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: RideSureColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: RideSureColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Weekly Completed Trend',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: RideSureColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(perf.weeklyCompleted.length, (i) {
-                    final val = perf.weeklyCompleted[i];
-                    final maxVal = perf.weeklyCompleted.reduce(
-                      (a, b) => a > b ? a : b,
-                    );
-                    final h = maxVal == 0 ? 18.0 : (val / maxVal) * 76.0 + 14.0;
-                    return Expanded(
-                      child: Column(
-                        children: [
-                          Text(
-                            '$val',
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            height: h,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: RideSureColors.emerald,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'W${i + 1}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: RideSureColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const SectionHeader(title: 'Improvement Insights'),
-          const SizedBox(height: 8),
-          ...perf.recommendations.map(
-            (tip) => Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: RideSureColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: RideSureColors.border),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.lightbulb_outline_rounded,
-                    color: RideSureColors.amber,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(tip, style: const TextStyle(fontSize: 12.5))),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

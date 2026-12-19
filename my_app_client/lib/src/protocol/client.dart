@@ -29,6 +29,8 @@ import 'package:my_app_client/src/protocol/dto/calculated_route.dart'
     as _i71dxgvj;
 import 'package:my_app_client/src/protocol/dto/commute_dashboard_snapshot.dart'
     as _iqydbmjh;
+import 'package:my_app_client/src/protocol/dto/driver_dashboard_summary.dart'
+    as _ihsueavx;
 import 'package:my_app_client/src/protocol/dto/driver_performance_summary.dart'
     as _iaqgy6kn;
 import 'package:my_app_client/src/protocol/dto/driver_simulation_state.dart'
@@ -1322,6 +1324,14 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
         'demoSignIn',
         {'roleKey': roleKey},
       );
+
+  /// Updates the authenticated driver's online/offline availability in PostgreSQL.
+  _ida.Future<_iv4zf48g.UserProfile> setDriverAvailability(bool isOnline) =>
+      caller.callServerEndpoint<_iv4zf48g.UserProfile>(
+        'ridesureAuth',
+        'setDriverAvailability',
+        {'isOnline': isOnline},
+      );
 }
 
 /// TrustScore (M6), Predictive Reliability Intelligence (M1), Driver
@@ -1360,6 +1370,14 @@ class EndpointTrust extends _isc.EndpointRef {
       caller.callServerEndpoint<_ibvz1n9x.RewardsSummary>(
         'trust',
         'getRewardsSummary',
+        {},
+      );
+
+  /// Real PostgreSQL Driver Dashboard summary for Phase 1 Driver Portal.
+  _ida.Future<_ihsueavx.DriverDashboardSummary> getDriverDashboardSummary() =>
+      caller.callServerEndpoint<_ihsueavx.DriverDashboardSummary>(
+        'trust',
+        'getDriverDashboardSummary',
         {},
       );
 }

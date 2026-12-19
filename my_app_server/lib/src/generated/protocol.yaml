@@ -87,11 +87,13 @@ ridesureAuth:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
+  - setDriverAvailability:
 trust:
   - getMyTrustSummary:
   - getMyRiskAssessment:
   - getDriverPerformance:
   - getRewardsSummary:
+  - getDriverDashboardSummary:
 voice:
   - sendCommand:
   - transcribeAudio:

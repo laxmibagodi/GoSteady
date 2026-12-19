@@ -55,6 +55,7 @@ import 'dto/admin_analytics_snapshot.dart' as _ijjokvv7;
 import 'dto/backup_group_detail.dart' as _iyx4d063;
 import 'dto/calculated_route.dart' as _i0nflcpb;
 import 'dto/commute_dashboard_snapshot.dart' as _i1ag69cg;
+import 'dto/driver_dashboard_summary.dart' as _ialpclku;
 import 'dto/driver_performance_summary.dart' as _ilt53vg8;
 import 'dto/driver_simulation_state.dart' as _iqv872az;
 import 'dto/geo_point_dto.dart' as _ikhaaj3a;
@@ -110,6 +111,7 @@ export 'dto/admin_analytics_snapshot.dart';
 export 'dto/backup_group_detail.dart';
 export 'dto/calculated_route.dart';
 export 'dto/commute_dashboard_snapshot.dart';
+export 'dto/driver_dashboard_summary.dart';
 export 'dto/driver_performance_summary.dart';
 export 'dto/driver_simulation_state.dart';
 export 'dto/geo_point_dto.dart';
@@ -179,6 +181,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iyx4d063.BackupGroupDetail>,
           _is.getType<_i0nflcpb.CalculatedRoute>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot>,
+          _is.getType<_ialpclku.DriverDashboardSummary>,
           _is.getType<_ilt53vg8.DriverPerformanceSummary>,
           _is.getType<_iqv872az.DriverSimulationState>,
           _is.getType<_ikhaaj3a.GeoPointDto>,
@@ -234,6 +237,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iyx4d063.BackupGroupDetail?>,
           _is.getType<_i0nflcpb.CalculatedRoute?>,
           _is.getType<_i1ag69cg.CommuteDashboardSnapshot?>,
+          _is.getType<_ialpclku.DriverDashboardSummary?>,
           _is.getType<_ilt53vg8.DriverPerformanceSummary?>,
           _is.getType<_iqv872az.DriverSimulationState?>,
           _is.getType<_ikhaaj3a.GeoPointDto?>,
@@ -286,12 +290,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ikhaaj3a.GeoPointDto>>,
           _is.getType<List<_i4ufuc15.RideParticipant>>,
           _is.getType<List<_i1dfulij.AppNotification>>,
+          _is.getType<List<_i07r0hzh.TrustScoreHistory>>,
           _is.getType<List<int>>,
           _is.getType<List<String>>,
           _is.getType<List<_ismw4s6u.BackupRideRecommendation>>,
           _is.getType<List<_ixk2yzgv.RewardAchievement>>,
           _is.getType<List<_ixbhs9p2.UserProfile>>,
-          _is.getType<List<_i07r0hzh.TrustScoreHistory>>,
           _is.getType<List<_idtxx1oo.UserProfile>>,
           _is.getType<List<_iley74vc.RideDispute>>,
           _is.getType<List<_iuysi6m6.Ride>>,
@@ -325,6 +329,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'BackupGroupDetail',
           'CalculatedRoute',
           'CommuteDashboardSnapshot',
+          'DriverDashboardSummary',
           'DriverPerformanceSummary',
           'DriverSimulationState',
           'GeoPointDto',
@@ -3052,6 +3057,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'true',
         ),
         _isp.ColumnDefinition(
+          name: 'isDriverOnline',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
           name: 'accountStatus',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -3407,6 +3419,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i1ag69cg.CommuteDashboardSnapshot) {
       return _i1ag69cg.CommuteDashboardSnapshot.fromJson(data) as T;
     }
+    if (t == _ialpclku.DriverDashboardSummary) {
+      return _ialpclku.DriverDashboardSummary.fromJson(data) as T;
+    }
     if (t == _ilt53vg8.DriverPerformanceSummary) {
       return _ilt53vg8.DriverPerformanceSummary.fromJson(data) as T;
     }
@@ -3578,6 +3593,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i1ag69cg.CommuteDashboardSnapshot?>()) {
       return (data != null
               ? _i1ag69cg.CommuteDashboardSnapshot.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ialpclku.DriverDashboardSummary?>()) {
+      return (data != null
+              ? _ialpclku.DriverDashboardSummary.fromJson(data)
               : null)
           as T;
     }
@@ -3805,6 +3826,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_i07r0hzh.TrustScoreHistory>) {
+      return (data as List)
+              .map((e) => deserialize<_i07r0hzh.TrustScoreHistory>(e))
+              .toList()
+          as T;
+    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -3826,12 +3853,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_ixbhs9p2.UserProfile>) {
       return (data as List)
               .map((e) => deserialize<_ixbhs9p2.UserProfile>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_i07r0hzh.TrustScoreHistory>) {
-      return (data as List)
-              .map((e) => deserialize<_i07r0hzh.TrustScoreHistory>(e))
               .toList()
           as T;
     }
@@ -3954,6 +3975,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _iyx4d063.BackupGroupDetail => 'BackupGroupDetail',
       _i0nflcpb.CalculatedRoute => 'CalculatedRoute',
       _i1ag69cg.CommuteDashboardSnapshot => 'CommuteDashboardSnapshot',
+      _ialpclku.DriverDashboardSummary => 'DriverDashboardSummary',
       _ilt53vg8.DriverPerformanceSummary => 'DriverPerformanceSummary',
       _iqv872az.DriverSimulationState => 'DriverSimulationState',
       _ikhaaj3a.GeoPointDto => 'GeoPointDto',
@@ -4033,6 +4055,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CalculatedRoute';
       case _i1ag69cg.CommuteDashboardSnapshot():
         return 'CommuteDashboardSnapshot';
+      case _ialpclku.DriverDashboardSummary():
+        return 'DriverDashboardSummary';
       case _ilt53vg8.DriverPerformanceSummary():
         return 'DriverPerformanceSummary';
       case _iqv872az.DriverSimulationState():
@@ -4178,6 +4202,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'CommuteDashboardSnapshot') {
       return deserialize<_i1ag69cg.CommuteDashboardSnapshot>(data['data']);
+    }
+    if (dataClassName == 'DriverDashboardSummary') {
+      return deserialize<_ialpclku.DriverDashboardSummary>(data['data']);
     }
     if (dataClassName == 'DriverPerformanceSummary') {
       return deserialize<_ilt53vg8.DriverPerformanceSummary>(data['data']);

@@ -217,4 +217,122 @@ class TrustEndpoint extends Endpoint {
       leaderboard: leaderboard,
     );
   }
+
+  /// Real PostgreSQL Driver Dashboard summary for Phase 1 Driver Portal.
+  Future<DriverDashboardSummary> getDriverDashboardSummary(
+    Session session,
+  ) async {
+    final user = await AuthGuard.requireProfile(session);
+    if (user.role != UserRole.driver && user.role != UserRole.admin) {
+      throw RideSureException(
+        code: 'DRIVER_ROLE_REQUIRED',
+        message: 'Driver role required to access Driver Dashboard.',
+      );
+    }
+
+    final rides = await Ride.db.find(
+      session,
+      where: (t) => t.driverId.equals(user.id!),
+      orderBy: (t) => t.departureTime.asc(),
+    );
+
+    final activeList = rides
+        .where(
+          (r) =>
+              r.status == RideStatus.scheduled ||
+              r.status == RideStatus.confirmed ||
+              r.status == RideStatus.inProgress ||
+              r.status == RideStatus.delayed,
+        )
+        .toList();
+    final completedList = rides
+        .where((r) => r.status == RideStatus.completed)
+        .toList();
+
+    final availableSeats = activeList.fold<int>(
+      0,
+      (sum, r) => sum + r.availableSeats,
+    );
+
+    final rideIds = rides.map((r) => r.id).whereType<int>().toSet();
+    final allParticipants = rideIds.isEmpty
+        ? <RideParticipant>[]
+        : await RideParticipant.db.find(
+            session,
+            where: (t) => t.rideId.inSet(rideIds),
+            orderBy: (t) => t.requestedAt.desc(),
+          );
+
+    final activeRideIds = activeList.map((r) => r.id).whereType<int>().toSet();
+    final upcomingPassengers = allParticipants
+        .where(
+          (p) =>
+              activeRideIds.contains(p.rideId) &&
+              (p.status == ParticipantStatus.confirmed ||
+                  p.status == ParticipantStatus.checkedIn),
+        )
+        .length;
+
+    final pendingRequests = allParticipants
+        .where((p) => p.status == ParticipantStatus.requested)
+        .take(5)
+        .toList();
+
+    final delayedCount = rides.where((r) => r.currentDelayMinutes > 5).length;
+    final onTimeRidesCount = math.max(0, completedList.length - delayedCount);
+    final onTimePct = rides.isEmpty
+        ? 100.0
+        : ((rides.length - delayedCount) / rides.length) * 100.0;
+
+    final recentEvents = await TrustScoreHistory.db.find(
+      session,
+      where: (t) => t.userId.equals(user.id!),
+      orderBy: (t) => t.createdAt.desc(),
+      limit: 5,
+    );
+
+    final now = DateTime.now().toUtc();
+    final weeklyCompleted = List<int>.filled(7, 0);
+    final weeklyCancelled = List<int>.filled(7, 0);
+    final weeklyBookings = List<int>.filled(7, 0);
+
+    for (final r in rides) {
+      final daysAgo = now.difference(r.departureTime).inDays;
+      if (daysAgo >= 0 && daysAgo < 7) {
+        final idx = 6 - daysAgo;
+        if (r.status == RideStatus.completed) {
+          weeklyCompleted[idx]++;
+        } else if (r.status == RideStatus.cancelled ||
+            r.status == RideStatus.emergencyCancelled) {
+          weeklyCancelled[idx]++;
+        }
+      }
+    }
+    for (final p in allParticipants) {
+      final daysAgo = now.difference(p.requestedAt).inDays;
+      if (daysAgo >= 0 && daysAgo < 7) {
+        weeklyBookings[6 - daysAgo]++;
+      }
+    }
+
+    return DriverDashboardSummary(
+      activeRides: activeList.length,
+      completedRides: completedList.length,
+      availableSeats: availableSeats,
+      upcomingPassengers: upcomingPassengers,
+      trustScore: user.trustScore,
+      rewardPoints: user.rewardPoints,
+      reliabilityPoints: user.reliabilityPoints,
+      tierBadge: user.tierBadge,
+      isOnline: user.isDriverOnline,
+      onTimePct: double.parse(onTimePct.toStringAsFixed(1)),
+      onTimeRidesCount: onTimeRidesCount,
+      nextRide: activeList.isNotEmpty ? activeList.first : null,
+      pendingRequests: pendingRequests,
+      recentEvents: recentEvents,
+      weeklyCompleted: weeklyCompleted,
+      weeklyCancelled: weeklyCancelled,
+      weeklyBookings: weeklyBookings,
+    );
+  }
 }
