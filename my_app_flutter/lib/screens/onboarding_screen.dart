@@ -7,9 +7,16 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart'
 
 import '../client.dart';
 import '../state/ridesure_controller.dart';
+import '../theme/gosteady_themes.dart';
 import '../theme/ridesure_theme.dart';
 import '../widgets/common_widgets.dart';
 
+enum _AuthEntryMode { landing, emailAuth }
+
+/// Role-based GoSteady Entry Screen:
+/// - Driver Login / Registration
+/// - Commuter Login / Registration
+/// - Admin Login (provisioned accounts only; no public self-registration)
 class OnboardingScreen extends StatefulWidget {
   final RideSureController controller;
 
@@ -20,7 +27,8 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  bool _showEmailAuth = false;
+  _AuthEntryMode _mode = _AuthEntryMode.landing;
+  String _selectedRoleLabel = 'Commuter';
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +41,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+              constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Official GoSteady Logo Hero Card (preserves full logo & tagline)
+                  // Official GoSteady Logo Hero
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
                     decoration: BoxDecoration(
@@ -52,148 +60,157 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ],
                     ),
-                    child: Column(
+                    child: const Column(
                       children: [
-                        const GoSteadyLogo(height: 170),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Instant Zero-Stranding recovery when a confirmed ride cancels — backed by trusted commuter groups.',
+                        GoSteadyLogo(height: 155),
+                        SizedBox(height: 10),
+                        Text(
+                          'Same route. Same time. Reliable squad.',
                           style: TextStyle(
-                            fontSize: 13,
-                            height: 1.45,
-                            color: RideSureColors.textSecondary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: RideSureColors.navy,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 14),
-                        const Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _HeroFeatureChip(
-                              icon: Icons.bolt_rounded,
-                              label: 'Zero-Stranding',
-                            ),
-                            _HeroFeatureChip(
-                              icon: Icons.groups_rounded,
-                              label: 'Rescue Groups',
-                            ),
-                            _HeroFeatureChip(
-                              icon: Icons.verified_user_rounded,
-                              label: 'TrustScore',
-                            ),
-                            _HeroFeatureChip(
-                              icon: Icons.mic_rounded,
-                              label: 'Voice AI',
-                            ),
-                          ],
+                        SizedBox(height: 6),
+                        Text(
+                          'Reliability-first shared commuting powered by the Zero-Stranding Engine.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: RideSureColors.textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 18),
 
-                  // Toggle between Demo Accounts and real Email Auth
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: RideSureColors.surfaceMuted,
-                      borderRadius: BorderRadius.circular(12),
+                  if (_mode == _AuthEntryMode.landing) ...[
+                    _RoleEntryCard(
+                      title: 'Driver Experience',
+                      subtitle:
+                          'Share your daily Hyderabad commute, earn TrustScore & rewards.',
+                      demoName: 'Priya Sharma (Gold Driver)',
+                      accent: RideSureColors.emerald,
+                      icon: Icons.directions_car_rounded,
+                      primaryLabel: 'Demo Driver Login',
+                      secondaryLabel: 'Register / Email Sign-In',
+                      isBusy: c.isBusy,
+                      onPrimary: () => c.demoSignIn('driver'),
+                      onSecondary: () => setState(() {
+                        _selectedRoleLabel = 'Driver';
+                        _mode = _AuthEntryMode.emailAuth;
+                      }),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _SegmentButton(
-                            label: 'Demo Access',
-                            selected: !_showEmailAuth,
-                            onTap: () => setState(() => _showEmailAuth = false),
-                          ),
-                        ),
-                        Expanded(
-                          child: _SegmentButton(
-                            label: 'Email Sign-In',
-                            selected: _showEmailAuth,
-                            onTap: () => setState(() => _showEmailAuth = true),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 12),
+                    _RoleEntryCard(
+                      title: 'Commuter Experience',
+                      subtitle:
+                          'Find verified rides, track live ETA, and recover instantly if cancelled.',
+                      demoName: 'Aarav Kulkarni (Reliable Commuter)',
+                      accent: RideSureColors.mobility,
+                      icon: Icons.people_rounded,
+                      primaryLabel: 'Demo Commuter Login',
+                      secondaryLabel: 'Register / Email Sign-In',
+                      isBusy: c.isBusy,
+                      onPrimary: () => c.demoSignIn('passenger'),
+                      onSecondary: () => setState(() {
+                        _selectedRoleLabel = 'Commuter';
+                        _mode = _AuthEntryMode.emailAuth;
+                      }),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  if (!_showEmailAuth) ...[
+                    const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: RideSureColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: RideSureColors.border),
+                        color: GoSteadyThemes.adminBg,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: GoSteadyThemes.adminBorder),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Expanded(
-                                child: Text(
-                                  'Quick Demo Sign-In',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: RideSureColors.navy,
+                              Container(
+                                padding: const EdgeInsets.all(9),
+                                decoration: BoxDecoration(
+                                  color: GoSteadyThemes.adminCyan.withValues(
+                                    alpha: 0.16,
                                   ),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: const Icon(
+                                  Icons.admin_panel_settings_rounded,
+                                  color: GoSteadyThemes.adminCyan,
+                                  size: 20,
                                 ),
                               ),
-                              StatusPill(
-                                label: 'DEV ONLY',
-                                color: RideSureColors.amber,
-                                backgroundColor: RideSureColors.amberSoft,
+                              const SizedBox(width: 10),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Admin Command Center',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Provisioned accounts only • Server-enforced RBAC',
+                                      style: TextStyle(
+                                        color: GoSteadyThemes.adminTextSecondary,
+                                        fontSize: 11.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Uses real Serverpod auth tokens bound to seeded demo accounts on PostgreSQL.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: RideSureColors.textSecondary,
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: GoSteadyThemes.adminCyan,
+                                foregroundColor: GoSteadyThemes.adminBg,
+                              ),
+                              onPressed: c.isBusy
+                                  ? null
+                                  : () => c.demoSignIn('admin'),
+                              icon: const Icon(Icons.shield_rounded, size: 17),
+                              label: const Text('Admin Login (Rohan Nair)'),
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          _DemoRoleTile(
-                            name: 'Aarav Kulkarni',
-                            roleLabel: 'Passenger • College Commuter',
-                            email: 'aarav.passenger@ridesure.demo',
-                            icon: Icons.person_rounded,
-                            accent: RideSureColors.mobility,
-                            isBusy: c.isBusy,
-                            onTap: () => c.demoSignIn('passenger'),
-                          ),
-                          const SizedBox(height: 10),
-                          _DemoRoleTile(
-                            name: 'Priya Sharma',
-                            roleLabel: 'Driver • Morning College Express',
-                            email: 'priya.driver@ridesure.demo',
-                            icon: Icons.directions_car_rounded,
-                            accent: RideSureColors.emerald,
-                            isBusy: c.isBusy,
-                            onTap: () => c.demoSignIn('driver'),
-                          ),
-                          const SizedBox(height: 10),
-                          _DemoRoleTile(
-                            name: 'Rohan Nair',
-                            roleLabel: 'Admin • Ops & SDG 11 Analytics',
-                            email: 'rohan.admin@ridesure.demo',
-                            icon: Icons.admin_panel_settings_rounded,
-                            accent: RideSureColors.aiViolet,
-                            isBusy: c.isBusy,
-                            onTap: () => c.demoSignIn('admin'),
                           ),
                         ],
                       ),
                     ),
                   ] else ...[
+                    Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: () =>
+                              setState(() => _mode = _AuthEntryMode.landing),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          label: const Text('All Roles'),
+                        ),
+                        const Spacer(),
+                        StatusPill(
+                          label: '$_selectedRoleLabel AUTH',
+                          color: _selectedRoleLabel == 'Driver'
+                              ? RideSureColors.emerald
+                              : RideSureColors.mobility,
+                          backgroundColor: Colors.white,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -241,15 +258,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Aligned with UN SDG 11.2 (Accessible Shared Transport) & 11.6 (Lower Urban Emissions).',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: RideSureColors.textSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
                 ],
               ),
             ),
@@ -260,6 +268,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
+/// Separate Driver & Commuter Profile Registration screen after Serverpod Auth.
+/// Public registration can only select Driver or Commuter (never Admin).
 class ProfileSetupScreen extends StatefulWidget {
   final RideSureController controller;
 
@@ -270,20 +280,40 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
+  bool _isDriver = false;
   final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController(text: '+91-98490-00000');
   final _orgCtrl = TextEditingController(text: 'IIIT Hyderabad');
   final _homeCtrl = TextEditingController(text: 'Madhapur Metro');
   final _destCtrl = TextEditingController(text: 'IIIT Hyderabad, Gachibowli');
   final _timeCtrl = TextEditingController(text: '08:15');
+  final _returnCtrl = TextEditingController(text: '17:45');
+  final _emgNameCtrl = TextEditingController();
+  final _emgPhoneCtrl = TextEditingController();
+
+  // Driver vehicle fields
+  final _makeCtrl = TextEditingController(text: 'Hyundai');
+  final _modelCtrl = TextEditingController(text: 'i20');
+  final _colorCtrl = TextEditingController(text: 'White');
+  final _plateCtrl = TextEditingController(text: 'TS-09-GS-1234');
+  int _seats = 3;
   CommuterType _type = CommuterType.college;
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _phoneCtrl.dispose();
     _orgCtrl.dispose();
     _homeCtrl.dispose();
     _destCtrl.dispose();
     _timeCtrl.dispose();
+    _returnCtrl.dispose();
+    _emgNameCtrl.dispose();
+    _emgPhoneCtrl.dispose();
+    _makeCtrl.dispose();
+    _modelCtrl.dispose();
+    _colorCtrl.dispose();
+    _plateCtrl.dispose();
     super.dispose();
   }
 
@@ -292,7 +322,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final c = widget.controller;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Complete Commuter Profile'),
+        title: Text(
+          _isDriver ? 'Driver Registration' : 'Commuter Registration',
+        ),
         actions: [
           TextButton(
             onPressed: c.signOut,
@@ -305,84 +337,243 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Set your daily corridor so the Zero-Stranding Engine can match compatible backup rides.',
-              style: TextStyle(color: RideSureColors.textSecondary),
+            // Role selector (Driver or Commuter only — Admin cannot be self-assigned)
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: RideSureColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _SegmentButton(
+                      label: 'Commuter',
+                      selected: !_isDriver,
+                      onTap: () => setState(() => _isDriver = false),
+                    ),
+                  ),
+                  Expanded(
+                    child: _SegmentButton(
+                      label: 'Driver',
+                      selected: _isDriver,
+                      onTap: () => setState(() => _isDriver = true),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _nameCtrl,
               decoration: const InputDecoration(labelText: 'Full Name'),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneCtrl,
+              decoration: const InputDecoration(labelText: 'Phone Number'),
+            ),
+            const SizedBox(height: 10),
             DropdownButtonFormField<CommuterType>(
               initialValue: _type,
               decoration: const InputDecoration(labelText: 'Commuter Type'),
               items: const [
                 DropdownMenuItem(
                   value: CommuterType.college,
-                  child: Text('College Commuter'),
+                  child: Text('College'),
                 ),
                 DropdownMenuItem(
                   value: CommuterType.office,
-                  child: Text('Office Commuter'),
-                ),
-                DropdownMenuItem(
-                  value: CommuterType.other,
-                  child: Text('Other Regular Route'),
+                  child: Text('Office'),
                 ),
               ],
               onChanged: (v) {
                 if (v != null) setState(() => _type = v);
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             TextField(
               controller: _orgCtrl,
               decoration: const InputDecoration(
                 labelText: 'College / Organization',
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             TextField(
               controller: _homeCtrl,
-              decoration: const InputDecoration(labelText: 'Home Pickup Area'),
+              decoration: InputDecoration(
+                labelText: _isDriver ? 'Starting Area' : 'Pickup Area',
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             TextField(
               controller: _destCtrl,
               decoration: const InputDecoration(labelText: 'Destination'),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _timeCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Preferred Departure Time (HH:MM)',
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _timeCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Departure (HH:MM)',
+                    ),
+                  ),
+                ),
+                if (_isDriver) ...[
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _returnCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Return (HH:MM)',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (_isDriver) ...[
+              const SizedBox(height: 16),
+              const Text(
+                'Vehicle Details',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: RideSureColors.navy,
+                ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _makeCtrl,
+                      decoration: const InputDecoration(labelText: 'Make'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _modelCtrl,
+                      decoration: const InputDecoration(labelText: 'Model'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _colorCtrl,
+                      decoration: const InputDecoration(labelText: 'Colour'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _plateCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Registration Plate',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Text('Available Seats:'),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: _seats > 1
+                        ? () => setState(() => _seats--)
+                        : null,
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  Text('$_seats', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  IconButton(
+                    onPressed: _seats < 6
+                        ? () => setState(() => _seats++)
+                        : null,
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _emgNameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Emergency Contact Name',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _emgPhoneCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Emergency Phone',
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: c.isBusy
                   ? null
-                  : () {
+                  : () async {
                       if (_nameCtrl.text.trim().isEmpty) {
                         showRideSureToast(
                           context,
-                          'Please enter your name.',
+                          'Please enter your full name.',
                           isError: true,
                         );
                         return;
                       }
-                      c.upsertProfile(
-                        fullName: _nameCtrl.text,
-                        commuterType: _type,
-                        organization: _orgCtrl.text,
-                        homeLabel: _homeCtrl.text,
-                        destinationLabel: _destCtrl.text,
-                        preferredDepartureTime: _timeCtrl.text,
-                      );
+                      if (_isDriver) {
+                        await c.registerDriver(
+                          fullName: _nameCtrl.text,
+                          phone: _phoneCtrl.text,
+                          commuterType: _type,
+                          organization: _orgCtrl.text,
+                          originLabel: _homeCtrl.text,
+                          destinationLabel: _destCtrl.text,
+                          preferredDepartureTime: _timeCtrl.text,
+                          returnTime: _returnCtrl.text,
+                          emergencyContactName: _emgNameCtrl.text,
+                          emergencyContactPhone: _emgPhoneCtrl.text,
+                          vehicleMake: _makeCtrl.text,
+                          vehicleModel: _modelCtrl.text,
+                          vehicleColor: _colorCtrl.text,
+                          plateNumber: _plateCtrl.text,
+                          totalSeats: _seats,
+                        );
+                      } else {
+                        await c.registerCommuter(
+                          fullName: _nameCtrl.text,
+                          phone: _phoneCtrl.text,
+                          commuterType: _type,
+                          organization: _orgCtrl.text,
+                          pickupLabel: _homeCtrl.text,
+                          destinationLabel: _destCtrl.text,
+                          preferredDepartureTime: _timeCtrl.text,
+                          emergencyContactName: _emgNameCtrl.text,
+                          emergencyContactPhone: _emgPhoneCtrl.text,
+                        );
+                      }
                     },
-              child: const Text('Save & Enter GoSteady'),
+              child: Text(
+                _isDriver
+                    ? 'Complete Driver Registration'
+                    : 'Complete Commuter Registration',
+              ),
             ),
           ],
         ),
@@ -391,35 +582,103 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 }
 
-class _HeroFeatureChip extends StatelessWidget {
+class _RoleEntryCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String demoName;
+  final Color accent;
   final IconData icon;
-  final String label;
+  final String primaryLabel;
+  final String secondaryLabel;
+  final bool isBusy;
+  final VoidCallback onPrimary;
+  final VoidCallback onSecondary;
 
-  const _HeroFeatureChip({required this.icon, required this.label});
+  const _RoleEntryCard({
+    required this.title,
+    required this.subtitle,
+    required this.demoName,
+    required this.accent,
+    required this.icon,
+    required this.primaryLabel,
+    required this.secondaryLabel,
+    required this.isBusy,
+    required this.onPrimary,
+    required this.onSecondary,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: RideSureColors.emeraldSoft,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: RideSureColors.emerald.withValues(alpha: 0.25),
-        ),
+        color: RideSureColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: RideSureColors.border),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 13, color: RideSureColors.emerald),
-          const SizedBox(width: 5),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: RideSureColors.navy,
+                      ),
+                    ),
+                    Text(
+                      demoName,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           Text(
-            label,
+            subtitle,
             style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: RideSureColors.navy,
+              fontSize: 12.5,
+              color: RideSureColors.textSecondary,
             ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: accent),
+                  onPressed: isBusy ? null : onPrimary,
+                  child: Text(primaryLabel),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: isBusy ? null : onSecondary,
+                child: Text(secondaryLabel),
+              ),
+            ],
           ),
         ],
       ),
@@ -459,82 +718,6 @@ class _SegmentButton extends StatelessWidget {
                 ? RideSureColors.navy
                 : RideSureColors.textSecondary,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DemoRoleTile extends StatelessWidget {
-  final String name;
-  final String roleLabel;
-  final String email;
-  final IconData icon;
-  final Color accent;
-  final bool isBusy;
-  final VoidCallback onTap;
-
-  const _DemoRoleTile({
-    required this.name,
-    required this.roleLabel,
-    required this.email,
-    required this.icon,
-    required this.accent,
-    required this.isBusy,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: isBusy ? null : onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: RideSureColors.background,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: RideSureColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 20, color: accent),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: RideSureColors.navy,
-                    ),
-                  ),
-                  Text(
-                    roleLabel,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: RideSureColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 18,
-              color: isBusy ? RideSureColors.border : accent,
-            ),
-          ],
         ),
       ),
     );
