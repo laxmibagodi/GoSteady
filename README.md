@@ -29,6 +29,8 @@ Its central promise is simple:
 
 When a confirmed ride is disrupted, GoSteady's **Zero-Stranding Engine** works to identify affected commuters, find compatible alternatives, rank available backup rides, and coordinate consent-based recovery. If individual alternatives are unavailable, the platform can fall back to a shared commute-rescue group.
 
+<img width="407" height="866" alt="Screenshot 2026-12-20 045026" src="https://github.com/user-attachments/assets/dcc16835-7689-489e-b65a-714862f21dae" />
+
 ## At a glance
 
 | Area | What GoSteady provides |
@@ -101,7 +103,8 @@ The architecture separates the Flutter multi-role client, Serverpod business bac
 
 <div align="center">
 
-![GoSteady system architecture](docs/assets/gosteady-system-architecture.webp)
+![GoSteady system architecture]<img width="1686" height="822" alt="image" src="https://github.com/user-attachments/assets/096122e8-768b-4ea2-9bdb-67f2eeea2c01" />
+
 
 <sub>System architecture — Flutter client, Serverpod services, PostgreSQL, external adapters, and Gnani voice interface.</sub>
 
@@ -141,7 +144,8 @@ GoSteady uses provider interfaces so integrations can be replaced without rewrit
 
 <div align="center">
 
-![GoSteady technology stack](docs/assets/gosteady-tech-stack.webp)
+![GoSteady technology stack]<img width="1262" height="492" alt="Screenshot 2026-12-20 045009" src="https://github.com/user-attachments/assets/7652c0d0-d506-4687-b891-2fb2ae77ec5e" />
+
 
 <sub>Technology stack — Flutter, Serverpod + PostgreSQL, and the standalone FastAPI ML service.</sub>
 
