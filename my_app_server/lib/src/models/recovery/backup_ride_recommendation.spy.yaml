@@ -5,6 +5,7 @@ fields:
   passengerId: int, relation(parent=user_profile, onDelete=Cascade)
   candidateRideId: int, relation(parent=ride, onDelete=Cascade)
   driverName: String
+  driverTrustScore: double, default=85.0
   pickupPoint: String
   departureTime: DateTime
   estimatedArrivalTime: DateTime

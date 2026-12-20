@@ -285,6 +285,13 @@ This starts the backend against the locally configured PostgreSQL instance.
 
 In another terminal, from `my_app_server`:
 
+### Prerequisites
+- **Flutter** `3.44.0` / **Dart** `3.12.0+`
+- **Serverpod CLI** `4.2.0`
+- **PostgreSQL** running locally (`my_app` and `my_app_test` databases)
+- **Python** `3.10+` (for `ml_service/`)
+
+### 1. Start the ML Inference Service
 ```powershell
 serverpod run flutter_build
 ```

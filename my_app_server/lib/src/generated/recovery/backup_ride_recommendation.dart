@@ -22,6 +22,7 @@ abstract class BackupRideRecommendation
     required this.passengerId,
     required this.candidateRideId,
     required this.driverName,
+    double? driverTrustScore,
     required this.pickupPoint,
     required this.departureTime,
     required this.estimatedArrivalTime,
@@ -36,7 +37,8 @@ abstract class BackupRideRecommendation
     required this.expiresAt,
     this.respondedAt,
     DateTime? createdAt,
-  }) : isRescueGroupOption = isRescueGroupOption ?? false,
+  }) : driverTrustScore = driverTrustScore ?? 85.0,
+       isRescueGroupOption = isRescueGroupOption ?? false,
        status = status ?? _i985piwj.RecommendationStatus.pending,
        createdAt = createdAt ?? DateTime.now();
 
@@ -46,6 +48,7 @@ abstract class BackupRideRecommendation
     required int passengerId,
     required int candidateRideId,
     required String driverName,
+    double? driverTrustScore,
     required String pickupPoint,
     required DateTime departureTime,
     required DateTime estimatedArrivalTime,
@@ -71,6 +74,8 @@ abstract class BackupRideRecommendation
       passengerId: jsonSerialization['passengerId'] as int,
       candidateRideId: jsonSerialization['candidateRideId'] as int,
       driverName: jsonSerialization['driverName'] as String,
+      driverTrustScore: (jsonSerialization['driverTrustScore'] as num?)
+          ?.toDouble(),
       pickupPoint: jsonSerialization['pickupPoint'] as String,
       departureTime: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['departureTime'],
@@ -126,6 +131,8 @@ abstract class BackupRideRecommendation
 
   String driverName;
 
+  double driverTrustScore;
+
   String pickupPoint;
 
   DateTime departureTime;
@@ -166,6 +173,7 @@ abstract class BackupRideRecommendation
     int? passengerId,
     int? candidateRideId,
     String? driverName,
+    double? driverTrustScore,
     String? pickupPoint,
     DateTime? departureTime,
     DateTime? estimatedArrivalTime,
@@ -190,6 +198,7 @@ abstract class BackupRideRecommendation
       'passengerId': passengerId,
       'candidateRideId': candidateRideId,
       'driverName': driverName,
+      'driverTrustScore': driverTrustScore,
       'pickupPoint': pickupPoint,
       'departureTime': departureTime.toJson(),
       'estimatedArrivalTime': estimatedArrivalTime.toJson(),
@@ -216,6 +225,7 @@ abstract class BackupRideRecommendation
       'passengerId': passengerId,
       'candidateRideId': candidateRideId,
       'driverName': driverName,
+      'driverTrustScore': driverTrustScore,
       'pickupPoint': pickupPoint,
       'departureTime': departureTime.toJson(),
       'estimatedArrivalTime': estimatedArrivalTime.toJson(),
@@ -270,6 +280,7 @@ class _BackupRideRecommendationImpl extends BackupRideRecommendation {
     required int passengerId,
     required int candidateRideId,
     required String driverName,
+    double? driverTrustScore,
     required String pickupPoint,
     required DateTime departureTime,
     required DateTime estimatedArrivalTime,
@@ -290,6 +301,7 @@ class _BackupRideRecommendationImpl extends BackupRideRecommendation {
          passengerId: passengerId,
          candidateRideId: candidateRideId,
          driverName: driverName,
+         driverTrustScore: driverTrustScore,
          pickupPoint: pickupPoint,
          departureTime: departureTime,
          estimatedArrivalTime: estimatedArrivalTime,
@@ -316,6 +328,7 @@ class _BackupRideRecommendationImpl extends BackupRideRecommendation {
     int? passengerId,
     int? candidateRideId,
     String? driverName,
+    double? driverTrustScore,
     String? pickupPoint,
     DateTime? departureTime,
     DateTime? estimatedArrivalTime,
@@ -337,6 +350,7 @@ class _BackupRideRecommendationImpl extends BackupRideRecommendation {
       passengerId: passengerId ?? this.passengerId,
       candidateRideId: candidateRideId ?? this.candidateRideId,
       driverName: driverName ?? this.driverName,
+      driverTrustScore: driverTrustScore ?? this.driverTrustScore,
       pickupPoint: pickupPoint ?? this.pickupPoint,
       departureTime: departureTime ?? this.departureTime,
       estimatedArrivalTime: estimatedArrivalTime ?? this.estimatedArrivalTime,
@@ -381,6 +395,12 @@ class BackupRideRecommendationUpdateTable
     table.driverName,
     value,
   );
+
+  _is.ColumnValue<double, double> driverTrustScore(double value) =>
+      _is.ColumnValue(
+        table.driverTrustScore,
+        value,
+      );
 
   _is.ColumnValue<String, String> pickupPoint(String value) => _is.ColumnValue(
     table.pickupPoint,
@@ -487,6 +507,11 @@ class BackupRideRecommendationTable extends _is.Table<int?> {
       'driverName',
       this,
     );
+    driverTrustScore = _is.ColumnDouble(
+      'driverTrustScore',
+      this,
+      hasDefault: true,
+    );
     pickupPoint = _is.ColumnString(
       'pickupPoint',
       this,
@@ -559,6 +584,8 @@ class BackupRideRecommendationTable extends _is.Table<int?> {
 
   late final _is.ColumnString driverName;
 
+  late final _is.ColumnDouble driverTrustScore;
+
   late final _is.ColumnString pickupPoint;
 
   late final _is.ColumnDateTime departureTime;
@@ -594,6 +621,7 @@ class BackupRideRecommendationTable extends _is.Table<int?> {
     passengerId,
     candidateRideId,
     driverName,
+    driverTrustScore,
     pickupPoint,
     departureTime,
     estimatedArrivalTime,

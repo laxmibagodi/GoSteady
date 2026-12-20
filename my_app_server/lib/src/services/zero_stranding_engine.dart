@@ -220,6 +220,7 @@ class ZeroStrandingEngine {
             passengerId: passengerRow.passengerId,
             candidateRideId: m.ride.id!,
             driverName: m.driverName,
+            driverTrustScore: m.driverTrustScore,
             pickupPoint: m.ride.originLabel,
             departureTime: m.ride.departureTime,
             estimatedArrivalTime: m.ride.estimatedArrivalTime,
