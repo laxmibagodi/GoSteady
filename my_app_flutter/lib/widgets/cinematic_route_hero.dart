@@ -1,181 +1,247 @@
-import 'dart:math' as math;
-import 'dart:ui';
-
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart';
 
-/// Lightweight, 60fps animated urban corridor visualization for the GoSteady
-/// landing hero. Clearly labelled as an illustrative corridor preview.
-class CinematicRouteHero extends StatefulWidget {
+import '../theme/ridesure_theme.dart';
+
+/// Real interactive Hyderabad `FlutterMap` hero matching the light street-map
+/// reference with floating "Pick up point" and "Destination" callout cards.
+class CinematicRouteHero extends StatelessWidget {
   final double height;
+  final String? tileUrlTemplate;
 
-  const CinematicRouteHero({super.key, this.height = 240});
+  const CinematicRouteHero({
+    super.key,
+    this.height = 240,
+    this.tileUrlTemplate,
+  });
 
-  @override
-  State<CinematicRouteHero> createState() => _CinematicRouteHeroState();
-}
-
-class _CinematicRouteHeroState extends State<CinematicRouteHero>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 7),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
+  static const _pickup = LatLng(17.4326, 78.4071); // Jubilee Hills Checkpost
+  static const _destination = LatLng(17.4449, 78.3498); // IIIT Hyderabad
+  static const _corridorWaypoints = [
+    LatLng(17.4326, 78.4071), // Jubilee Hills Checkpost
+    LatLng(17.4412, 78.3948), // Madhapur / Road No 36
+    LatLng(17.4474, 78.3762), // HITEC City / Mindspace
+    LatLng(17.4438, 78.3620), // Gachibowli Flyover
+    LatLng(17.4449, 78.3498), // IIIT Hyderabad
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final url =
+        tileUrlTemplate ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
     return Container(
-      height: widget.height,
+      height: height,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0A162E),
-            Color(0xFF0E2042),
-            Color(0xFF081226),
-          ],
-        ),
-        border: Border.all(
-          color: const Color(0xFF22D3EE).withValues(alpha: 0.22),
-        ),
+        color: RideSureColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: RideSureColors.border),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF22D3EE).withValues(alpha: 0.12),
-            blurRadius: 32,
-            offset: const Offset(0, 14),
+            color: RideSureColors.navy.withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
-            // Animated dark urban grid + glowing route + moving vehicle marker
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _ctrl,
-                builder: (context, _) {
-                  return CustomPaint(
-                    painter: _UrbanRoutePainter(progress: _ctrl.value),
-                  );
-                },
-              ),
-            ),
-
-            // Top-left live-style illustrative pill
-            Positioned(
-              left: 14,
-              top: 14,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B1730).withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: const Color(0xFF22D3EE).withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.bolt_rounded,
-                          size: 13,
-                          color: Color(0xFF10B981),
-                        ),
-                        SizedBox(width: 5),
-                        Text(
-                          'ZERO-STRANDING CORRIDOR',
-                          style: TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            FlutterMap(
+              options: const MapOptions(
+                initialCenter: LatLng(17.4405, 78.3785),
+                initialZoom: 12.6,
+                interactionOptions: InteractionOptions(
+                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
                 ),
               ),
-            ),
-
-            // Bottom route summary glass pill
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
+              children: [
+                TileLayer(
+                  urlTemplate: url,
+                  userAgentPackageName: 'com.gosteady.app',
+                ),
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: _corridorWaypoints,
+                      strokeWidth: 4.5,
+                      color: RideSureColors.navy,
                     ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF071125).withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.1),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF22D3EE),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Jubilee Hills  →  IIIT / HITEC Corridor',
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                  ],
+                ),
+                MarkerLayer(
+                  markers: [
+                    // Destination marker + dark petrol-navy callout
+                    Marker(
+                      point: _destination,
+                      width: 195,
+                      height: 64,
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: RideSureColors.navy.withValues(alpha: 0.16),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.location_on_rounded,
+                                color: RideSureColors.navySoft,
+                                size: 22,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'ILLUSTRATIVE',
-                          style: GoogleFonts.jetBrainsMono(
-                            color: const Color(0xFF94A3B8),
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: RideSureColors.navy,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.18),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Destination',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  'IIIT Hyderabad',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    // Pickup marker + white callout
+                    Marker(
+                      point: _pickup,
+                      width: 210,
+                      height: 66,
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: RideSureColors.navy.withValues(alpha: 0.18),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: RideSureColors.navy,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.near_me_rounded,
+                                  color: Colors.white,
+                                  size: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: RideSureColors.border),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Pick up point',
+                                  style: TextStyle(
+                                    color: RideSureColors.textSecondary,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  'Jubilee Hills',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: RideSureColors.navy,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // OpenStreetMap attribution
+            Positioned(
+              right: 8,
+              bottom: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.88),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  '© OpenStreetMap contributors',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: RideSureColors.textSecondary,
                   ),
                 ),
               ),
@@ -185,105 +251,4 @@ class _CinematicRouteHeroState extends State<CinematicRouteHero>
       ),
     );
   }
-}
-
-class _UrbanRoutePainter extends CustomPainter {
-  final double progress;
-
-  _UrbanRoutePainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // 1. Subtle dark city street grid
-    final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.045)
-      ..strokeWidth = 1;
-    for (double x = 24; x < w; x += 34) {
-      canvas.drawLine(Offset(x, 0), Offset(x, h), gridPaint);
-    }
-    for (double y = 20; y < h; y += 30) {
-      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
-    }
-
-    // Diagonal arterial road lines
-    final roadPaint = Paint()
-      ..color = const Color(0xFF38BDF8).withValues(alpha: 0.07)
-      ..strokeWidth = 1.6;
-    canvas.drawLine(Offset(0, h * 0.72), Offset(w * 0.68, 0), roadPaint);
-    canvas.drawLine(Offset(w * 0.22, h), Offset(w, h * 0.28), roadPaint);
-
-    // 2. Pickup & Destination coordinates
-    final p0 = Offset(w * 0.16, h * 0.68);
-    final p1 = Offset(w * 0.42, h * 0.34);
-    final p2 = Offset(w * 0.64, h * 0.56);
-    final p3 = Offset(w * 0.84, h * 0.28);
-
-    final routePath = Path()
-      ..moveTo(p0.dx, p0.dy)
-      ..cubicTo(p1.dx, p1.dy, p2.dx, p2.dy, p3.dx, p3.dy);
-
-    // Route outer glow
-    final glowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF22D3EE), Color(0xFF10B981)],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(routePath, glowPaint);
-
-    // Crisp route line
-    final linePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF22D3EE), Color(0xFF10B981)],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(routePath, linePaint);
-
-    // 3. Subtle nearby commuter dots
-    final peerPaint = Paint()
-      ..color = const Color(0xFF38BDF8).withValues(alpha: 0.55);
-    canvas.drawCircle(Offset(w * 0.32, h * 0.56), 3.2, peerPaint);
-    canvas.drawCircle(Offset(w * 0.55, h * 0.36), 3.2, peerPaint);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.48), 3.0, peerPaint);
-
-    // 4. Pickup marker (Cyan) & Destination marker (Emerald)
-    _drawMarker(canvas, p0, const Color(0xFF22D3EE), progress);
-    _drawMarker(canvas, p3, const Color(0xFF10B981), (progress + 0.5) % 1.0);
-
-    // 5. Animated vehicle marker gliding along the Bezier route
-    final metric = routePath.computeMetrics().first;
-    final tangent = metric.getTangentForOffset(metric.length * progress);
-    if (tangent != null) {
-      final pos = tangent.position;
-      canvas.drawCircle(
-        pos,
-        13,
-        Paint()..color = const Color(0xFF22D3EE).withValues(alpha: 0.22),
-      );
-      canvas.drawCircle(pos, 7, Paint()..color = Colors.white);
-      canvas.drawCircle(pos, 4.2, Paint()..color = const Color(0xFF0A162E));
-    }
-  }
-
-  void _drawMarker(Canvas canvas, Offset pos, Color color, double pulse) {
-    final radius = 8 + (math.sin(pulse * math.pi * 2) + 1) * 3.5;
-    canvas.drawCircle(
-      pos,
-      radius,
-      Paint()..color = color.withValues(alpha: 0.22),
-    );
-    canvas.drawCircle(pos, 5.5, Paint()..color = color);
-    canvas.drawCircle(pos, 2.2, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _UrbanRoutePainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }

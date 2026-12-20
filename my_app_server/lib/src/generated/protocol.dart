@@ -37,6 +37,8 @@ import 'package:my_app_server/src/generated/trust/app_notification.dart'
     as _ifoicphr;
 import 'package:my_app_server/src/generated/trust/dispute_audit_event.dart'
     as _i3tz6tue;
+import 'package:my_app_server/src/generated/trust/no_show_prediction.dart'
+    as _idyf81az;
 import 'package:my_app_server/src/generated/trust/reliability_point_ledger.dart'
     as _iziq1hb9;
 import 'package:my_app_server/src/generated/trust/ride_dispute.dart'
@@ -98,11 +100,14 @@ import 'recovery/ride_event.dart' as _ih9970r9;
 import 'trust/app_notification.dart' as _i1dfulij;
 import 'trust/dispute_audit_event.dart' as _if01wpp0;
 import 'trust/impact_record.dart' as _itxm97em;
+import 'trust/no_show_model_metadata.dart' as _i5rqst7y;
+import 'trust/no_show_prediction.dart' as _idu03dh4;
 import 'trust/prediction_record.dart' as _ihh484pf;
 import 'trust/reliability_event.dart' as _igneosf7;
 import 'trust/reliability_point_ledger.dart' as _ipud9ny5;
 import 'trust/reward_achievement.dart' as _ixk2yzgv;
 import 'trust/ride_dispute.dart' as _imbyn4wd;
+import 'trust/ride_outcome.dart' as _i2a1my6j;
 import 'trust/trust_score_history.dart' as _i07r0hzh;
 import 'trust/voice_interaction.dart' as _i4z6uyih;
 export 'core/commute_route.dart';
@@ -154,11 +159,14 @@ export 'recovery/ride_event.dart';
 export 'trust/app_notification.dart';
 export 'trust/dispute_audit_event.dart';
 export 'trust/impact_record.dart';
+export 'trust/no_show_model_metadata.dart';
+export 'trust/no_show_prediction.dart';
 export 'trust/prediction_record.dart';
 export 'trust/reliability_event.dart';
 export 'trust/reliability_point_ledger.dart';
 export 'trust/reward_achievement.dart';
 export 'trust/ride_dispute.dart';
+export 'trust/ride_outcome.dart';
 export 'trust/trust_score_history.dart';
 export 'trust/voice_interaction.dart';
 
@@ -224,11 +232,14 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i1dfulij.AppNotification>,
           _is.getType<_if01wpp0.DisputeAuditEvent>,
           _is.getType<_itxm97em.ImpactRecord>,
+          _is.getType<_i5rqst7y.NoShowModelMetadata>,
+          _is.getType<_idu03dh4.NoShowPrediction>,
           _is.getType<_ihh484pf.PredictionRecord>,
           _is.getType<_igneosf7.ReliabilityEvent>,
           _is.getType<_ipud9ny5.ReliabilityPointLedger>,
           _is.getType<_ixk2yzgv.RewardAchievement>,
           _is.getType<_imbyn4wd.RideDispute>,
+          _is.getType<_i2a1my6j.RideOutcome>,
           _is.getType<_i07r0hzh.TrustScoreHistory>,
           _is.getType<_i4z6uyih.VoiceInteraction>,
           _is.getType<_ie6rm2qz.CommuteRoute?>,
@@ -280,11 +291,14 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i1dfulij.AppNotification?>,
           _is.getType<_if01wpp0.DisputeAuditEvent?>,
           _is.getType<_itxm97em.ImpactRecord?>,
+          _is.getType<_i5rqst7y.NoShowModelMetadata?>,
+          _is.getType<_idu03dh4.NoShowPrediction?>,
           _is.getType<_ihh484pf.PredictionRecord?>,
           _is.getType<_igneosf7.ReliabilityEvent?>,
           _is.getType<_ipud9ny5.ReliabilityPointLedger?>,
           _is.getType<_ixk2yzgv.RewardAchievement?>,
           _is.getType<_imbyn4wd.RideDispute?>,
+          _is.getType<_i2a1my6j.RideOutcome?>,
           _is.getType<_i07r0hzh.TrustScoreHistory?>,
           _is.getType<_i4z6uyih.VoiceInteraction?>,
           _is.getType<Map<String, int>>,
@@ -317,6 +331,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i5ck7vem.RideCheckIn>>,
           _is.getType<List<_i6pi6rvy.Vehicle>>,
           _is.getType<List<_iziq1hb9.ReliabilityPointLedger>>,
+          _is.getType<List<_idyf81az.NoShowPrediction>>,
           _is.getType<List<_iu4hm4x9.VoiceInteraction>>,
         ],
         modules: const [
@@ -374,11 +389,14 @@ class Protocol extends _is.DatabaseSerializationManager
           'AppNotification',
           'DisputeAuditEvent',
           'ImpactRecord',
+          'NoShowModelMetadata',
+          'NoShowPrediction',
           'PredictionRecord',
           'ReliabilityEvent',
           'ReliabilityPointLedger',
           'RewardAchievement',
           'RideDispute',
+          'RideOutcome',
           'TrustScoreHistory',
           'VoiceInteraction',
         ],
@@ -1232,6 +1250,196 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'rideId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'no_show_model_metadata',
+      dartName: 'NoShowModelMetadata',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'modelVersion',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'modelName',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'trainedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'evaluationMetricsJson',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'artifactReference',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'no_show_model_metadata__modelVersion__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'modelVersion',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'no_show_prediction',
+      dartName: 'NoShowPrediction',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'rideId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'driverId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'prediction',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riskProbability',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riskCategory',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'modelVersion',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'predictionSource',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'predictionTimestamp',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'featureSnapshotJson',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'explanation',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'active\'',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'no_show_pred_ride_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'rideId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'predictionTimestamp',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'no_show_pred_driver_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'driverId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'predictionTimestamp',
             ),
           ],
           type: 'btree',
@@ -2521,6 +2729,98 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'ride_outcome',
+      dartName: 'RideOutcome',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'rideId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'driverId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actualOutcome',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actualCheckIn',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actualCompletion',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cancellationStatus',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'verifiedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'ride_outcome__rideId__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'rideId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'ride_outcome_driver_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'driverId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'verifiedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'ride_participant',
       dartName: 'RideParticipant',
       schema: 'public',
@@ -2887,6 +3187,18 @@ class Protocol extends _is.DatabaseSerializationManager
           dartType: 'String',
         ),
         _isp.ColumnDefinition(
+          name: 'username',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'passwordHash',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'fullName',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -3126,6 +3438,19 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'email',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'user_profile__username__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'username',
             ),
           ],
           type: 'btree',
@@ -3542,6 +3867,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _itxm97em.ImpactRecord) {
       return _itxm97em.ImpactRecord.fromJson(data) as T;
     }
+    if (t == _i5rqst7y.NoShowModelMetadata) {
+      return _i5rqst7y.NoShowModelMetadata.fromJson(data) as T;
+    }
+    if (t == _idu03dh4.NoShowPrediction) {
+      return _idu03dh4.NoShowPrediction.fromJson(data) as T;
+    }
     if (t == _ihh484pf.PredictionRecord) {
       return _ihh484pf.PredictionRecord.fromJson(data) as T;
     }
@@ -3556,6 +3887,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _imbyn4wd.RideDispute) {
       return _imbyn4wd.RideDispute.fromJson(data) as T;
+    }
+    if (t == _i2a1my6j.RideOutcome) {
+      return _i2a1my6j.RideOutcome.fromJson(data) as T;
     }
     if (t == _i07r0hzh.TrustScoreHistory) {
       return _i07r0hzh.TrustScoreHistory.fromJson(data) as T;
@@ -3758,6 +4092,16 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_itxm97em.ImpactRecord?>()) {
       return (data != null ? _itxm97em.ImpactRecord.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i5rqst7y.NoShowModelMetadata?>()) {
+      return (data != null
+              ? _i5rqst7y.NoShowModelMetadata.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_idu03dh4.NoShowPrediction?>()) {
+      return (data != null ? _idu03dh4.NoShowPrediction.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_ihh484pf.PredictionRecord?>()) {
       return (data != null ? _ihh484pf.PredictionRecord.fromJson(data) : null)
           as T;
@@ -3778,6 +4122,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_imbyn4wd.RideDispute?>()) {
       return (data != null ? _imbyn4wd.RideDispute.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i2a1my6j.RideOutcome?>()) {
+      return (data != null ? _i2a1my6j.RideOutcome.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i07r0hzh.TrustScoreHistory?>()) {
       return (data != null ? _i07r0hzh.TrustScoreHistory.fromJson(data) : null)
@@ -3962,6 +4309,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_idyf81az.NoShowPrediction>) {
+      return (data as List)
+              .map((e) => deserialize<_idyf81az.NoShowPrediction>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iu4hm4x9.VoiceInteraction>) {
       return (data as List)
               .map((e) => deserialize<_iu4hm4x9.VoiceInteraction>(e))
@@ -4032,11 +4385,14 @@ class Protocol extends _is.DatabaseSerializationManager
       _i1dfulij.AppNotification => 'AppNotification',
       _if01wpp0.DisputeAuditEvent => 'DisputeAuditEvent',
       _itxm97em.ImpactRecord => 'ImpactRecord',
+      _i5rqst7y.NoShowModelMetadata => 'NoShowModelMetadata',
+      _idu03dh4.NoShowPrediction => 'NoShowPrediction',
       _ihh484pf.PredictionRecord => 'PredictionRecord',
       _igneosf7.ReliabilityEvent => 'ReliabilityEvent',
       _ipud9ny5.ReliabilityPointLedger => 'ReliabilityPointLedger',
       _ixk2yzgv.RewardAchievement => 'RewardAchievement',
       _imbyn4wd.RideDispute => 'RideDispute',
+      _i2a1my6j.RideOutcome => 'RideOutcome',
       _i07r0hzh.TrustScoreHistory => 'TrustScoreHistory',
       _i4z6uyih.VoiceInteraction => 'VoiceInteraction',
       _ => null,
@@ -4151,6 +4507,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'DisputeAuditEvent';
       case _itxm97em.ImpactRecord():
         return 'ImpactRecord';
+      case _i5rqst7y.NoShowModelMetadata():
+        return 'NoShowModelMetadata';
+      case _idu03dh4.NoShowPrediction():
+        return 'NoShowPrediction';
       case _ihh484pf.PredictionRecord():
         return 'PredictionRecord';
       case _igneosf7.ReliabilityEvent():
@@ -4161,6 +4521,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'RewardAchievement';
       case _imbyn4wd.RideDispute():
         return 'RideDispute';
+      case _i2a1my6j.RideOutcome():
+        return 'RideOutcome';
       case _i07r0hzh.TrustScoreHistory():
         return 'TrustScoreHistory';
       case _i4z6uyih.VoiceInteraction():
@@ -4338,6 +4700,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'ImpactRecord') {
       return deserialize<_itxm97em.ImpactRecord>(data['data']);
     }
+    if (dataClassName == 'NoShowModelMetadata') {
+      return deserialize<_i5rqst7y.NoShowModelMetadata>(data['data']);
+    }
+    if (dataClassName == 'NoShowPrediction') {
+      return deserialize<_idu03dh4.NoShowPrediction>(data['data']);
+    }
     if (dataClassName == 'PredictionRecord') {
       return deserialize<_ihh484pf.PredictionRecord>(data['data']);
     }
@@ -4352,6 +4720,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'RideDispute') {
       return deserialize<_imbyn4wd.RideDispute>(data['data']);
+    }
+    if (dataClassName == 'RideOutcome') {
+      return deserialize<_i2a1my6j.RideOutcome>(data['data']);
     }
     if (dataClassName == 'TrustScoreHistory') {
       return deserialize<_i07r0hzh.TrustScoreHistory>(data['data']);
@@ -4438,6 +4809,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return _if01wpp0.DisputeAuditEvent.t;
       case _itxm97em.ImpactRecord:
         return _itxm97em.ImpactRecord.t;
+      case _i5rqst7y.NoShowModelMetadata:
+        return _i5rqst7y.NoShowModelMetadata.t;
+      case _idu03dh4.NoShowPrediction:
+        return _idu03dh4.NoShowPrediction.t;
       case _ihh484pf.PredictionRecord:
         return _ihh484pf.PredictionRecord.t;
       case _igneosf7.ReliabilityEvent:
@@ -4448,6 +4823,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ixk2yzgv.RewardAchievement.t;
       case _imbyn4wd.RideDispute:
         return _imbyn4wd.RideDispute.t;
+      case _i2a1my6j.RideOutcome:
+        return _i2a1my6j.RideOutcome.t;
       case _i07r0hzh.TrustScoreHistory:
         return _i07r0hzh.TrustScoreHistory.t;
       case _i4z6uyih.VoiceInteraction:

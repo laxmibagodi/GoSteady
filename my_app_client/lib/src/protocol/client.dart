@@ -76,6 +76,8 @@ import 'package:my_app_client/src/protocol/trust/app_notification.dart'
     as _id5x0ms6;
 import 'package:my_app_client/src/protocol/trust/dispute_audit_event.dart'
     as _idub65m3;
+import 'package:my_app_client/src/protocol/trust/no_show_prediction.dart'
+    as _i2ibgn7n;
 import 'package:my_app_client/src/protocol/trust/prediction_record.dart'
     as _iezvbrzc;
 import 'package:my_app_client/src/protocol/trust/reliability_point_ledger.dart'
@@ -523,6 +525,14 @@ class EndpointAdmin extends _isc.EndpointRef {
       caller.callServerEndpoint<List<_ioqmkobz.RideEvent>>(
         'admin',
         'listRecentAuditEvents',
+        {},
+      );
+
+  /// Real ML model monitoring & prediction vs outcome analytics for Admin.
+  _ida.Future<Map<String, String>> getMlOverview() =>
+      caller.callServerEndpoint<Map<String, String>>(
+        'admin',
+        'getMlOverview',
         {},
       );
 }
@@ -1345,6 +1355,42 @@ class EndpointRidesureAuth extends _isc.EndpointRef {
         {'roleKey': roleKey},
       );
 
+  /// Public Email + Username + Password registration (no OTP code).
+  /// Never allows self-assigning `admin` role.
+  _ida.Future<_iacc.AuthSuccess> registerWithEmailPassword({
+    required String email,
+    required String username,
+    required String password,
+    required String roleKey,
+    String? fullName,
+    String? phone,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'ridesureAuth',
+    'registerWithEmailPassword',
+    {
+      'email': email,
+      'username': username,
+      'password': password,
+      'roleKey': roleKey,
+      'fullName': fullName,
+      'phone': phone,
+    },
+  );
+
+  /// Authenticates a registered user by email OR username and password.
+  /// Role is always read from PostgreSQL, never trusted from client.
+  _ida.Future<_iacc.AuthSuccess> loginWithEmailPassword({
+    required String identifier,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'ridesureAuth',
+    'loginWithEmailPassword',
+    {
+      'identifier': identifier,
+      'password': password,
+    },
+  );
+
   /// Updates the authenticated driver's online/offline availability in PostgreSQL.
   _ida.Future<_iv4zf48g.UserProfile> setDriverAvailability(bool isOnline) =>
       caller.callServerEndpoint<_iv4zf48g.UserProfile>(
@@ -1407,6 +1453,27 @@ class EndpointTrust extends _isc.EndpointRef {
       caller.callServerEndpoint<List<_il00ybk4.ReliabilityPointLedger>>(
         'trust',
         'getMyReliabilityLedger',
+        {},
+      );
+
+  /// Generates or retrieves a cached ML no-show prediction for a driver's ride.
+  _ida.Future<_i2ibgn7n.NoShowPrediction> predictRideNoShow(
+    int rideId, {
+    required bool forceRefresh,
+  }) => caller.callServerEndpoint<_i2ibgn7n.NoShowPrediction>(
+    'trust',
+    'predictRideNoShow',
+    {
+      'rideId': rideId,
+      'forceRefresh': forceRefresh,
+    },
+  );
+
+  /// Lists persisted ML no-show predictions for the signed-in driver's rides.
+  _ida.Future<List<_i2ibgn7n.NoShowPrediction>> listDriverNoShowPredictions() =>
+      caller.callServerEndpoint<List<_i2ibgn7n.NoShowPrediction>>(
+        'trust',
+        'listDriverNoShowPredictions',
         {},
       );
 }

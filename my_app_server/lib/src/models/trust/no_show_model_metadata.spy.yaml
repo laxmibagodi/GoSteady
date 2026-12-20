@@ -1,0 +1,9 @@
+class: NoShowModelMetadata
+table: no_show_model_metadata
+fields:
+  modelVersion: String, unique
+  modelName: String
+  trainedAt: DateTime
+  evaluationMetricsJson: String
+  active: bool, default=true
+  artifactReference: String

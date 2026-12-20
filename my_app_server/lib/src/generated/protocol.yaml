@@ -24,6 +24,7 @@ admin:
   - updateSystemConfig:
   - getIntegrationStatuses:
   - listRecentAuditEvents:
+  - getMlOverview:
 analytics:
   - getSdgSummary:
   - getMyCarbonAvoidedKg:
@@ -89,6 +90,8 @@ ridesureAuth:
   - listMyVehicles:
   - getDashboard:
   - demoSignIn:
+  - registerWithEmailPassword:
+  - loginWithEmailPassword:
   - setDriverAvailability:
 trust:
   - getMyTrustSummary:
@@ -97,6 +100,8 @@ trust:
   - getRewardsSummary:
   - getDriverDashboardSummary:
   - getMyReliabilityLedger:
+  - predictRideNoShow:
+  - listDriverNoShowPredictions:
 voice:
   - sendCommand:
   - transcribeAudio:

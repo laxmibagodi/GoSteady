@@ -10,20 +10,20 @@ import 'package:google_fonts/google_fonts.dart';
 class RideSureColors {
   const RideSureColors._();
 
-  // Core GoSteady brand tones
-  static const Color navy = Color(0xFF082447);
-  static const Color navySoft = Color(0xFF1A3B66);
-  static const Color background = Color(0xFFF4F8FB);
+  // Core GoSteady brand tones (harmonized with reference petrol-navy + crisp light slate)
+  static const Color navy = Color(0xFF0B3B59);
+  static const Color navySoft = Color(0xFF164E6E);
+  static const Color background = Color(0xFFF8FAFC);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFE7EFF7);
-  static const Color border = Color(0xFFD5E1EE);
-  static const Color textPrimary = Color(0xFF082447);
-  static const Color textSecondary = Color(0xFF51657E);
+  static const Color surfaceMuted = Color(0xFFF1F5F9);
+  static const Color border = Color(0xFFE2E8F0);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
 
   // Mobility blue & cyan accents from logo pin
-  static const Color mobility = Color(0xFF1266E3);
-  static const Color mobilitySoft = Color(0xFFE6F0FF);
-  static const Color cyan = Color(0xFF0694A2);
+  static const Color mobility = Color(0xFF0B3B59);
+  static const Color mobilitySoft = Color(0xFFE0F2FE);
+  static const Color cyan = Color(0xFF0891B2);
 
   // Emerald/teal green from GoSteady wordmark & pin
   static const Color emerald = Color(0xFF00997A);

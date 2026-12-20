@@ -1,0 +1,72 @@
+{
+  "model_name": "no_show_model",
+  "target": "no_show_label",
+  "feature_columns": [
+    "booking_lead_time_hours",
+    "departure_hour",
+    "day_of_week",
+    "historical_driver_no_show_rate",
+    "historical_commuter_no_show_rate",
+    "driver_completed_rides",
+    "commuter_completed_rides",
+    "confirmation_status",
+    "check_in_status",
+    "previous_cancellation_count",
+    "weather_condition",
+    "traffic_level",
+    "reminder_sent"
+  ],
+  "metrics": {
+    "task": "classification",
+    "target": "no_show_label",
+    "rows": 2000,
+    "train_rows": 1600,
+    "test_rows": 400,
+    "accuracy": 0.8725,
+    "balanced_accuracy": 0.49583333333333335,
+    "macro_f1": 0.48473137834356295,
+    "classification_report": {
+      "0": {
+        "precision": 0.8992248062015504,
+        "recall": 0.9666666666666667,
+        "f1-score": 0.9317269076305221,
+        "support": 360.0
+      },
+      "1": {
+        "precision": 0.07692307692307693,
+        "recall": 0.025,
+        "f1-score": 0.03773584905660377,
+        "support": 40.0
+      },
+      "accuracy": 0.8725,
+      "macro avg": {
+        "precision": 0.48807394156231365,
+        "recall": 0.49583333333333335,
+        "f1-score": 0.48473137834356295,
+        "support": 400.0
+      },
+      "weighted avg": {
+        "precision": 0.8169946332737031,
+        "recall": 0.8725,
+        "f1-score": 0.8423278017731303,
+        "support": 400.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        348,
+        12
+      ],
+      [
+        39,
+        1
+      ]
+    ],
+    "classes": [
+      "0",
+      "1"
+    ],
+    "roc_auc": 0.5179166666666667
+  },
+  "random_state": 42
+}

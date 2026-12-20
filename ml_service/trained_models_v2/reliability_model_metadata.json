@@ -1,0 +1,30 @@
+{
+  "model_name": "reliability_model",
+  "target": "future_reliability_score",
+  "feature_columns": [
+    "account_age_days",
+    "completed_rides",
+    "cancelled_rides",
+    "late_cancellations",
+    "early_cancellations",
+    "verified_emergency_cancellations",
+    "no_show_count",
+    "on_time_percentage",
+    "average_delay_minutes",
+    "average_rating",
+    "dispute_count",
+    "resolved_dispute_count",
+    "historical_reliability_score"
+  ],
+  "metrics": {
+    "task": "regression",
+    "target": "future_reliability_score",
+    "rows": 1000,
+    "train_rows": 800,
+    "test_rows": 200,
+    "mae": 4.189809190476196,
+    "rmse": 5.29468431125903,
+    "r2": 0.7170050981244834
+  },
+  "random_state": 42
+}

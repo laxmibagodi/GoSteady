@@ -611,6 +611,16 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
                   .listRecentAuditEvents(session),
         ),
+        'getMlOverview': _is.MethodConnector(
+          name: 'getMlOverview',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .getMlOverview(session),
+        ),
       },
     );
     connectors['analytics'] = _is.EndpointConnector(
@@ -2334,6 +2344,82 @@ class Endpoints extends _is.EndpointDispatch {
                         roleKey: params['roleKey'],
                       ),
         ),
+        'registerWithEmailPassword': _is.MethodConnector(
+          name: 'registerWithEmailPassword',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'username': _is.ParameterDescription(
+              name: 'username',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'roleKey': _is.ParameterDescription(
+              name: 'roleKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .registerWithEmailPassword(
+                        session,
+                        email: params['email'],
+                        username: params['username'],
+                        password: params['password'],
+                        roleKey: params['roleKey'],
+                        fullName: params['fullName'],
+                        phone: params['phone'],
+                      ),
+        ),
+        'loginWithEmailPassword': _is.MethodConnector(
+          name: 'loginWithEmailPassword',
+          params: {
+            'identifier': _is.ParameterDescription(
+              name: 'identifier',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ridesureAuth'] as _i5cdfon9.RidesureAuthEndpoint)
+                      .loginWithEmailPassword(
+                        session,
+                        identifier: params['identifier'],
+                        password: params['password'],
+                      ),
+        ),
         'setDriverAvailability': _is.MethodConnector(
           name: 'setDriverAvailability',
           params: {
@@ -2419,6 +2505,41 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
                   .getMyReliabilityLedger(session),
+        ),
+        'predictRideNoShow': _is.MethodConnector(
+          name: 'predictRideNoShow',
+          params: {
+            'rideId': _is.ParameterDescription(
+              name: 'rideId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'forceRefresh': _is.ParameterDescription(
+              name: 'forceRefresh',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .predictRideNoShow(
+                    session,
+                    params['rideId'],
+                    forceRefresh: params['forceRefresh'],
+                  ),
+        ),
+        'listDriverNoShowPredictions': _is.MethodConnector(
+          name: 'listDriverNoShowPredictions',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['trust'] as _iz12wmdk.TrustEndpoint)
+                  .listDriverNoShowPredictions(session),
         ),
       },
     );

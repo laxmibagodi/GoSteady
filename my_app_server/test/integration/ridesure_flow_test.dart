@@ -363,5 +363,75 @@ void main() {
         throwsA(anything),
       );
     });
+
+    test('when user registers with email, username & password then persists in DB and logs in with either username or email', () async {
+      final authReg = await endpoints.ridesureAuth.registerWithEmailPassword(
+        sessionBuilder,
+        email: 'kiran.hyd@gosteady.test',
+        username: 'kiranhyd',
+        password: 'Password123!',
+        roleKey: 'driver',
+        fullName: 'Kiran Reddy',
+      );
+      expect(authReg.token, isNotEmpty);
+
+      final loginByUsername = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: 'kiranhyd',
+        password: 'Password123!',
+      );
+      expect(loginByUsername.authUserId, authReg.authUserId);
+
+      final loginByEmail = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: 'kiran.hyd@gosteady.test',
+        password: 'Password123!',
+      );
+      expect(loginByEmail.authUserId, authReg.authUserId);
+
+      await expectLater(
+        () => endpoints.ridesureAuth.loginWithEmailPassword(
+          sessionBuilder,
+          identifier: 'kiranhyd',
+          password: 'WrongPassword',
+        ),
+        throwsA(anything),
+      );
+    });
+
+    test('when local dev admin logs in and ML prediction runs then persists NoShowPrediction and enforces admin access', () async {
+      final adminAuth = await endpoints.ridesureAuth.loginWithEmailPassword(
+        sessionBuilder,
+        identifier: SeedService.localAdminEmail,
+        password: 'GoSteady@Admin2026!',
+      );
+      expect(adminAuth.token, isNotEmpty);
+
+      final mlOverview = await endpoints.admin.getMlOverview(adminSession);
+      expect(mlOverview['modelName'], isNotEmpty);
+
+      await expectLater(
+        () => endpoints.admin.getMlOverview(passengerSession),
+        throwsA(anything),
+      );
+
+      final rides = await endpoints.ride.listActiveRides(driverSession);
+      final pred = await endpoints.trust.predictRideNoShow(
+        driverSession,
+        rides.first.id!,
+        forceRefresh: false,
+      );
+      expect(pred.riskCategory, anyOf('LOW', 'MODERATE', 'HIGH'));
+      expect(pred.riskProbability, inInclusiveRange(0.0, 1.0));
+      expect(pred.explanation, isNotEmpty);
+
+      // Cached prediction returned within 15-minute window
+      final cached = await endpoints.trust.predictRideNoShow(
+        driverSession,
+        rides.first.id!,
+        forceRefresh: false,
+      );
+      expect(cached.id, pred.id);
+    });
   });
 }

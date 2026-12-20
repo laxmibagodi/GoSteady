@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart' hide UserProfile;
 
@@ -17,10 +21,14 @@ class SeedService {
   static const String demoPassengerEmail = 'aarav.passenger@ridesure.demo';
   static const String demoDriverEmail = 'priya.driver@ridesure.demo';
   static const String demoAdminEmail = 'rohan.admin@ridesure.demo';
+  static const String localAdminEmail = 'admin@gosteady.local';
 
   /// Idempotently seeds realistic Hyderabad college/office commuters, vehicles,
   /// routes, backup groups, confirmed rides, SDG impact, and reliability history.
   Future<Map<String, String>> ensureSeeded(Session session) async {
+    // Always ensure local development admin (`admin@gosteady.local`) exists idempotently.
+    await ensureLocalDevAdmin(session);
+
     final existingCount = await UserProfile.db.count(session);
     if (existingCount >= 6) {
       final aaravExisting = await UserProfile.db.findFirstRow(
@@ -889,6 +897,64 @@ class SeedService {
         fuelType: fuelType,
         co2GramsPerKm: co2,
         isActive: true,
+      ),
+    );
+  }
+
+  /// Idempotently provisions the local development administrator account:
+  /// `admin@gosteady.local` / `GoSteady@Admin2026!` (development/test only).
+  Future<UserProfile?> ensureLocalDevAdmin(Session session) async {
+    if (session.serverpod.runMode == 'production') return null;
+
+    final existing = await UserProfile.db.findFirstRow(
+      session,
+      where: (t) => t.email.equals(localAdminEmail),
+    );
+    if (existing != null) return existing;
+
+    UuidValue authUserId;
+    try {
+      final authUser = await AuthServices.instance.authUsers.create(
+        session,
+        scopes: {Scope.admin},
+      );
+      authUserId = authUser.id;
+    } on StateError {
+      authUserId = const Uuid().v4obj();
+    }
+
+    final rng = Random.secure();
+    final salt = base64UrlEncode(List<int>.generate(16, (_) => rng.nextInt(256)));
+    final digest = sha256
+        .convert(utf8.encode('$salt:GoSteady@Admin2026!'))
+        .toString();
+
+    return UserProfile.db.insertRow(
+      session,
+      UserProfile(
+        authUserId: authUserId,
+        email: localAdminEmail,
+        username: 'gosteady_admin',
+        passwordHash: '$salt:$digest',
+        fullName: 'GoSteady Local Admin',
+        phone: '+91-90000-00001',
+        role: UserRole.admin,
+        commuterType: CommuterType.office,
+        organization: 'GoSteady Operations',
+        homeLabel: 'HITEC City Command Hub',
+        homeLat: 17.4435,
+        homeLng: 78.3772,
+        destinationLabel: 'HITEC City Command Hub',
+        destinationLat: 17.4435,
+        destinationLng: 78.3772,
+        preferredDepartureTime: '08:00',
+        trustScore: 99.0,
+        completedRidesCount: 0,
+        isVerified: true,
+        reliabilityPoints: 500,
+        rewardPoints: 500,
+        tierBadge: 'Operations Admin',
+        isDemoAccount: true,
       ),
     );
   }

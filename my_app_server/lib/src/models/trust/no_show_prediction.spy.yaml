@@ -1,0 +1,20 @@
+class: NoShowPrediction
+table: no_show_prediction
+fields:
+  rideId: int
+  driverId: int
+  prediction: int
+  riskProbability: double
+  riskCategory: String
+  modelVersion: String
+  predictionSource: String
+  predictionTimestamp: DateTime, default=now
+  featureSnapshotJson: String
+  explanation: String
+  status: String, default='active'
+
+indexes:
+  no_show_pred_ride_idx:
+    fields: rideId, predictionTimestamp
+  no_show_pred_driver_idx:
+    fields: driverId, predictionTimestamp

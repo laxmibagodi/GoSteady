@@ -57,3 +57,24 @@ Sign in via **Quick Demo Sign-In** (blocked automatically in `production` run mo
 7. Open **Ride History** or **Rescue Network** (including **New Group**) from the top bar.
 8. Switch to **Admin (Rohan)** → **Admin & SDG 11** to view live recovery metrics, disputes, and estimated CO₂ avoided.
 9. Open **Voice AI** to test commands (`gnani-dev-fallback` mode).
+
+## ML No-Show Inference Service (`ml_service/`)
+
+A standalone FastAPI service serves the trained `ExtraTrees` no-show prediction pipeline (`ml_service/trained_models_v2/`) behind Serverpod's `INoShowPredictionProvider` (`FastApiNoShowPredictionProvider`). Serverpod falls back to an explainable rule-based predictor if the ML service is offline.
+
+```powershell
+cd ml_service
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+- **Backend configuration**: Serverpod reads `ML_SERVICE_URL` from the environment (defaults to `http://127.0.0.1:8000`).
+- **Endpoints**: `GET /health`, `GET /model/info`, `POST /predict/no-show`.
+- **Measured holdout metrics** (`400` test rows, `scikit-learn 1.5.2`): accuracy `0.8725`, balanced accuracy `0.4958`, macro F1 `0.4847`, ROC-AUC `0.5179`.
+
+## Local Development Admin Account
+
+In non-production run modes (`development`, `staging`, `test`), `SeedService.ensureLocalDevAdmin` provisions an idempotent admin account:
+
+- **Email**: `admin@gosteady.local`
+- **Password**: `GoSteady@Admin2026!`
