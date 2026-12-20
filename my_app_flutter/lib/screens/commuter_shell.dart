@@ -232,6 +232,32 @@ class _CommuterDashboardPage extends StatelessWidget {
             const SizedBox(height: 14),
           ],
 
+          if (c.pendingRecommendations.isNotEmpty) ...[
+            _ImmediateTop3RecoveryCard(
+              recommendations: c.pendingRecommendations.take(3).toList(),
+              isBusy: c.isBusy,
+              onRespond: (recId, accept) async {
+                final ok = await c.respondToRecommendation(
+                  recommendationId: recId,
+                  accept: accept,
+                );
+                if (!context.mounted) return;
+                showRideSureToast(
+                  context,
+                  ok
+                      ? (accept
+                            ? 'Backup ride confirmed atomically!'
+                            : 'Recommendation declined.')
+                      : (c.errorMessage ?? 'Action failed.'),
+                  isSuccess: ok,
+                  isError: !ok,
+                );
+              },
+              onViewAll: () => onNavigate(CommuterNavItem.zeroStranding),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // Summary KPI Grid
           LayoutBuilder(
             builder: (context, constraints) {
@@ -1730,4 +1756,182 @@ void _showSosDialog(
       ],
     ),
   );
+}
+
+class _ImmediateTop3RecoveryCard extends StatelessWidget {
+  final List<BackupRideRecommendation> recommendations;
+  final bool isBusy;
+  final Future<void> Function(int recId, bool accept) onRespond;
+  final VoidCallback onViewAll;
+
+  const _ImmediateTop3RecoveryCard({
+    required this.recommendations,
+    required this.isBusy,
+    required this.onRespond,
+    required this.onViewAll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: RideSureColors.emerald.withValues(alpha: 0.45),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: RideSureColors.navy.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.bolt_rounded,
+                color: RideSureColors.emerald,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Top ${recommendations.length} Backup Drivers Ready',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    color: RideSureColors.navy,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onViewAll,
+                child: const Text('Recovery Center'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Your driver cancelled. Choose one of the top-ranked replacement riders below:',
+            style: TextStyle(
+              fontSize: 12,
+              color: RideSureColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...recommendations.map(
+            (rec) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: RideSureColors.background,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: RideSureColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 15,
+                        backgroundColor: RideSureColors.navy,
+                        child: Text(
+                          '#${rec.rank}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              rec.driverName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                                color: RideSureColors.navy,
+                              ),
+                            ),
+                            Text(
+                              '${rec.pickupPoint} • ${formatRideTime(rec.departureTime)}',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: RideSureColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      StatusPill(
+                        label: 'Trust ${rec.driverTrustScore.toStringAsFixed(0)}/100',
+                        color: RideSureColors.emerald,
+                        backgroundColor: RideSureColors.emeraldSoft,
+                      ),
+                      const SizedBox(width: 6),
+                      StatusPill(
+                        label: '${rec.compatibilityScore.toStringAsFixed(0)}%',
+                        color: RideSureColors.mobility,
+                        backgroundColor: Colors.white,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    rec.explanation,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: RideSureColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        '${rec.availableSeatsSnapshot} seat(s) • +${rec.additionalDetourKm.toStringAsFixed(1)} km detour',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: RideSureColors.textSecondary,
+                        ),
+                      ),
+                      const Spacer(),
+                      OutlinedButton(
+                        onPressed: isBusy ? null : () => onRespond(rec.id!, false),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: RideSureColors.emergency,
+                          side: const BorderSide(color: RideSureColors.emergency),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        child: const Text('Reject'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: isBusy ? null : () => onRespond(rec.id!, true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: RideSureColors.emerald,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                        ),
+                        child: const Text('Accept'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -575,6 +575,13 @@ class Protocol extends _is.DatabaseSerializationManager
           dartType: 'String',
         ),
         _isp.ColumnDefinition(
+          name: 'driverTrustScore',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '85.0',
+        ),
+        _isp.ColumnDefinition(
           name: 'pickupPoint',
           columnType: _isp.ColumnType.text,
           isNullable: false,

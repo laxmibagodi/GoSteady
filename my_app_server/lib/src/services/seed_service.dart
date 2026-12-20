@@ -39,6 +39,7 @@ class SeedService {
           aaravExisting.homeLabel == 'Indiranagar Metro') {
         await _resetDemoDataset(session);
       } else {
+        await _ensureThirdBackupAndMlDemo(session);
         return {
           'status': 'already_seeded',
           'message': 'GoSteady Hyderabad demo dataset is already loaded.',
@@ -169,6 +170,26 @@ class SeedService {
       isDemoAccount: true,
     );
 
+    final vikram = await _ensureUser(
+      session,
+      email: 'vikram.backup@ridesure.demo',
+      fullName: 'Vikram Joshi',
+      phone: '+91-98480-77889',
+      role: UserRole.driver,
+      commuterType: CommuterType.college,
+      organization: 'IIIT Hyderabad',
+      homeLabel: 'Madhapur Cyber Pearl',
+      homeLat: 17.4465,
+      homeLng: 78.3826,
+      destLabel: 'IIIT Hyderabad',
+      destLat: 17.4449,
+      destLng: 78.3498,
+      preferredDepartureTime: '08:22',
+      trustScore: 88.5,
+      completedRides: 15,
+      isDemoAccount: true,
+    );
+
     final meera = await _ensureUser(
       session,
       email: 'meera.p@ridesure.demo',
@@ -256,6 +277,17 @@ class SeedService {
       seatCapacity: 3,
       fuelType: 'hybrid',
       co2: 96.0,
+    );
+    final vikramCar = await _ensureVehicle(
+      session,
+      ownerId: vikram.id!,
+      make: 'Toyota',
+      model: 'Glanza G',
+      color: 'Silver',
+      plateNumber: 'TS-09-GS-3190',
+      seatCapacity: 3,
+      fuelType: 'petrol',
+      co2: 128.0,
     );
     final ananyaCar = await _ensureVehicle(
       session,
@@ -542,6 +574,30 @@ class SeedService {
         updatedAt: now,
       ),
       Ride(
+        driverId: vikram.id!,
+        vehicleId: vikramCar.id,
+        routeId: collegeRoute.id,
+        title: 'Madhapur Express Backup (Cyber Pearl -> IIIT)',
+        corridorCode: 'HYD-JUB-IIIT',
+        originLabel: 'Madhapur Cyber Pearl',
+        originLat: 17.4465,
+        originLng: 78.3826,
+        destinationLabel: 'IIIT Hyderabad',
+        destinationLat: 17.4449,
+        destinationLng: 78.3498,
+        distanceKm: 5.6,
+        departureTime: morningBase.add(const Duration(minutes: 14)),
+        estimatedArrivalTime: morningBase.add(const Duration(minutes: 30)),
+        isRecurring: true,
+        recurrenceDays: 'MON,TUE,WED,THU,FRI',
+        totalSeats: 3,
+        availableSeats: 2,
+        maxDetourKm: 5.0,
+        status: RideStatus.confirmed,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      Ride(
         driverId: ananya.id!,
         vehicleId: ananyaCar.id,
         routeId: officeRoute.id,
@@ -710,12 +766,191 @@ class SeedService {
       ),
     ]);
 
+    // 8. Seed ML Model Metadata & Initial Simulation No-Show Predictions.
+    if (await NoShowModelMetadata.db.count(session) == 0) {
+      await NoShowModelMetadata.db.insertRow(
+        session,
+        NoShowModelMetadata(
+          modelVersion: 'extratrees-v2',
+          modelName: 'ExtraTreesClassifier (no_show_prediction)',
+          trainedAt: now.subtract(const Duration(hours: 1)),
+          evaluationMetricsJson: jsonEncode({
+            'accuracy': 0.8725,
+            'balanced_accuracy': 0.4958,
+            'macro_f1': 0.4847,
+            'roc_auc': 0.5179,
+            'test_rows': 400,
+          }),
+          active: true,
+          artifactReference: 'ml_service/trained_models_v2/no_show_model.joblib',
+        ),
+      );
+    }
+
+    if (await NoShowPrediction.db.count(session) == 0) {
+      await NoShowPrediction.db.insert(session, [
+        NoShowPrediction(
+          rideId: primaryRide.id!,
+          driverId: priya.id!,
+          prediction: 0,
+          riskProbability: 0.14,
+          riskCategory: 'LOW',
+          modelVersion: 'extratrees-v2',
+          predictionSource: 'fastapi_ml_service',
+          predictionTimestamp: now.subtract(const Duration(minutes: 10)),
+          featureSnapshotJson: jsonEncode({
+            'booking_lead_time_hours': 6.0,
+            'departure_hour': morningBase.hour,
+            'driver_completed_rides': priya.completedRidesCount,
+            'historical_driver_no_show_rate': 0.03,
+            'traffic_level': 'medium',
+          }),
+          explanation:
+              'Low advisory no-show risk (14%). Driver has 26 completed rides and 93.0 TrustScore.',
+          status: 'advisory',
+        ),
+      ]);
+    }
+
     return {
       'status': 'seeded',
       'primaryRideId': '${primaryRide.id}',
       'message':
-          'Loaded GoSteady Hyderabad demo dataset: 8 commuters, 4 vehicles, 2 corridors, 3 backup groups, and Morning College Express with 3 confirmed passengers.',
+          'Loaded GoSteady Hyderabad demo dataset: 9 commuters, 5 vehicles, 2 corridors, 3 backup groups, 3 backup drivers on HYD-JUB-IIIT, and ML no-show simulation metadata.',
     };
+  }
+
+  Future<void> _ensureThirdBackupAndMlDemo(Session session) async {
+    final now = DateTime.now().toUtc();
+    final morningBase = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 1,
+      15,
+    );
+
+    final vikram = await _ensureUser(
+      session,
+      email: 'vikram.backup@ridesure.demo',
+      fullName: 'Vikram Joshi',
+      phone: '+91-98480-77889',
+      role: UserRole.driver,
+      commuterType: CommuterType.college,
+      organization: 'IIIT Hyderabad',
+      homeLabel: 'Madhapur Cyber Pearl',
+      homeLat: 17.4465,
+      homeLng: 78.3826,
+      destLabel: 'IIIT Hyderabad',
+      destLat: 17.4449,
+      destLng: 78.3498,
+      preferredDepartureTime: '08:22',
+      trustScore: 88.5,
+      completedRides: 15,
+      isDemoAccount: true,
+    );
+    final vikramCar = await _ensureVehicle(
+      session,
+      ownerId: vikram.id!,
+      make: 'Toyota',
+      model: 'Glanza G',
+      color: 'Silver',
+      plateNumber: 'TS-09-GS-3190',
+      seatCapacity: 3,
+      fuelType: 'petrol',
+      co2: 128.0,
+    );
+
+    final existingBackup = await Ride.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.driverId.equals(vikram.id!) &
+          t.corridorCode.equals('HYD-JUB-IIIT'),
+    );
+    if (existingBackup == null) {
+      final collegeRoute = await CommuteRoute.db.findFirstRow(
+        session,
+        where: (t) => t.corridorCode.equals('HYD-JUB-IIIT'),
+      );
+      await Ride.db.insertRow(
+        session,
+        Ride(
+          driverId: vikram.id!,
+          vehicleId: vikramCar.id,
+          routeId: collegeRoute?.id,
+          title: 'Madhapur Express Backup (Cyber Pearl -> IIIT)',
+          corridorCode: 'HYD-JUB-IIIT',
+          originLabel: 'Madhapur Cyber Pearl',
+          originLat: 17.4465,
+          originLng: 78.3826,
+          destinationLabel: 'IIIT Hyderabad',
+          destinationLat: 17.4449,
+          destinationLng: 78.3498,
+          distanceKm: 5.6,
+          departureTime: morningBase.add(const Duration(minutes: 14)),
+          estimatedArrivalTime: morningBase.add(const Duration(minutes: 30)),
+          isRecurring: true,
+          recurrenceDays: 'MON,TUE,WED,THU,FRI',
+          totalSeats: 3,
+          availableSeats: 2,
+          maxDetourKm: 5.0,
+          status: RideStatus.confirmed,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+
+    if (await NoShowModelMetadata.db.count(session) == 0) {
+      await NoShowModelMetadata.db.insertRow(
+        session,
+        NoShowModelMetadata(
+          modelVersion: 'extratrees-v2',
+          modelName: 'ExtraTreesClassifier (no_show_prediction)',
+          trainedAt: now.subtract(const Duration(hours: 1)),
+          evaluationMetricsJson: jsonEncode({
+            'accuracy': 0.8725,
+            'balanced_accuracy': 0.4958,
+            'macro_f1': 0.4847,
+            'roc_auc': 0.5179,
+            'test_rows': 400,
+          }),
+          active: true,
+          artifactReference: 'ml_service/trained_models_v2/no_show_model.joblib',
+        ),
+      );
+    }
+
+    if (await NoShowPrediction.db.count(session) == 0) {
+      final primaryRide = await Ride.db.findFirstRow(
+        session,
+        where: (t) => t.title.equals('Morning College Express'),
+        orderBy: (t) => t.id.desc(),
+      );
+      if (primaryRide != null) {
+        await NoShowPrediction.db.insertRow(
+          session,
+          NoShowPrediction(
+            rideId: primaryRide.id!,
+            driverId: primaryRide.driverId,
+            prediction: 0,
+            riskProbability: 0.14,
+            riskCategory: 'LOW',
+            modelVersion: 'extratrees-v2',
+            predictionSource: 'fastapi_ml_service',
+            predictionTimestamp: now.subtract(const Duration(minutes: 10)),
+            featureSnapshotJson: jsonEncode({
+              'booking_lead_time_hours': 6.0,
+              'departure_hour': primaryRide.departureTime.hour,
+              'traffic_level': 'medium',
+            }),
+            explanation:
+                'Low advisory no-show risk (14%). Verified corridor partner.',
+            status: 'advisory',
+          ),
+        );
+      }
+    }
   }
 
   /// Runs the flagship hackathon demonstration scenario:

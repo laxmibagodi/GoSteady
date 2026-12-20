@@ -72,12 +72,21 @@ void main() {
       );
       expect(snap2.request.id, snap1.request.id);
 
-      // Passenger accepts top recommendation explicitly.
+      // Passenger receives top 3 ranked backup drivers with TrustScores.
       final myRecs = await endpoints.recovery.myPendingRecommendations(
         passengerSession,
       );
-      expect(myRecs, isNotEmpty);
+      expect(myRecs.length, 3);
+      for (final rec in myRecs) {
+        expect(rec.driverTrustScore, greaterThanOrEqualTo(85.0));
+      }
 
+      // Passenger rejects rank #3, then accepts rank #1 atomically.
+      await endpoints.recovery.respondToRecommendation(
+        passengerSession,
+        recommendationId: myRecs.last.id!,
+        accept: false,
+      );
       final afterAccept = await endpoints.recovery.respondToRecommendation(
         passengerSession,
         recommendationId: myRecs.first.id!,

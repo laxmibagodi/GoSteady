@@ -671,7 +671,13 @@ class _RecommendationCard extends StatelessWidget {
                 ),
               ),
               StatusPill(
-                label: '${rec.compatibilityScore.toStringAsFixed(0)}%',
+                label: 'Trust ${rec.driverTrustScore.toStringAsFixed(0)}/100',
+                color: RideSureColors.emerald,
+                backgroundColor: RideSureColors.emeraldSoft,
+              ),
+              const SizedBox(width: 6),
+              StatusPill(
+                label: '${rec.compatibilityScore.toStringAsFixed(0)}% match',
                 color: accepted
                     ? RideSureColors.emerald
                     : RideSureColors.mobility,
