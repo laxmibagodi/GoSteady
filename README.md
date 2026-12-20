@@ -1,80 +1,362 @@
-# GoSteady — *No more last-minute breakups with your commute.*
+<div align="center">
 
-An AI-powered daily commuting reliability, **Zero-Stranding recovery**, and sustainable shared mobility platform built with **Flutter**, **Serverpod 4.2.0**, and **PostgreSQL**, aligned with **UN SDG 11** (Targets 11.2 & 11.6).
+# GoSteady
 
-## Branding & Launch Experience
+### Same route. Same time. Reliable squad.
 
-- **Official Logo**: `my_app_flutter/assets/images/gosteady_logo.jpg` (preserved verbatim with original colors, wordmark, and tagline).
-- **Intro Video**: `my_app_flutter/assets/videos/gosteady_intro.mp4` integrated via `video_player` in `IntroSplashScreen` with muted autoplay for Web compatibility, Mute/Unmute toggle, **Skip** button, graceful fallback, and smooth transition into the GoSteady logo reveal → Onboarding / Home.
-- Replay anytime from the top-right account menu (**Replay Intro Video**).
+**A reliability-first shared commuting platform built around predictive intelligence, trust, and disruption recovery.**
 
-## Architecture Overview
+[![Flutter](https://img.shields.io/badge/Client-Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Serverpod](https://img.shields.io/badge/Backend-Serverpod%204.2.0-5B5BD6)](https://serverpod.dev/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![FastAPI](https://img.shields.io/badge/ML%20API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Python](https://img.shields.io/badge/ML-Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![SDG 11](https://img.shields.io/badge/UN%20SDG-11%20Sustainable%20Cities-orange)](https://sdgs.un.org/goals/goal11)
 
-Built as a modular monolithic Serverpod 4.2.0 application (preserving the complete RideSure technical architecture):
+</div>
 
-- **API & Streaming Layer**: Typed RPC endpoints (`ridesure_auth`, `ride`, `recovery`, `rescue_network`, `eta`, `trust`, `dispute`, `notification`, `voice`, `analytics`, `admin`, `demo`) plus authenticated `Stream<RealtimeEvent>` via `session.messages`.
-- **Auth & RBAC Guard**: Serverpod Auth Core + `UserProfile` bound to `authUserId`, with strict server-side role & ownership enforcement (`AuthGuard`).
-- **Core Domain Services (`my_app_server/lib/src/services/`)**:
-  - `RideLifecycleService` (M5) — state machine, route matching, atomic `LockMode.forUpdate` seat reservations.
-  - `ZeroStrandingEngine` (M2) — idempotent disruption & recovery orchestration, ranked backup recommendations, explicit passenger consent, atomic replacement booking, rescue fallback.
-  - `RescueNetworkService` (M3) — recurring primary & backup commute groups with corridor capacity.
-  - `SmartEtaService` (M4) — ETA, ephemeral driver location updates, delay alerts, severe-delay recovery trigger.
-  - `TrustScoreService` (M6) — explainable verified reliability ledger, new-user fairness, emergency waiver exclusion, dispute corrections.
-  - `PredictiveIntelligenceService` (M1) — independent advisory risk scoring separate from TrustScore.
-  - `EmergencyService` (M7) — breakdowns, SOS, admin alerts, automatic TrustScore penalty waivers.
-  - `DisputeService` (M8) — filing, evidence metadata, appeals, admin review & immutable audit trail.
-  - `NotificationService` — persisted deduplicated alerts + push gateway + real-time stream broadcast.
-  - `SdgAnalyticsService` — transparent VKT & CO₂ estimate accounting for driver detours.
-  - `VoiceAssistantService` — authenticated intent routing with explicit confirmation for critical actions.
+---
 
-## External Integrations & Honesty Notice
+## The idea
 
-| Interface | Current Provider | Status |
-|---|---|---|
-| `IGnaniVoiceProvider` | `MockGnaniVoiceProvider` (`gnani-dev-fallback`) | **Development fallback** — no live Gnani API credentials configured |
-| `IRoutingProvider` | `MockRoutingProvider` (`mock-haversine-dev`) | **Estimated routing** — urban Haversine heuristic (no live GPS/traffic claimed) |
-| `INotificationGateway` | `LocalNotificationGateway` (`local-dev-gateway`) | **In-app + Serverpod streams** — ready for FCM swap |
-| `IRiskPredictor` | `RuleBasedRiskPredictor` (`rule-based-v1`) | **Explainable baseline** — replaceable with external ML predictor |
+Daily commuters do not just need a ride match. They need confidence that their journey will still happen when plans change.
 
-## Development Demo Accounts (Dev/Test Only)
+GoSteady is a Hyderabad-focused, reliability-first shared commuting platform. It brings drivers and commuters together around recurring routes, while adding a layer of **predictive no-show intelligence, transparent trust signals, and coordinated ride recovery**.
 
-Sign in via **Quick Demo Sign-In** (blocked automatically in `production` run mode):
+Its central promise is simple:
 
-| Role | Name | Email |
-|---|---|---|
-| Passenger | Aarav Kulkarni | `aarav.passenger@ridesure.demo` |
-| Driver | Priya Sharma | `priya.driver@ridesure.demo` |
-| Admin | Rohan Nair | `rohan.admin@ridesure.demo` |
+> **Finding a ride is one problem. Ensuring commuters have a reliable journey, even when plans change, is another.**
 
-## Hackathon Demo Scenario
+When a confirmed ride is disrupted, GoSteady's **Zero-Stranding Engine** works to identify affected commuters, find compatible alternatives, rank available backup rides, and coordinate consent-based recovery. If individual alternatives are unavailable, the platform can fall back to a shared commute-rescue group.
 
-1. Watch the **GoSteady intro video** → logo reveal (or tap **Skip**).
-2. Sign in via **Quick Demo Sign-In** as **Driver (Priya)** or **Passenger (Aarav)**.
-3. On **Home** or **Recovery**, tap **Driver Cancels** (or **Breakdown**) to disrupt **Morning College Express** (3 confirmed passengers).
-4. Watch the **Zero-Stranding Engine** rank compatible backup options and notify all 3 passengers live.
-5. Switch to **Passenger (Aarav)** → **Recovery** → tap **Accept** to reserve the replacement seat atomically.
-6. Tap **Details** on any ride to view **Smart ETA**, participants, and check-in timeline.
-7. Open **Ride History** or **Rescue Network** (including **New Group**) from the top bar.
-8. Switch to **Admin (Rohan)** → **Admin & SDG 11** to view live recovery metrics, disputes, and estimated CO₂ avoided.
-9. Open **Voice AI** to test commands (`gnani-dev-fallback` mode).
+## At a glance
 
-## ML No-Show Inference Service (`ml_service/`)
+| Area | What GoSteady provides |
+|---|---|
+| Multi-role experience | Separate Driver, Commuter, and Admin portals |
+| Predictive intelligence | Advisory no-show risk predictions with explainable indicators |
+| Ride recovery | Top-three backup recommendations and accept/reject flow |
+| Trust & accountability | TrustScore, reliability ledger, rewards, disputes, and emergency waivers |
+| Commute coordination | Recurring primary and backup commute groups |
+| Journey awareness | Smart ETA, route views, delay reporting, and location simulation |
+| Operations | Admin monitoring, user controls, dispute handling, and SDG analytics |
 
-A standalone FastAPI service serves the trained `ExtraTrees` no-show prediction pipeline (`ml_service/trained_models_v2/`) behind Serverpod's `INoShowPredictionProvider` (`FastApiNoShowPredictionProvider`). Serverpod falls back to an explainable rule-based predictor if the ML service is offline.
+---
 
-```powershell
-cd ml_service
-python -m pip install -r requirements.txt
-python -m uvicorn app:app --host 127.0.0.1 --port 8000
+## Product experience
+
+### Driver portal
+- Driver dashboard with availability controls and ride metrics.
+- Vehicle and ride management, plus passenger request handling.
+- TrustScore and reliability overview.
+- ML-based ride no-show risk check.
+- Route view, delay and breakdown reporting, and SOS support.
+
+### Commuter portal
+- Search, view, and book rides.
+- Ride status, tracking experience, and Smart ETA.
+- Backup-driver recovery cards after a confirmed disruption.
+- Accept or reject individual recovery options.
+- Dynamic Commute Rescue Network, TrustScore, rewards, disputes, notifications, and Voice AI entry points.
+
+### Admin command center
+- Operational overview and recovery queue.
+- ML no-show service monitoring.
+- User verification and suspension controls.
+- Dispute resolution and system configuration.
+- Sustainable mobility / SDG 11 impact analytics.
+
+---
+
+## The core innovation: Zero-Stranding Engine
+
+A cancellation should not automatically leave commuters without a plan.
+
+1. **Detect a disruption** to a confirmed ride.
+2. **Identify affected commuters** and create or update a recovery case.
+3. **Find eligible alternatives** using seat availability, route compatibility, pickup and destination fit, timing, ETA, and detour constraints.
+4. **Rank the best options** and present up to three recommendations with relevant driver trust information.
+5. **Ask for commuter consent** through explicit Accept / Reject actions.
+6. **Revalidate and reserve atomically** on the backend so two recovery requests cannot claim the same seat.
+7. **Use group fallback** through the Dynamic Commute Rescue Network if a suitable individual ride is not available.
+
+The recovery ranking uses normalized components:
+
+```text
+RankingScore =
+    0.50 × DriverReliabilityScore
+  + 0.20 × RouteCompatibilityScore
+  + 0.15 × DepartureTimeCompatibilityScore
+  + 0.10 × ETACompatibilityScore
+  + 0.05 × AvailabilityScore
 ```
 
-- **Backend configuration**: Serverpod reads `ML_SERVICE_URL` from the environment (defaults to `http://127.0.0.1:8000`).
-- **Endpoints**: `GET /health`, `GET /model/info`, `POST /predict/no-show`.
-- **Measured holdout metrics** (`400` test rows, `scikit-learn 1.5.2`): accuracy `0.8725`, balanced accuracy `0.4958`, macro F1 `0.4847`, ROC-AUC `0.5179`.
+Eligibility checks happen before ranking. A recommendation is not a confirmed booking: availability is revalidated when the commuter accepts.
 
-## Local Development Admin Account
+---
 
-In non-production run modes (`development`, `staging`, `test`), `SeedService.ensureLocalDevAdmin` provisions an idempotent admin account:
+## System architecture
 
-- **Email**: `admin@gosteady.local`
-- **Password**: `GoSteady@Admin2026!`
+The architecture separates the Flutter multi-role client, Serverpod business backend, PostgreSQL persistence, and replaceable external adapters. The standalone FastAPI service provides the ML inference boundary.
+
+<div align="center">
+
+![GoSteady system architecture](docs/assets/gosteady-system-architecture.webp)
+
+<sub>System architecture — Flutter client, Serverpod services, PostgreSQL, external adapters, and Gnani voice interface.</sub>
+
+</div>
+
+### Backend domain services
+
+| Service | Responsibility |
+|---|---|
+| `RideLifecycleService` | Ride state transitions, corridor matching, and concurrency-safe seat reservations |
+| `ZeroStrandingEngine` | Disruption workflow, recovery requests, ranked alternatives, consent, and recovery fallback |
+| `RescueNetworkService` | Recurring commute groups and backup commute pods |
+| `SmartEtaService` | ETA calculation, location updates, approach simulation, and delay recovery triggers |
+| `TrustScoreService` | Verified reliability events, score history, rewards, penalties, and emergency waivers |
+| `PredictiveIntelligenceService` | Advisory no-show predictions, caching, and outcome separation |
+| `EmergencyService` | SOS, breakdown, emergency cancellation, and recovery initiation |
+| `DisputeService` | Complaints, evidence metadata, appeals, admin review, and audit trail |
+| `NotificationService` | In-app notifications and realtime event delivery |
+| `SdgAnalyticsService` | Mobility impact calculations and SDG-oriented analytics |
+| `VoiceAssistantService` | Provider-independent voice assistant integration |
+| `SeedService` | Local development demo data and development-admin provisioning |
+
+### External adapters
+
+GoSteady uses provider interfaces so integrations can be replaced without rewriting core business logic.
+
+- **Routing:** Geoapify adapter and deterministic mock routing provider.
+- **No-show prediction:** FastAPI inference adapter with rule-based fallback.
+- **Notifications:** local notification gateway and FCM adapter.
+- **Voice:** Gnani AI provider interface with a mock implementation when live credentials are unavailable.
+
+> Integration boundaries are implemented through adapters. A mock or placeholder provider should not be interpreted as a live third-party integration.
+
+---
+
+## Technology stack
+
+<div align="center">
+
+![GoSteady technology stack](docs/assets/gosteady-tech-stack.webp)
+
+<sub>Technology stack — Flutter, Serverpod + PostgreSQL, and the standalone FastAPI ML service.</sub>
+
+</div>
+
+| Layer | Technologies |
+|---|---|
+| Multi-role application | Flutter, Dart |
+| Backend and typed RPC | Serverpod 4.2.0, Dart |
+| Database | PostgreSQL 19 |
+| Authentication | Serverpod Auth IDP, JWT-based authentication |
+| ML inference API | Python, FastAPI |
+| ML pipeline | scikit-learn 1.5.2, ExtraTreesClassifier |
+| Mapping and routing | OpenStreetMap ecosystem, OSRM / Geoapify adapters |
+| Realtime updates | Authenticated Serverpod streams |
+| Notifications | In-app notification persistence, FCM adapter |
+| Voice interface | Gnani AI adapter interface |
+| Testing | Dart test, Flutter test, pytest |
+| Source control | Git and GitHub |
+
+---
+
+## Predictive no-show intelligence
+
+The ML service is a separate FastAPI application. It keeps model inference isolated from the Serverpod business backend and exposes:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Service health check |
+| `GET /model/info` | Model and metadata information |
+| `POST /predict/no-show` | Generate a no-show risk prediction |
+
+The training pipeline uses a scikit-learn `ExtraTreesClassifier` pipeline and 13 ride, driver, commuter, and contextual features. The reported holdout evaluation used 400 rows from a 2,000-row dataset.
+
+### Reported holdout metrics
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 0.8725 |
+| Balanced accuracy | 0.4958 |
+| Macro F1 | 0.4847 |
+| ROC-AUC | 0.5179 |
+
+**Important model limitation:** the reported accuracy is substantially higher than balanced accuracy, while ROC-AUC is close to random ranking. These results do not establish strong predictive discrimination. Treat the current model as an experimental/advisory component, not as a reliable basis for punitive or high-impact decisions. Further class-imbalance analysis, threshold evaluation, calibration, feature review, and validation on representative real-world data are needed before operational reliance.
+
+### Prediction safeguards
+- A prediction is an estimate, not proof of misconduct.
+- Predictions do not directly deduct TrustScore or reliability points.
+- Actual ride outcomes are recorded separately from model predictions.
+- Risk thresholds are configurable: `LOW`, `MODERATE`, and `HIGH`.
+- Server-side fallback logic is available if the inference service is unavailable.
+
+---
+
+## Trust, fairness, and accountability
+
+GoSteady keeps predictive risk separate from verified behaviour.
+
+- **TrustScore** represents a reliability signal derived from verified ride events.
+- **Reliability events** are recorded in an auditable ledger.
+- **Rewards** recognize completed and punctual rides.
+- **Emergency waivers** prevent verified emergencies from being treated as ordinary misconduct.
+- **Disputes and appeals** provide a path to review and correct contested events.
+- New users should not be treated as unreliable simply because they have limited ride history.
+
+The system is designed so that a model prediction alone cannot trigger a penalty.
+
+---
+
+## Repository structure
+
+```text
+my_app/
+├── my_app_flutter/              # Flutter multi-role client
+│   ├── lib/
+│   │   ├── state/               # Shared RideSureController
+│   │   ├── theme/               # GoSteady themes
+│   │   └── ...                  # Driver, commuter, admin screens
+│   └── assets/
+│       ├── images/
+│       └── videos/
+│
+├── my_app_server/               # Serverpod 4.2.0 backend
+│   ├── lib/
+│   │   └── src/
+│   │       ├── endpoints/       # Typed RPC endpoints
+│   │       ├── services/        # Domain/business services
+│   │       ├── adapters/        # Replaceable integrations
+│   │       └── ...              # Generated code and models
+│   ├── config/                  # Local configuration (keep secrets private)
+│   └── migrations/              # Database migrations
+│
+├── my_app_client/                # Generated Serverpod client
+│
+├── ml_service/                   # Standalone FastAPI ML service
+│   ├── app.py
+│   ├── train_models.py
+│   └── trained_models_v2/
+│
+└── README.md
+```
+
+---
+
+## Local development
+
+### Prerequisites
+
+- Flutter SDK compatible with the project's `pubspec.yaml` constraints.
+- Dart SDK compatible with the workspace.
+- Python environment for the ML service.
+- PostgreSQL 19 (or a compatible PostgreSQL version).
+- Serverpod CLI 4.2.0.
+
+### 1. Configure the backend
+
+Configure the local database connection in the Serverpod configuration files under `my_app_server/config/`. Keep passwords and API keys in local, ignored configuration files or environment variables. **Do not commit secrets.**
+
+### 2. Start the ML inference service
+
+From the `ml_service` directory, activate the Python environment and install the dependencies defined by the project. Then start the FastAPI application:
+
+```bash
+uvicorn app:app --reload
+```
+
+The command assumes `app.py` exports the FastAPI instance as `app`. Check the service's dependency file and configuration for the exact environment requirements.
+
+### 3. Start Serverpod
+
+In a terminal:
+
+```powershell
+cd my_app_server
+serverpod start --no-docker
+```
+
+This starts the backend against the locally configured PostgreSQL instance.
+
+### 4. Build the Flutter web client
+
+In another terminal, from `my_app_server`:
+
+```powershell
+serverpod run flutter_build
+```
+
+The configured `flutter_build` script builds the Flutter web application and copies the output into `my_app_server/web/app`.
+
+### 5. Preview locally
+
+Open the local Serverpod web address printed by the server startup output. The Flutter app is served through the `FlutterRoute` registered at `/`.
+
+> If you change the Flutter app, rebuild it with `serverpod run flutter_build` before expecting the updated production web bundle to appear in the server's web directory.
+
+---
+
+## Verification
+
+The following results were reported for the project snapshot documented here:
+
+| Component | Verification | Reported result |
+|---|---|---:|
+| ML service | `python -m pytest -v` | 2 passed |
+| Serverpod backend | `dart analyze` | No issues found |
+| Serverpod backend | `dart test` | 22 passed |
+| Flutter client | `dart analyze` | No issues found |
+| Flutter client | `flutter test` | 1 passed |
+
+Test results describe the tested project snapshot and may change as code evolves. Re-run the commands against the current checkout before relying on them.
+
+---
+
+## Sustainable mobility
+
+GoSteady is aligned with **UN Sustainable Development Goal 11: Sustainable Cities and Communities**, particularly:
+
+- **Target 11.2:** support accessible, safe, affordable, and sustainable transport systems.
+- **Target 11.6:** contribute to reducing the environmental impact of cities.
+
+The SDG analytics module is intended to estimate mobility impact, including avoided vehicle-kilometres and associated CO₂ estimates. Such figures should be presented with their assumptions and calculation methodology; they are estimates, not independently verified environmental measurements.
+
+---
+
+## Security and responsible use
+
+- Enforce authentication, role checks, and resource ownership on the server—not only in the Flutter UI.
+- Keep database credentials, signing secrets, API keys, and production admin credentials out of source control.
+- Use HTTPS for deployed API traffic.
+- Request location permissions transparently and share location only for a clear ride-related purpose.
+- Distinguish simulated location from real GPS tracking.
+- Revalidate seat availability server-side at booking and recovery acceptance.
+- Keep predictions advisory and provide fair review paths for verified events.
+
+---
+
+## Project status and scope
+
+GoSteady is a hackathon-built project with a modular architecture and a tested implementation snapshot. Some external integrations are represented by replaceable adapters or mock providers where live credentials or production configuration are not available. The presence of an adapter does not by itself mean the external service is live in the deployed environment.
+
+For a live demonstration, verify the deployed backend, database, ML service URL, routing credentials, notification provider, and voice provider configuration independently.
+
+---
+
+## Team
+
+**Team Zenith** — GoSteady, Yugamora Hackathon 2026.
+
+---
+
+<div align="center">
+
+### GoSteady
+**Same route. Same time. Reliable squad.**
+
+*Making shared commutes more dependable—especially when plans change.*
+
+</div>
